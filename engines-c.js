@@ -1,0 +1,755 @@
+/* =========================================================
+   JOGOS: shooter (caçada na mansão) + catch (sobrevivência na ilha)
+   ========================================================= */
+
+/* ---------------- SHOOTER: MANSÃO SOMBRIA ---------------- */
+function createShooter(meta){
+  const o = meta.opts;
+  const types = {
+    wisp:  { hp:1, speed:58,  r:20, score:1, emoji:'👻', color:'rgba(150,220,255,.75)' },
+    skull: { hp:2, speed:44,  r:22, score:2, emoji:'💀', color:'rgba(255,150,190,.75)' },
+    bat:   { hp:1, speed:96,  r:18, score:2, emoji:'🦇', color:'rgba(190,120,255,.75)' },
+    brute: { hp:5, speed:32,  r:28, score:5, emoji:'👹', color:'rgba(255,90,90,.8)' }
+  };
+  return {
+    id: meta.id, title: meta.title, emoji: meta.emoji,
+    unit: 'ABATES', hudUnit: o.hudUnit || 'abates',
+    desc: o.desc,
+    ctrl: '<span class="key">mouse</span> / <span class="key">setas</span> mover · <span class="key">clique</span> mirar · tiro automático no inimigo mais próximo',
+    overTitle: o.over,
+    init(){
+      this.running = true; this.over = false; this.score = 0; this.t = 0;
+      this.time = 65; this.lives = 3; this.invuln = 0; this.shootCd = 0;
+      this.player = { x: W/2, y: H-96, r: 15 };
+      this.targetX = W/2; this.targetY = H-96; this.aimX = W/2; this.aimY = 100;
+      this.ghosts = []; this.bullets = []; this.fx = []; this.drops = [];
+      this.spawnT = 0.55; this.wave = 1; this.kills = 0;
+      this.combo = 0; this.bestCombo = 0; this.comboT = 0;
+      this.flash = 0; this.shake = 0; this.msg = ''; this.msgT = 0;
+      this.holding = false; this.autoT = 0.2;
+      this.spawnGhost(); this.spawnGhost();
+    },
+    spawnGhost(){
+      const roll = Math.random();
+      let type = 'wisp';
+      if(this.wave >= 3 && roll < 0.13) type = 'brute';
+      else if(roll < 0.38) type = 'skull';
+      else if(roll < 0.68) type = 'bat';
+      const base = types[type];
+      const edge = Math.floor(Math.random()*4);
+      let x, y;
+      if(edge === 0){ x = 30 + Math.random()*(W-60); y = -34; }
+      else if(edge === 1){ x = W+34; y = 60 + Math.random()*(H-160); }
+      else if(edge === 2){ x = 30 + Math.random()*(W-60); y = H+34; }
+      else { x = -34; y = 60 + Math.random()*(H-160); }
+      this.ghosts.push({
+        x, y, type, hp: base.hp, maxHp: base.hp,
+        speed: base.speed + this.wave*3.5 + Math.random()*12,
+        r: base.r, score: base.score, emoji: base.emoji,
+        wob: Math.random()*7, hit: 0
+      });
+    },
+    shootAt(x, y){
+      if(!this.running || this.shootCd > 0) return;
+      // assistência de mira: encaixa no fantasma mais próximo do clique
+      let best = null, bd = 48;
+      for(const g of this.ghosts){
+        const d = Math.hypot(x-g.x, y-g.y);
+        if(d < bd){ bd = d; best = g; }
+      }
+      if(best){ x = best.x; y = best.y; }
+      const p = this.player;
+      let dx = x - p.x, dy = y - p.y;
+      const d = Math.hypot(dx, dy) || 1;
+      this.bullets.push({ x:p.x, y:p.y-4, vx:dx/d*720, vy:dy/d*720, life:1.2 });
+      this.shootCd = 0.15;
+      this.aimX = x; this.aimY = y;
+    },
+    hurt(){
+      if(this.invuln > 0 || !this.running) return;
+      this.lives--;
+      this.invuln = 1.4;
+      this.flash = 0.45; this.shake = 0.4;
+      this.player.x = W/2; this.player.y = H-96;
+      this.targetX = this.player.x; this.targetY = this.player.y;
+      this.ghosts = this.ghosts.filter(g => Math.hypot(g.x-this.player.x, g.y-this.player.y) > 120);
+      if(this.lives <= 0) finishGame();
+    },
+    update(dt){
+      this.t += dt; this.time -= dt;
+      if(this.time <= 0){ finishGame(); return; }
+      if(this.shootCd > 0) this.shootCd -= dt;
+      if(this.invuln > 0) this.invuln -= dt;
+      if(this.flash > 0) this.flash -= dt;
+      if(this.shake > 0) this.shake -= dt;
+      if(this.msgT > 0) this.msgT -= dt;
+      if(this.comboT > 0){ this.comboT -= dt; if(this.comboT <= 0) this.combo = 0; }
+
+      const p = this.player;
+      p.x += (this.targetX - p.x) * Math.min(1, dt*9);
+      p.y += (this.targetY - p.y) * Math.min(1, dt*9);
+      p.x = Math.max(28, Math.min(W-28, p.x));
+      p.y = Math.max(64, Math.min(H-46, p.y));
+
+      // tiro automático: mira no inimigo mais próximo (ou no cursor, se estiver segurando)
+      this.autoT -= dt;
+      if(this.autoT <= 0){
+        let best = null, bd = 1e9;
+        const ref = this.holding ? { x:this.aimX, y:this.aimY } : p;
+        for(const g of this.ghosts){
+          const d = Math.hypot(g.x-ref.x, g.y-ref.y);
+          if(d < bd){ bd = d; best = g; }
+        }
+        if(best){ this.shootAt(best.x, best.y); this.autoT = 0.22; }
+        else this.autoT = 0.16;
+      }
+      if(this.holding) this.shootAt(this.aimX, this.aimY);
+
+      this.spawnT -= dt;
+      if(this.spawnT <= 0){
+        this.spawnGhost();
+        this.spawnT = Math.max(0.24, 0.92 - (65-this.time)*0.010 - this.wave*0.022);
+      }
+      const newWave = 1 + Math.floor(this.kills/9);
+      if(newWave > this.wave){
+        this.wave = newWave;
+        this.score += 3;
+        this.msg = 'ONDA ' + this.wave + '!'; this.msgT = 1;
+      }
+
+      for(const g of this.ghosts){
+        if(g.hit > 0) g.hit -= dt;
+        const dx = p.x - g.x, dy = p.y - g.y;
+        const d = Math.hypot(dx, dy) || 1;
+        g.x += (dx/d) * g.speed * dt + Math.sin(this.t*3 + g.wob)*8*dt;
+        g.y += (dy/d) * g.speed * dt + Math.cos(this.t*2.4 + g.wob)*8*dt;
+        if(d < g.r + 12){
+          g.dead = true;
+          this.hurt();
+          if(!this.running) return;
+        }
+      }
+
+      for(const b of this.bullets){
+        b.x += b.vx*dt; b.y += b.vy*dt; b.life -= dt;
+        if(b.life <= 0 || b.x < -20 || b.x > W+20 || b.y < -20 || b.y > H+20) b.dead = true;
+      }
+      for(const b of this.bullets){
+        if(b.dead) continue;
+        for(const g of this.ghosts){
+          if(g.dead) continue;
+          if(Math.hypot(b.x-g.x, b.y-g.y) < g.r + 6){
+            b.dead = true;
+            g.hp--;
+            g.hit = 0.16;
+            this.fx.push({ x:g.x, y:g.y, t:0.28, color:'#00e0ff' });
+            if(g.hp <= 0){
+              g.dead = true;
+              this.kills++;
+              this.combo++;
+              this.bestCombo = Math.max(this.bestCombo, this.combo);
+              this.comboT = 1.3;
+              this.score += g.score + Math.floor(this.combo/4);
+              this.fx.push({ x:g.x, y:g.y, t:0.5, color:'#ffd166' });
+              if(Math.random() < 0.11){
+                this.drops.push({ x:g.x, y:g.y, life:9, type: Math.random() < 0.55 ? 'heart' : 'star' });
+              }
+            }
+            break;
+          }
+        }
+      }
+
+      for(const d of this.drops){
+        d.life -= dt;
+        if(Math.hypot(d.x-p.x, d.y-p.y) < 34){
+          d.dead = true;
+          if(d.type === 'heart'){
+            if(this.lives < 3){ this.lives++; this.msg = '+1 VIDA'; }
+            else this.score += 8;
+          } else {
+            this.score += 12;
+            this.msg = 'ESTRELA +12';
+          }
+          this.msgT = 0.8;
+          this.fx.push({ x:d.x, y:d.y, t:0.5, color:'#b6ff3d' });
+        }
+        if(d.y > H+30) d.dead = true;
+      }
+
+      for(const fx of this.fx) fx.t -= dt;
+      this.fx = this.fx.filter(fx => fx.t > 0);
+      this.bullets = this.bullets.filter(b => !b.dead);
+      this.ghosts = this.ghosts.filter(g => !g.dead);
+      this.drops = this.drops.filter(d => !d.dead && d.life > 0);
+      hudUpdate();
+    },
+    draw(){
+      const sx = this.shake > 0 ? (Math.random()-0.5)*7 : 0;
+      const sy = this.shake > 0 ? (Math.random()-0.5)*5 : 0;
+      ctx.save(); ctx.translate(sx, sy);
+
+      // mansão
+      const g = ctx.createLinearGradient(0,0,0,H);
+      g.addColorStop(0,'#080510'); g.addColorStop(.55,'#151027'); g.addColorStop(1,'#07050c');
+      ctx.fillStyle = g; ctx.fillRect(-10,-10,W+20,H+20);
+
+      // janelas com luar
+      for(let i=0;i<3;i++){
+        const wx = 82 + i*190, wy = 56;
+        ctx.fillStyle = 'rgba(120,150,255,.12)';
+        ctx.fillRect(wx, wy, 74, 72);
+        ctx.strokeStyle = 'rgba(160,190,255,.25)'; ctx.lineWidth = 2;
+        ctx.strokeRect(wx, wy, 74, 72);
+        ctx.fillStyle = 'rgba(200,220,255,.20)';
+        ctx.fillRect(wx+7, wy+48, 60, 4);
+      }
+
+      // piso de madeira
+      ctx.fillStyle = '#100c16'; ctx.fillRect(0, 300, W, H-300);
+      ctx.strokeStyle = 'rgba(255,255,255,.045)'; ctx.lineWidth = 1;
+      for(let y=306; y<H; y+=18){
+        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+      }
+      for(let x=0; x<W; x+=64){
+        ctx.beginPath(); ctx.moveTo(x,300); ctx.lineTo(x,H); ctx.stroke();
+      }
+
+      // tapete e móveis
+      ctx.fillStyle = 'rgba(140,30,70,.20)';
+      ctx.fillRect(W/2-150, 330, 300, 54);
+      ctx.strokeStyle = 'rgba(255,90,140,.25)'; ctx.lineWidth = 2;
+      ctx.strokeRect(W/2-150, 330, 300, 54);
+      ctx.fillStyle = '#1a1224';
+      ctx.fillRect(26, 250, 54, 86);
+      ctx.fillRect(W-82, 250, 54, 86);
+      ctx.fillStyle = 'rgba(255,190,90,.55)';
+      ctx.beginPath(); ctx.arc(52, 246, 5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W-56, 246, 5, 0, Math.PI*2); ctx.fill();
+
+      // escuridão com lanterna
+      const p = this.player;
+      const light = ctx.createRadialGradient(p.x, p.y, 38, p.x, p.y, 235);
+      light.addColorStop(0, 'rgba(0,0,0,0)');
+      light.addColorStop(.62, 'rgba(3,4,10,.28)');
+      light.addColorStop(1, 'rgba(3,4,10,.72)');
+      ctx.fillStyle = light; ctx.fillRect(0, 0, W, H);
+
+      // fantasmas desenhados em vetor (nada de emoji transparente)
+      for(const gh of this.ghosts){
+        ctx.save();
+        const bob = Math.sin(this.t*3 + gh.wob)*2.5;
+        ctx.translate(gh.x, gh.y + bob);
+        ctx.globalAlpha = gh.hit > 0 ? 0.55 : 1;
+        ctx.shadowColor = types[gh.type].color;
+        ctx.shadowBlur = gh.type === 'brute' ? 26 : 17;
+
+        if(gh.type === 'wisp'){
+          ctx.fillStyle = 'rgba(198,236,255,.94)';
+          ctx.beginPath();
+          ctx.moveTo(-17, 5);
+          ctx.quadraticCurveTo(-19, -19, 0, -21);
+          ctx.quadraticCurveTo(19, -19, 17, 5);
+          ctx.lineTo(11, -1); ctx.lineTo(6, 5); ctx.lineTo(0, -1);
+          ctx.lineTo(-6, 5); ctx.lineTo(-11, -1);
+          ctx.closePath(); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#17203c';
+          ctx.beginPath(); ctx.ellipse(-5.5, -7, 3, 4.4, 0, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(5.5, -7, 3, 4.4, 0, 0, Math.PI*2); ctx.fill();
+          ctx.strokeStyle = 'rgba(23,32,60,.7)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(0, -1, 3.6, 0.12*Math.PI, 0.88*Math.PI); ctx.stroke();
+        } else if(gh.type === 'skull'){
+          ctx.fillStyle = '#e8eeff';
+          ctx.beginPath(); ctx.ellipse(0, -6, 17, 16, 0, 0, Math.PI*2); ctx.fill();
+          ctx.fillRect(-10, 5, 20, 11);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#151a2e';
+          ctx.beginPath(); ctx.ellipse(-6.5, -8, 4.6, 5.4, 0, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(6.5, -8, 4.6, 5.4, 0, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(0, -1); ctx.lineTo(-2.6, 3); ctx.lineTo(2.6, 3); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#c9d4e8';
+          for(let i=-8;i<=8;i+=5) ctx.fillRect(i, 10, 2, 5);
+          ctx.strokeStyle = 'rgba(120,140,190,.55)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(-12,-14); ctx.lineTo(-8,-10); ctx.lineTo(-11,-7); ctx.stroke();
+        } else if(gh.type === 'bat'){
+          ctx.fillStyle = '#7c5cff';
+          ctx.beginPath();
+          ctx.moveTo(-4, 0); ctx.lineTo(-22, -8); ctx.lineTo(-19, 2); ctx.lineTo(-26, 9);
+          ctx.lineTo(-8, 8); ctx.lineTo(0, 5);
+          ctx.lineTo(8, 8); ctx.lineTo(26, 9); ctx.lineTo(19, 2); ctx.lineTo(22, -8); ctx.lineTo(4, 0);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#4a2f9c';
+          ctx.beginPath(); ctx.ellipse(0, 0, 7, 10, 0, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#4a2f9c';
+          ctx.beginPath(); ctx.moveTo(-6,-7); ctx.lineTo(-2,-15); ctx.lineTo(1,-7); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(6,-7); ctx.lineTo(2,-15); ctx.lineTo(-1,-7); ctx.closePath(); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath(); ctx.arc(-3, -2, 1.8, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(3, -2, 1.8, 0, Math.PI*2); ctx.fill();
+        } else {
+          // brute: demônio grande com chifres
+          ctx.fillStyle = 'rgba(255,90,90,.92)';
+          ctx.beginPath(); ctx.ellipse(0, 2, 23, 24, 0, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#9e2535';
+          ctx.beginPath(); ctx.moveTo(-20,-10); ctx.lineTo(-31,-26); ctx.lineTo(-14,-18); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(20,-10); ctx.lineTo(31,-26); ctx.lineTo(14,-18); ctx.closePath(); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#ffe08a';
+          ctx.beginPath(); ctx.ellipse(-8, -4, 4.5, 5.5, 0, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(8, -4, 4.5, 5.5, 0, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#40101c';
+          ctx.beginPath(); ctx.ellipse(0, 9, 9, 6, 0, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#fff';
+          for(let i=-6;i<=6;i+=4) ctx.fillRect(i, 5, 2.4, 3);
+          ctx.strokeStyle = 'rgba(255,220,160,.55)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(-18,18); ctx.lineTo(-24,25); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(18,18); ctx.lineTo(24,25); ctx.stroke();
+        }
+        ctx.restore();
+
+        if(gh.maxHp > 1){
+          const bw = gh.r*1.7;
+          ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(gh.x-bw/2, gh.y+gh.r+4, bw, 4);
+          ctx.fillStyle = '#ff3d5e'; ctx.fillRect(gh.x-bw/2, gh.y+gh.r+4, bw*(gh.hp/gh.maxHp), 4);
+        }
+      }
+
+      // gotas vetoriais
+      for(const d of this.drops){
+        ctx.save();
+        ctx.translate(d.x, d.y + Math.sin(this.t*4 + d.x)*3);
+        ctx.globalAlpha = Math.min(1, d.life);
+        ctx.shadowColor = d.type === 'heart' ? '#ff4f7e' : '#ffd166'; ctx.shadowBlur = 16;
+        if(d.type === 'heart'){
+          ctx.fillStyle = '#ff4f7e';
+          ctx.beginPath();
+          ctx.moveTo(0, 8);
+          ctx.bezierCurveTo(-14, -2, -12, -13, 0, -7);
+          ctx.bezierCurveTo(12, -13, 14, -2, 0, 8);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.55)';
+          ctx.beginPath(); ctx.ellipse(-4, -4, 2, 2.8, -0.5, 0, Math.PI*2); ctx.fill();
+        } else {
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath();
+          for(let i=0;i<10;i++){
+            const r = i%2 ? 5 : 12;
+            const a = -Math.PI/2 + i*Math.PI/5;
+            const px = Math.cos(a)*r, py = Math.sin(a)*r;
+            if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+          }
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.5)';
+          ctx.beginPath(); ctx.arc(-2,-4,2,0,Math.PI*2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+
+      // tiros
+      ctx.save();
+      ctx.shadowColor = '#00e0ff'; ctx.shadowBlur = 16; ctx.fillStyle = '#bdf7ff';
+      for(const b of this.bullets){
+        ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.restore();
+
+      // jogador
+      const moving = Math.abs(this.targetX-p.x) > 4 || Math.abs(this.targetY-p.y) > 4;
+      if(this.invuln <= 0 || Math.floor(this.t*14)%2 === 0){
+        drawChar(p.x-16, p.y-24, 32, 44, { t:this.t, run:moving, jumping:false });
+        // braço/arma apontando para a mira
+        const ang = Math.atan2(this.aimY-p.y, this.aimX-p.x);
+        ctx.save();
+        ctx.translate(p.x, p.y-2);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#c9d4e8';
+        ctx.fillRect(6, -3, 22, 6);
+        ctx.fillStyle = '#00e0ff';
+        ctx.fillRect(24, -2, 6, 4);
+        if(this.shootCd > 0.10){
+          ctx.fillStyle = 'rgba(255,220,120,.85)';
+          ctx.beginPath(); ctx.arc(33, 0, 6, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // mira com crosshair
+      ctx.save();
+      const ax = Math.max(10, Math.min(W-10, this.aimX));
+      const ay = Math.max(10, Math.min(H-10, this.aimY));
+      ctx.strokeStyle = 'rgba(0,224,255,.72)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y-4); ctx.lineTo(ax, ay); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(ax, ay, 11, 0, Math.PI*2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ax-16, ay); ctx.lineTo(ax-5, ay); ctx.moveTo(ax+5, ay); ctx.lineTo(ax+16, ay); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ax, ay-16); ctx.lineTo(ax, ay-5); ctx.moveTo(ax, ay+5); ctx.lineTo(ax, ay+16); ctx.stroke();
+      ctx.fillStyle = 'rgba(0,224,255,.9)';
+      ctx.beginPath(); ctx.arc(ax, ay, 1.8, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+
+      // efeitos
+      for(const fx of this.fx){
+        const k = 1 - fx.t / 0.5;
+        ctx.strokeStyle = fx.color; ctx.globalAlpha = Math.max(0, Math.min(1, fx.t*2.2));
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(fx.x, fx.y, 10 + k*24, 0, Math.PI*2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // HUD
+      ctx.font = '16px Segoe UI, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#ff4f7e';
+      for(let i=0;i<3;i++){
+        drawHeartIcon(26 + i*22, 66, 8, '#ff4f7e', i < this.lives ? 1 : 0.22);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(200, 22, 220, 10);
+      ctx.fillStyle = this.time < 10 ? '#ff3d3d' : '#00e0ff';
+      ctx.fillRect(200, 22, 220 * Math.max(0,this.time)/65, 10);
+      ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 13px Segoe UI, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · ONDA ' + this.wave, 310, 52);
+      if(this.combo >= 3){
+        ctx.fillStyle = '#b6ff3d'; ctx.font = 'bold 17px Segoe UI, Arial';
+        ctx.fillText('COMBO x' + this.combo, W-108, 84);
+      }
+      ctx.textAlign = 'left';
+
+      if(this.msgT > 0){
+        ctx.fillStyle = '#ffd166'; ctx.font = 'bold 22px Segoe UI, Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(this.msg, W/2, 112);
+        ctx.textAlign = 'left';
+      }
+      if(this.flash > 0){
+        ctx.fillStyle = 'rgba(255,40,80,' + this.flash*1.1 + ')';
+        ctx.fillRect(-10,-10,W+20,H+20);
+      }
+      ctx.restore();
+    },
+    click(x, y){
+      this.targetX = Math.max(28, Math.min(W-28, x));
+      this.targetY = Math.max(64, Math.min(H-46, y));
+      this.shootAt(x, y);
+    },
+    moveTo(x, y){
+      if(!this.running) return;
+      this.targetX = Math.max(28, Math.min(W-28, x));
+      this.targetY = Math.max(64, Math.min(H-46, y));
+      this.aimX = x; this.aimY = y;
+    },
+    key(code){
+      if(code === 'ArrowLeft' || code === 'KeyA'){ this.targetX = Math.max(28, this.targetX-42); return true; }
+      if(code === 'ArrowRight' || code === 'KeyD'){ this.targetX = Math.min(W-28, this.targetX+42); return true; }
+      if(code === 'ArrowUp' || code === 'KeyW'){ this.targetY = Math.max(64, this.targetY-42); return true; }
+      if(code === 'ArrowDown' || code === 'KeyS'){ this.targetY = Math.min(H-46, this.targetY+42); return true; }
+      if(code === 'Space'){ this.shootAt(this.aimX, this.aimY); return true; }
+      return false;
+    },
+    overText(){
+      return `Você eliminou <b>${this.score}</b> criaturas e chegou à onda <b>${this.wave}</b> (combo máx. <b>${this.bestCombo}</b>).<br>Recorde: <b>${bests[this.id] || 0}</b>`;
+    }
+  };
+}
+
+/* ---------------- CATCH: ILHA PERDIDA ---------------- */
+function createCatch(meta){
+  const o = meta.opts;
+  const itemData = {
+    fruit:   { emoji:'🍎', score:1,  label:'fruta' },
+    coconut: { emoji:'🥥', score:2,  label:'coco' },
+    map:     { emoji:'🗺️', score:5,  label:'mapa' },
+    chest:   { emoji:'🧰', score:10, label:'baú' }
+  };
+  return {
+    id: meta.id, title: meta.title, emoji: meta.emoji,
+    unit: 'TESOUROS', hudUnit: o.hudUnit || 'coletados',
+    desc: o.desc,
+    ctrl: '<span class="key">mouse</span> / <span class="key">setas</span> mover · colete itens e fuja dos caranguejos',
+    overTitle: o.over,
+    init(){
+      this.running = true; this.over = false; this.score = 0; this.t = 0;
+      this.time = 60; this.lives = 3; this.invuln = 0;
+      this.p = { x: W/2, y: H/2, w: 30, h: 38 };
+      this.targetX = W/2; this.targetY = H/2;
+      this.items = []; this.crabs = []; this.fx = [];
+      this.spawnT = 0.35; this.crabT = 2.6; this.tide = 10;
+      this.mapPieces = 0; this.mapsTotal = 0;
+      this.flash = 0; this.shake = 0; this.msg = ''; this.msgT = 0;
+      this.spawnItem(); this.spawnItem();
+    },
+    arena(){
+      const tide = this.tide;
+      return { x:74 + tide, y:64 + tide*0.55, w:W - 148 - tide*2, h:H - 136 - tide*1.1 };
+    },
+    spawnItem(){
+      const a = this.arena();
+      const roll = Math.random();
+      const type = roll < 0.52 ? 'fruit' : roll < 0.78 ? 'coconut' : roll < 0.91 ? 'map' : 'chest';
+      this.items.push({
+        x: a.x + 22 + Math.random()*Math.max(20, a.w-44),
+        y: a.y + 22 + Math.random()*Math.max(20, a.h-44),
+        type, bob: Math.random()*6, life: 16
+      });
+    },
+    spawnCrab(){
+      const a = this.arena();
+      const side = Math.floor(Math.random()*4);
+      let x, y;
+      if(side === 0){ x = a.x + Math.random()*a.w; y = a.y + 4; }
+      else if(side === 1){ x = a.x + a.w - 4; y = a.y + Math.random()*a.h; }
+      else if(side === 2){ x = a.x + Math.random()*a.w; y = a.y + a.h - 4; }
+      else { x = a.x + 4; y = a.y + Math.random()*a.h; }
+      this.crabs.push({ x, y, speed: 36 + Math.random()*24, wob: Math.random()*7, hit: 0 });
+    },
+    hurt(msg){
+      if(this.invuln > 0 || !this.running) return;
+      this.lives--;
+      this.invuln = 1.8;
+      this.flash = 0.45; this.shake = 0.4;
+      const a = this.arena();
+      this.p.x = a.x + a.w/2;
+      this.p.y = a.y + a.h/2;
+      this.targetX = this.p.x; this.targetY = this.p.y;
+      if(msg){ this.msg = msg; this.msgT = 0.9; }
+      if(this.lives <= 0) finishGame();
+    },
+    update(dt){
+      this.t += dt; this.time -= dt;
+      if(this.time <= 0){ finishGame(); return; }
+      if(this.invuln > 0) this.invuln -= dt;
+      if(this.flash > 0) this.flash -= dt;
+      if(this.shake > 0) this.shake -= dt;
+      if(this.msgT > 0) this.msgT -= dt;
+
+      const elapsed = 60 - this.time;
+      this.tide = Math.min(64, 10 + elapsed*0.85);
+      const a = this.arena();
+
+      const p = this.p;
+      p.x += (this.targetX - p.x) * Math.min(1, dt*10);
+      p.y += (this.targetY - p.y) * Math.min(1, dt*10);
+      p.x = Math.max(18, Math.min(W-18, p.x));
+      p.y = Math.max(40, Math.min(H-30, p.y));
+
+      // maré machuca quem fica fora da ilha
+      const margin = 4;
+      if((p.x < a.x-margin || p.x > a.x+a.w+margin || p.y < a.y-margin || p.y > a.y+a.h+margin) && this.invuln <= 0){
+        this.hurt('A MARÉ SUBIU!');
+        if(!this.running) return;
+      }
+
+      this.spawnT -= dt;
+      if(this.spawnT <= 0 && this.items.length < 9){
+        this.spawnItem();
+        this.spawnT = 0.7 + Math.random()*0.7;
+      }
+      this.crabT -= dt;
+      if(this.crabT <= 0 && this.crabs.length < 6){
+        this.spawnCrab();
+        this.crabT = Math.max(1.5, 3.6 - elapsed*0.025);
+      }
+
+      for(const it of this.items){
+        it.life -= dt;
+        it.bob += dt*3;
+        if(Math.hypot(it.x-p.x, it.y-p.y) < 30){
+          it.dead = true;
+          const data = itemData[it.type];
+          this.score += data.score;
+          this.fx.push({ x:it.x, y:it.y, t:0.5, color: it.type === 'chest' ? '#ffd166' : '#b6ff3d' });
+          if(it.type === 'map'){
+            this.mapPieces++;
+            this.mapsTotal++;
+            this.msg = 'MAPA ' + this.mapPieces + '/3';
+            this.msgT = 0.8;
+            if(this.mapPieces >= 3){
+              this.mapPieces = 0;
+              this.score += 15;
+              this.msg = 'RESGATE! +15'; this.msgT = 1.2;
+            }
+          }
+          if(it.type === 'chest'){
+            this.msg = 'BAÚ! +10'; this.msgT = 0.8;
+          }
+        }
+        if(it.life <= 0) it.dead = true;
+      }
+
+      for(const c of this.crabs){
+        if(c.hit > 0) c.hit -= dt;
+        const dx = p.x-c.x, dy = p.y-c.y;
+        const d = Math.hypot(dx, dy) || 1;
+        c.x += (dx/d)*c.speed*dt + Math.sin(this.t*2.4 + c.wob)*12*dt;
+        c.y += (dy/d)*c.speed*dt + Math.cos(this.t*2.1 + c.wob)*12*dt;
+        if(d < 25 && this.invuln <= 0){
+          this.hurt('O caranguejo te pegou!');
+          if(!this.running) return;
+        }
+      }
+
+      // remove itens que ficaram no mar
+      for(const it of this.items){
+        if(it.x < a.x-10 || it.x > a.x+a.w+10 || it.y < a.y-10 || it.y > a.y+a.h+10) it.dead = true;
+      }
+
+      for(const fx of this.fx) fx.t -= dt;
+      this.fx = this.fx.filter(fx => fx.t > 0);
+      this.items = this.items.filter(it => !it.dead);
+      this.crabs = this.crabs.filter(c => c.hit <= 0);
+      hudUpdate();
+    },
+    draw(){
+      const sx = this.shake > 0 ? (Math.random()-0.5)*6 : 0;
+      const sy = this.shake > 0 ? (Math.random()-0.5)*4 : 0;
+      ctx.save(); ctx.translate(sx, sy);
+
+      // mar
+      const sea = ctx.createLinearGradient(0,0,0,H);
+      sea.addColorStop(0, o.bg1 || '#2b1a4a');
+      sea.addColorStop(1, o.bg2 || '#0b5d5a');
+      ctx.fillStyle = sea; ctx.fillRect(-10,-10,W+20,H+20);
+      ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.lineWidth = 2;
+      for(let i=0;i<7;i++){
+        ctx.beginPath();
+        for(let x=0;x<=W;x+=22){
+          const y = 40 + i*42 + Math.sin(x*0.025 + this.t*1.4 + i)*5;
+          if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      }
+
+      const a = this.arena();
+
+      // areia e grama
+      ctx.save();
+      ctx.shadowColor = 'rgba(255,220,120,.25)'; ctx.shadowBlur = 26;
+      ctx.fillStyle = '#e8cf8a';
+      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(a.x-10, a.y-10, a.w+20, a.h+20, 46); ctx.fill(); }
+      else ctx.fillRect(a.x-10, a.y-10, a.w+20, a.h+20);
+      ctx.restore();
+      ctx.fillStyle = '#3f9e58';
+      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(a.x+8, a.y+8, a.w-16, a.h-16, 34); ctx.fill(); }
+      else ctx.fillRect(a.x+8, a.y+8, a.w-16, a.h-16);
+      ctx.fillStyle = 'rgba(255,255,255,.07)';
+      for(let i=0;i<12;i++){
+        const x = a.x + 20 + ((i*97) % Math.max(30, a.w-40));
+        const y = a.y + 20 + ((i*61) % Math.max(30, a.h-40));
+        ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI*2); ctx.fill();
+      }
+
+      // palmeiras nos cantos
+      const palm = (x, y) => {
+        ctx.save();
+        ctx.strokeStyle = '#6b4a20'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(x, y+18); ctx.lineTo(x, y-12); ctx.stroke();
+        ctx.fillStyle = '#2f8c4a';
+        for(let i=0;i<4;i++){
+          const ang = (i/4)*Math.PI*2 + Math.sin(this.t*1.2+i)*0.08;
+          ctx.beginPath();
+          ctx.ellipse(x + Math.cos(ang)*16, y-12 + Math.sin(ang)*10, 16, 6, ang, 0, Math.PI*2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#8a5a22'; ctx.beginPath(); ctx.arc(x-5, y-10, 3, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x+5, y-10, 3, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      };
+      if(a.w > 120 && a.h > 100){
+        palm(a.x+26, a.y+28);
+        palm(a.x+a.w-26, a.y+a.h-30);
+      }
+
+      // itens
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for(const it of this.items){
+        const data = itemData[it.type];
+        ctx.save();
+        ctx.shadowColor = it.type === 'chest' ? '#ffd166' : 'rgba(255,255,255,.55)';
+        ctx.shadowBlur = 14;
+        ctx.font = (it.type === 'chest' ? 32 : 27) + 'px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+        ctx.fillText(data.emoji, it.x, it.y + Math.sin(it.bob)*4);
+        ctx.restore();
+      }
+
+      // caranguejos
+      ctx.font = '30px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+      for(const c of this.crabs){
+        ctx.save();
+        ctx.shadowColor = '#ff6b5e'; ctx.shadowBlur = 12;
+        ctx.fillText('🦀', c.x, c.y + Math.sin(this.t*4 + c.wob)*2);
+        ctx.restore();
+      }
+
+      // jogador
+      const moving = Math.abs(this.targetX-this.p.x) > 4 || Math.abs(this.targetY-this.p.y) > 4;
+      if(this.invuln <= 0 || Math.floor(this.t*14)%2 === 0){
+        drawChar(this.p.x-15, this.p.y-21, 30, 40, { t:this.t, run:moving, jumping:false });
+      }
+
+      // efeitos
+      for(const fx of this.fx){
+        const k = 1 - Math.min(1, fx.t/0.5);
+        ctx.strokeStyle = fx.color; ctx.globalAlpha = Math.max(0, Math.min(1, fx.t*2.2));
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(fx.x, fx.y, 8 + k*22, 0, Math.PI*2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // HUD
+      ctx.font = '16px Segoe UI, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      for(let i=0;i<3;i++){
+        drawHeartIcon(26 + i*22, 66, 8, '#ff4f7e', i < this.lives ? 1 : 0.22);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(200, 22, 220, 10);
+      ctx.fillStyle = this.time < 10 ? '#ff3d3d' : '#ffd166';
+      ctx.fillRect(200, 22, 220 * Math.max(0,this.time)/60, 10);
+      ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 13px Segoe UI, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · MARÉ ' + Math.round(this.tide) + '%', 310, 52);
+
+      // mapa coletado
+      ctx.fillStyle = '#ffd166'; ctx.font = 'bold 13px Segoe UI, Arial';
+      ctx.fillText('MAPA ' + this.mapPieces + '/3', W-112, 84);
+      ctx.textAlign = 'left';
+
+      if(this.msgT > 0){
+        ctx.fillStyle = '#b6ff3d'; ctx.font = 'bold 22px Segoe UI, Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(this.msg, W/2, 116);
+        ctx.textAlign = 'left';
+      }
+      if(this.flash > 0){
+        ctx.fillStyle = 'rgba(255,40,80,' + this.flash*1.1 + ')';
+        ctx.fillRect(-10,-10,W+20,H+20);
+      }
+      ctx.restore();
+    },
+    click(x, y){
+      this.targetX = Math.max(18, Math.min(W-18, x));
+      this.targetY = Math.max(40, Math.min(H-30, y));
+    },
+    moveTo(x, y){
+      if(!this.running) return;
+      this.targetX = Math.max(18, Math.min(W-18, x));
+      this.targetY = Math.max(40, Math.min(H-30, y));
+    },
+    key(code){
+      if(code === 'ArrowLeft' || code === 'KeyA'){ this.targetX = Math.max(18, this.targetX-38); return true; }
+      if(code === 'ArrowRight' || code === 'KeyD'){ this.targetX = Math.min(W-18, this.targetX+38); return true; }
+      if(code === 'ArrowUp' || code === 'KeyW'){ this.targetY = Math.max(40, this.targetY-38); return true; }
+      if(code === 'ArrowDown' || code === 'KeyS'){ this.targetY = Math.min(H-30, this.targetY+38); return true; }
+      return false;
+    },
+    overText(){
+      return `Você coletou <b>${this.score}</b> pontos de tesouro e sobreviveu até a maré de <b>${Math.round(this.tide)}%</b>.<br>Recorde: <b>${bests[this.id] || 0}</b>`;
+    }
+  };
+}
+
+ENGINES.shooter = createShooter;
+ENGINES.catch = createCatch;
