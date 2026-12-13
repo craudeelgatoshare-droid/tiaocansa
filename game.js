@@ -64,13 +64,19 @@ const GAMES = [
    opts:{hudUnit:"pousos", desc:"Pouse devagar, colete combustível e estrelas, desvie de asteroides e descubra plataformas secretas. 3 vidas.", over:"💥 A nave explodiu!"}},
 
   {id:21, title:"Guardião do Castelo", cat:"Estratégia", emoji:"🏰", g:"linear-gradient(135deg,#0b2138,#ffd166)", players:"—", rating:5, tag:"NOVO", engine:"castle",
-   opts:{hudUnit:"invasores", desc:"Defenda o portão do castelo sem cronômetro. Cada abate rende moedas do castelo: compre arco, besta, cajado de mago e canhão. Sobreviva às hordas e aos chefes.", over:"🏰 O castelo foi tomado!"}},
+   opts:{hudUnit:"pts", desc:"Defenda o portão do castelo sem cronômetro. Cada abate rende moedas do castelo: compre arco, besta, cajado de mago e canhão. Sobreviva às hordas e aos chefes.", over:"🏰 O castelo foi tomado!"}},
 
   {id:22, title:"Pesca Congelada", cat:"Aventura", emoji:"🎣", g:"linear-gradient(135deg,#4fd8ff,#0a6a8a)", players:"—", rating:5, tag:"NOVO", engine:"fishing",
-   opts:{hudUnit:"peixes", desc:"Pesque no lago congelado, enfrente tubarões em mini-jogos e tente o azar de fisgar a raríssima Mega Baleia, que libera uma skin exclusiva.", over:"🧊 O lago congelou!"}},
+   opts:{hudUnit:"pts", desc:"Pesque no lago congelado, enfrente tubarões em mini-jogos e tente o azar de fisgar a raríssima Mega Baleia, que libera uma skin exclusiva.", over:"🧊 O lago congelou!"}},
 
   {id:23, title:"Ritmo Neon", cat:"Música", emoji:"🎧", g:"linear-gradient(135deg,#ff3d8b,#7c5cff)", players:"—", rating:5, tag:"NOVO", engine:"rhythm",
-   opts:{hudUnit:"combo", desc:"Escolha entre 4 músicas com dificuldades diferentes. Acerte as notas com A S D F (ou setas) e siga a batida. Precisão e combo valem pontos.", over:"🎧 O show acabou!"}}
+   opts:{hudUnit:"pts", desc:"Escolha entre 4 músicas com dificuldades diferentes. Acerte as notas com A S D F (ou setas) e siga a batida. Precisão e combo valem pontos.", over:"🎧 O show acabou!"}},
+
+  {id:24, title:"Blocos do Tião", cat:"Puzzle", emoji:"🧱", g:"linear-gradient(135deg,#00c6ff,#7c5cff)", players:"—", rating:5, tag:"NOVO", engine:"tetris",
+   opts:{hudUnit:"pts", desc:"Encaixe as peças que caem, complete linhas e suba de nível. Tem peça fantasma, prévia da próxima e queda instantânea com a barra de espaço.", over:"🧱 Os blocos chegaram ao topo!"}},
+
+  {id:25, title:"Foguete de Barra", cat:"Arcade", emoji:"🚀", g:"linear-gradient(135deg,#1a2a6c,#b21f1f)", players:"—", rating:5, tag:"NOVO", engine:"rocket",
+   opts:{hudUnit:"m", desc:"Pilote o foguete do Tião por uma caverna neon. Toque ESPAÇO para dar impulso, desvie das minas e colete estrelas. 3 vidas e 75 segundos.", over:"🚀 O foguete explodiu!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */
@@ -139,7 +145,7 @@ const COIN_MUL = {
   1:0.50, 2:1.55, 3:0.36, 4:1.50, 5:2.40, 6:1.55, 7:0.38, 8:1.40,
   9:2.00, 10:2.20, 11:1.45, 12:2.40, 13:2.40, 14:2.20, 15:1.60,
   16:1.35, 17:1.80, 18:2.40, 19:1.40, 20:1.40,
-  21:1.55, 22:1.65, 23:1.50
+  21:1.55, 22:1.65, 23:1.50, 24:2.10, 25:0.42
 };
 
 function calculateCoins(game){
@@ -386,7 +392,7 @@ document.addEventListener('keydown', function(e){
 const CHAR_SKIN_DEFAULT = {
   skin:'#f0bd85', hair:'#4a2c17', jacket:'#f2901e', jacket2:'#d9770f',
   shirt:'#2f6fd0', pants:'#1e2e5c', shoes:'#12131c', accent:'#6b3f22',
-  eye:'#1a1a24', accessory:'none', glow:null, cap:null, shirtPrint:null
+  eye:'#1a1a24', accessory:'none', glow:null, cap:null, shirtPrint:null, beard:true
 };
 
 function drawChar(x, y, w, h, opt){
@@ -471,6 +477,23 @@ function drawChar(x, y, w, h, opt){
   ctx.fillStyle = sc.hair;
   ctx.fillRect(hx-1, hy-4, hw+2, h*0.115);
   ctx.fillRect(hx-1, hy-4, w*0.15, h*0.17);
+
+  // barba caprichada só do Tião (skin clássica)
+  if(sc.beard){
+    ctx.fillStyle = sc.hair;
+    // costeletas
+    ctx.fillRect(hx+hw*0.02, hy+hh*0.46, hw*0.11, hh*0.34);
+    ctx.fillRect(hx+hw*0.87, hy+hh*0.46, hw*0.11, hh*0.34);
+    // bigode
+    ctx.fillRect(hx+hw*0.24, hy+hh*0.62, hw*0.24, hh*0.10);
+    ctx.fillRect(hx+hw*0.52, hy+hh*0.62, hw*0.24, hh*0.10);
+    // queixo
+    ctx.fillRect(hx+hw*0.20, hy+hh*0.74, hw*0.60, hh*0.20);
+    ctx.fillRect(hx+hw*0.28, hy+hh*0.91, hw*0.44, hh*0.06);
+    // sombra interna para dar volume
+    ctx.fillStyle = 'rgba(0,0,0,.18)';
+    ctx.fillRect(hx+hw*0.26, hy+hh*0.86, hw*0.48, hh*0.035);
+  }
 
   // sobrancelhas
   ctx.fillStyle = sc.hair;
@@ -650,11 +673,20 @@ function drawCar(x, y, w, h, color, skin){
   ctx.beginPath(); ctx.ellipse(x+w/2, y+h+4, w*0.5, 7, 0, 0, Math.PI*2); ctx.fill();
 
   // rodas
-  ctx.fillStyle = '#0b0b12';
-  ctx.fillRect(x+w*0.03, y+h*0.18, w*0.18, h*0.24);
-  ctx.fillRect(x+w*0.79, y+h*0.18, w*0.18, h*0.24);
-  ctx.fillRect(x+w*0.03, y+h*0.60, w*0.18, h*0.24);
-  ctx.fillRect(x+w*0.79, y+h*0.60, w*0.18, h*0.24);
+  function wheel(wx, wy){
+    ctx.fillStyle = '#0b0b12';
+    if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(wx, wy, w*0.19, h*0.23, 4); ctx.fill(); }
+    else ctx.fillRect(wx, wy, w*0.19, h*0.23);
+    ctx.fillStyle = '#3a3f52';
+    if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(wx+w*0.045, wy+h*0.05, w*0.10, h*0.13, 3); ctx.fill(); }
+    else ctx.fillRect(wx+w*0.045, wy+h*0.05, w*0.10, h*0.13);
+    ctx.fillStyle = '#8f9bb3';
+    ctx.beginPath(); ctx.arc(wx+w*0.095, wy+h*0.115, Math.min(w,h)*0.035, 0, Math.PI*2); ctx.fill();
+  }
+  wheel(x+w*0.02, y+h*0.16);
+  wheel(x+w*0.79, y+h*0.16);
+  wheel(x+w*0.02, y+h*0.61);
+  wheel(x+w*0.79, y+h*0.61);
 
   // lataria
   if(pattern === 'rainbow'){
@@ -668,35 +700,75 @@ function drawCar(x, y, w, h, color, skin){
   } else {
     ctx.fillStyle = body;
   }
-  ctx.fillRect(x+w*0.12, y, w*0.76, h);
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(x+w*0.12, y, w*0.76, h, Math.min(w,h)*0.16);
+  else ctx.rect(x+w*0.12, y, w*0.76, h);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(8,10,18,.65)'; ctx.lineWidth = 2; ctx.stroke();
 
-  // brilho / faixa
+  // capô e teto com sombreamento
+  ctx.fillStyle = 'rgba(0,0,0,.16)';
+  ctx.fillRect(x+w*0.15, y+h*0.02, w*0.70, h*0.07);
+  ctx.fillStyle = 'rgba(255,255,255,.10)';
+  ctx.fillRect(x+w*0.15, y+h*0.27, w*0.70, h*0.03);
+  ctx.fillRect(x+w*0.15, y+h*0.66, w*0.70, h*0.03);
+
+  // para-brisa e vidro traseiro
   ctx.fillStyle = glass;
-  ctx.fillRect(x+w*0.20, y+h*0.12, w*0.60, h*0.18);
-  ctx.fillStyle = 'rgba(200,244,255,.85)';
-  ctx.fillRect(x+w*0.20, y+h*0.44, w*0.60, h*0.12);
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(x+w*0.19, y+h*0.10, w*0.62, h*0.15, 4);
+  else ctx.rect(x+w*0.19, y+h*0.10, w*0.62, h*0.15);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(220,245,255,.45)';
+  ctx.fillRect(x+w*0.22, y+h*0.115, w*0.16, h*0.035);
+  ctx.fillStyle = glass;
+  ctx.fillRect(x+w*0.21, y+h*0.58, w*0.58, h*0.09);
+  ctx.fillStyle = 'rgba(0,0,0,.22)';
+  ctx.fillRect(x+w*0.21, y+h*0.655, w*0.58, h*0.015);
+
+  // faixas / adesivos
   ctx.fillStyle = trim;
   if(pattern === 'flames'){
     for(let i=0;i<3;i++){
-      const fy = y+h*0.68 + i*h*0.075;
+      const fy = y+h*0.46 + i*h*0.055;
       ctx.beginPath();
-      ctx.moveTo(x+w*0.22, fy);
-      ctx.lineTo(x+w*0.44, fy-3);
-      ctx.lineTo(x+w*0.52, fy+2);
-      ctx.lineTo(x+w*0.74, fy-2);
+      ctx.moveTo(x+w*0.20, fy);
+      ctx.lineTo(x+w*0.38, fy-3);
+      ctx.lineTo(x+w*0.47, fy+2);
+      ctx.lineTo(x+w*0.66, fy-2);
       ctx.lineTo(x+w*0.78, fy+4);
-      ctx.lineTo(x+w*0.22, fy+4);
+      ctx.lineTo(x+w*0.20, fy+4);
       ctx.closePath(); ctx.fill();
     }
   } else if(pattern === 'stealth'){
-    ctx.fillRect(x+w*0.14, y+h*0.44, w*0.72, h*0.035);
-    ctx.fillRect(x+w*0.14, y+h*0.53, w*0.72, h*0.025);
+    ctx.fillRect(x+w*0.17, y+h*0.36, w*0.66, h*0.025);
+    ctx.fillRect(x+w*0.17, y+h*0.72, w*0.66, h*0.022);
+  } else if(pattern === 'kombi'){
+    ctx.fillRect(x+w*0.17, y+h*0.33, w*0.66, h*0.055);
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    ctx.fillRect(x+w*0.17, y+h*0.405, w*0.66, h*0.02);
   } else {
-    ctx.fillRect(x+w*0.14, y+h*0.33, w*0.72, h*0.035);
+    ctx.fillRect(x+w*0.17, y+h*0.33, w*0.66, h*0.035);
+    ctx.fillRect(x+w*0.47, y+h*0.05, w*0.06, h*0.22);
   }
-  ctx.fillStyle = '#fff3a8';
-  ctx.fillRect(x+w*0.18, y+h*0.02, w*0.12, h*0.06);
-  ctx.fillRect(x+w*0.70, y+h*0.02, w*0.12, h*0.06);
+
+  // faróis e lanternas
+  ctx.fillStyle = '#fff3c4';
+  ctx.beginPath();
+  if(ctx.roundRect){ ctx.roundRect(x+w*0.17, y+h*0.01, w*0.16, h*0.055, 2); ctx.fill(); }
+  else ctx.fillRect(x+w*0.17, y+h*0.01, w*0.16, h*0.055);
+  ctx.beginPath();
+  if(ctx.roundRect){ ctx.roundRect(x+w*0.67, y+h*0.01, w*0.16, h*0.055, 2); ctx.fill(); }
+  else ctx.fillRect(x+w*0.67, y+h*0.01, w*0.16, h*0.055);
+  ctx.fillStyle = '#ff4f5e';
+  ctx.fillRect(x+w*0.17, y+h*0.935, w*0.16, h*0.05);
+  ctx.fillRect(x+w*0.67, y+h*0.935, w*0.16, h*0.05);
+
+  // retrovisores
+  ctx.fillStyle = body;
+  ctx.fillRect(x+w*0.10, y+h*0.20, w*0.05, h*0.06);
+  ctx.fillRect(x+w*0.85, y+h*0.20, w*0.05, h*0.06);
+
   ctx.restore();
 }
 

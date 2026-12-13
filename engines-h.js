@@ -18,7 +18,7 @@ function createPairs(meta){
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 60; this.level = 1; this.lock = 0; this.sel = [];
+      this.time = 80; this.level = 1; this.lock = 0; this.sel = [];
       this.flash = 0; this.msg = ''; this.msgT = 0;
       this.build();
     },
@@ -129,7 +129,7 @@ function createPairs(meta){
       ctx.font = '16px Segoe UI, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(220, 22, 200, 10);
       ctx.fillStyle = this.time < 10 ? '#ff3d3d' : '#00e0ff';
-      ctx.fillRect(220, 22, 200 * Math.max(0,this.time)/60, 10);
+      ctx.fillRect(220, 22, 200 * Math.max(0,this.time)/80, 10);
       ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 13px Segoe UI, Arial';
       ctx.textAlign = 'center';
       ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's', 320, 52);
@@ -174,7 +174,7 @@ function createReflex(meta){
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 45; this.lives = 3; this.combo = 0; this.bestCombo = 0;
+      this.time = 60; this.lives = 3; this.combo = 0; this.bestCombo = 0;
       this.flash = 0; this.flashGood = true; this.shake = 0;
       this.newRound();
     },
@@ -265,7 +265,7 @@ function createReflex(meta){
 
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(220, 22, 200, 10);
       ctx.fillStyle = this.time < 10 ? '#ff3d3d' : '#00e0ff';
-      ctx.fillRect(220, 22, 200 * Math.max(0,this.time)/45, 10);
+      ctx.fillRect(220, 22, 200 * Math.max(0,this.time)/60, 10);
       ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 13px Segoe UI, Arial';
       ctx.textAlign = 'center';
       ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's', 320, 52);
@@ -319,14 +319,14 @@ function createPong(meta){
     choose(level){
       this.diff = level;
       if(level === 'facil'){
-        this.diffName = 'FÁCIL'; this.maxTime = 70; this.maxLives = 5;
-        this.aiSpeed = 195; this.ballBase = 255;
+        this.diffName = 'FÁCIL'; this.maxTime = 90; this.maxLives = 5;
+        this.aiSpeed = 140; this.ballBase = 220; this.ballRamp = 4;
       } else if(level === 'dificil'){
-        this.diffName = 'DIFÍCIL'; this.maxTime = 50; this.maxLives = 2;
-        this.aiSpeed = 375; this.ballBase = 345;
+        this.diffName = 'DIFÍCIL'; this.maxTime = 70; this.maxLives = 2;
+        this.aiSpeed = 360; this.ballBase = 330; this.ballRamp = 11;
       } else {
-        this.diffName = 'MÉDIO'; this.maxTime = 60; this.maxLives = 3;
-        this.aiSpeed = 280; this.ballBase = 300;
+        this.diffName = 'MÉDIO'; this.maxTime = 80; this.maxLives = 3;
+        this.aiSpeed = 250; this.ballBase = 285; this.ballRamp = 8;
       }
       this.time = this.maxTime;
       this.lives = this.maxLives;
@@ -341,7 +341,7 @@ function createPong(meta){
     serve(dir){
       this.ball.x = W/2; this.ball.y = cy;
       const ang = (Math.random()-0.5)*0.8;
-      const spd = this.ballBase + Math.min(170, this.score*8);
+      const spd = this.ballBase + Math.min(150, this.score*(this.ballRamp || 8));
       this.ball.vx = Math.cos(ang) * spd * dir;
       this.ball.vy = Math.sin(ang) * spd;
       this.serving = false;
@@ -360,14 +360,14 @@ function createPong(meta){
 
       // IA segue a bola com limite de velocidade
       const aiTarget = Math.max(top+ph/2, Math.min(H-ph/2, this.ball.y));
-      const aiSpeed = this.aiSpeed + this.score*4;
+      const aiSpeed = this.aiSpeed + this.score*(this.diff === 'facil' ? 1.5 : 4);
       if(this.ay < aiTarget) this.ay = Math.min(aiTarget, this.ay + aiSpeed*dt);
       else this.ay = Math.max(aiTarget, this.ay - aiSpeed*dt);
 
       const b = this.ball;
       if(this.serving){
         this.serveT -= dt;
-        b.x = W/2; b.y = H/2;
+        b.x = W/2; b.y = cy;
         if(this.serveT <= 0) this.serve(Math.random() < 0.5 ? -1 : 1);
       } else {
         b.x += b.vx*dt; b.y += b.vy*dt;
@@ -495,9 +495,9 @@ function createPong(meta){
         ctx.fillStyle = '#b9a98f'; ctx.font = 'bold 11px Segoe UI, Arial';
         ctx.fillText('A IA fica mais rápida e a bola acelera mais no difícil', W/2, panel.y+58);
         const diffs = [
-          { id:'facil', name:'FÁCIL', color:'#b6ff3d', desc:'5 vidas · 70s', sub:'IA mais lenta' },
-          { id:'medio', name:'MÉDIO', color:'#ffd166', desc:'3 vidas · 60s', sub:'Equilibrado' },
-          { id:'dificil', name:'DIFÍCIL', color:'#ff5c7a', desc:'2 vidas · 50s', sub:'IA veloz' }
+          { id:'facil', name:'FÁCIL', color:'#b6ff3d', desc:'5 vidas · 90s', sub:'IA mais lenta' },
+          { id:'medio', name:'MÉDIO', color:'#ffd166', desc:'3 vidas · 80s', sub:'Equilibrado' },
+          { id:'dificil', name:'DIFÍCIL', color:'#ff5c7a', desc:'2 vidas · 70s', sub:'IA veloz' }
         ];
         for(let i=0;i<diffs.length;i++){
           const d = diffs[i];

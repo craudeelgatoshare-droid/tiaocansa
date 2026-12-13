@@ -236,7 +236,7 @@ function createInvaders(meta){
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 85; this.lives = 3; this.shield = 0;
+      this.lives = 3; this.shield = 0;
       this.weaponLvl = 1; this.rapidT = 0; this.slowT = 0;
       this.drones = 0; this.droneCd = 0;
       this.invuln = 0; this.fireCd = 0;
@@ -264,7 +264,7 @@ function createInvaders(meta){
       const cols = Math.min(10, 6 + Math.floor(this.wave/2.5));
       const gapX = 52, gapY = 38;
       const ox = (W - (cols-1)*gapX)/2;
-      const oy = 80;
+      const oy = 96;
       for(let r=0;r<rows;r++){
         for(let c=0;c<cols;c++){
           const roll = Math.random();
@@ -288,7 +288,7 @@ function createInvaders(meta){
     spawnBoss(){
       const hp = 24 + this.wave*7;
       this.boss = {
-        x:W/2, y:112, hp:hp, maxHp:hp, r:54,
+        x:W/2, y:126, hp:hp, maxHp:hp, r:54,
         vx: 70 + this.wave*3.5, shootT:1.2, phase:0, hit:0,
         kind: this.wave % 8 === 0 ? 'octo' : 'horn',
         rage: false, burstT: 3.2, minionT: 4.5
@@ -375,8 +375,7 @@ function createInvaders(meta){
       this.msgT = 1.0;
     },
     update(dt){
-      this.t += dt; this.time -= dt;
-      if(this.time <= 0){ finishGame(); return; }
+      this.t += dt;
       if(this.invuln > 0) this.invuln -= dt;
       if(this.fireCd > 0) this.fireCd -= dt;
       if(this.rapidT > 0) this.rapidT -= dt;
@@ -677,7 +676,11 @@ function createInvaders(meta){
         ctx.restore();
       }
 
-      // nave
+      // nave (formato atual, cores da skin de nave equipada)
+      const sship = (typeof SkinStore !== 'undefined' && SkinStore.shipSkin) ? SkinStore.shipSkin() : null;
+      const hull = sship && sship.body ? sship.body : '#7c5cff';
+      const hullAccent = sship && sship.accent ? sship.accent : '#00e0ff';
+      const hullGlass = sship && sship.glass ? sship.glass : '#9fe8ff';
       if(this.invuln <= 0 || Math.floor(this.t*14)%2 === 0){
         ctx.save();
         ctx.translate(this.px, shipY);
@@ -688,8 +691,8 @@ function createInvaders(meta){
         ctx.fillStyle = fg;
         ctx.beginPath(); ctx.moveTo(-6, 10); ctx.lineTo(6, 10); ctx.lineTo(0, 12+flame); ctx.closePath(); ctx.fill();
 
-        ctx.shadowColor = this.weaponLvl >= 3 ? '#ffd166' : '#00e0ff'; ctx.shadowBlur = 20;
-        ctx.fillStyle = this.weaponLvl >= 3 ? '#ffd166' : this.weaponLvl === 2 ? '#b6ff3d' : '#7c5cff';
+        ctx.shadowColor = hullAccent; ctx.shadowBlur = 20;
+        ctx.fillStyle = hull;
         ctx.beginPath();
         ctx.moveTo(0, -20);
         ctx.lineTo(14, 2);
@@ -700,16 +703,23 @@ function createInvaders(meta){
         ctx.lineTo(-26, 12);
         ctx.lineTo(-14, 2);
         ctx.closePath(); ctx.fill();
+        // faixa de nível
+        ctx.strokeStyle = hullAccent; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-16, 2); ctx.lineTo(0, -12); ctx.lineTo(16, 2); ctx.stroke();
         // cabine
         ctx.fillStyle = '#0a1024';
         ctx.beginPath(); ctx.ellipse(0, -4, 7, 10, 0, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#9fe8ff';
+        ctx.fillStyle = hullGlass;
         ctx.beginPath(); ctx.ellipse(0, -5, 4, 6, 0, 0, Math.PI*2); ctx.fill();
         // canhões extras
         if(this.weaponLvl >= 2){
-          ctx.fillStyle = '#c9d4e8';
+          ctx.fillStyle = hullAccent;
           ctx.fillRect(-15, -2, 4, 12);
           ctx.fillRect(11, -2, 4, 12);
+        }
+        if(this.weaponLvl >= 3){
+          ctx.fillStyle = '#ffd166';
+          ctx.fillRect(-2, 8, 4, 8);
         }
         // escudo
         if(this.shield > 0){
@@ -776,12 +786,12 @@ function createInvaders(meta){
         ctx.fillText('CONGELADO ' + Math.ceil(this.slowT) + 's', 112, 94);
       }
 
-      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(220, 20, 190, 9);
-      ctx.fillStyle = this.time < 12 ? '#ff3d3d' : '#00e0ff';
-      ctx.fillRect(220, 20, 190 * Math.max(0,this.time)/85, 9);
+      ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(220, 20, 190, 9);
+      ctx.fillStyle = '#00e0ff';
+      ctx.fillRect(220, 20, 190 * Math.min(1, (this.aliens.length + (this.boss?6:0)) / 34), 9);
       ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 12px Segoe UI, Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · ONDA ' + this.wave, 315, 46);
+      ctx.fillText('ONDA ' + this.wave + ' · SEM TEMPO', 315, 46);
       ctx.fillStyle = '#b6ff3d'; ctx.font = 'bold 13px Segoe UI, Arial';
       ctx.textAlign = 'right';
       ctx.fillText('ARMA', 286, 64);
@@ -846,7 +856,7 @@ function createTower(meta){
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 75; this.lives = 3;
+      this.time = 105; this.lives = 3;
       this.stack = [{ x: W/2-100, w: 200 }];
       this.cur = { x: 12, w: 200, dir: 1, speed: 175 };
       this.cam = 0; this.combo = 0; this.bestCombo = 0;

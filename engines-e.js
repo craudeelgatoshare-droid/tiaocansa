@@ -163,9 +163,28 @@ function createPizza(meta){
       const wall = ctx.createLinearGradient(0,0,0,H);
       wall.addColorStop(0,'#3a150f'); wall.addColorStop(.58,'#24100c'); wall.addColorStop(1,'#160a08');
       ctx.fillStyle = wall; ctx.fillRect(-10,-10,W+20,H+20);
-      ctx.fillStyle = 'rgba(255,180,90,.07)';
-      for(let y=20;y<280;y+=34){
-        for(let x=(y/34%2)*38;x<W;x+=76) ctx.fillRect(x, y, 34, 3);
+      // tijolos da parede
+      ctx.strokeStyle = 'rgba(255,180,90,.07)'; ctx.lineWidth = 1;
+      for(let y=20;y<286;y+=28){
+        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+        const off = (Math.floor(y/28)%2) ? 0 : 34;
+        for(let x=off;x<W;x+=68){
+          ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y+28); ctx.stroke();
+        }
+      }
+      // luminárias penduradas
+      for(const lx of [214, 404, 574]){
+        ctx.strokeStyle = 'rgba(20,10,8,.9)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, 52); ctx.stroke();
+        ctx.fillStyle = '#2a1710';
+        ctx.beginPath(); ctx.moveTo(lx-15, 52); ctx.lineTo(lx+15, 52); ctx.lineTo(lx+9, 64); ctx.lineTo(lx-9, 64); ctx.closePath(); ctx.fill();
+        const lg = ctx.createRadialGradient(lx, 66, 2, lx, 66, 46);
+        lg.addColorStop(0, 'rgba(255,214,140,.30)');
+        lg.addColorStop(1, 'rgba(255,190,90,0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(lx, 66, 46, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#ffe9a8';
+        ctx.beginPath(); ctx.arc(lx, 64, 4, 0, Math.PI*2); ctx.fill();
       }
 
       // forno
@@ -211,12 +230,42 @@ function createPizza(meta){
       ctx.shadowColor = '#ff9f3d'; ctx.shadowBlur = 18;
       ctx.fillStyle = '#e8b45c';
       ctx.beginPath(); ctx.arc(board.x, board.y, board.r, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#b8792c'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(board.x, board.y, board.r-2, 0, Math.PI*2); ctx.stroke();
       ctx.fillStyle = '#c98a34';
       ctx.beginPath(); ctx.arc(board.x, board.y, board.r*0.84, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#d9483b';
       ctx.beginPath(); ctx.arc(board.x, board.y, board.r*0.76, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#f3c14e';
       ctx.beginPath(); ctx.arc(board.x, board.y, board.r*0.66, 0, Math.PI*2); ctx.fill();
+      // bolhas de queijo
+      ctx.fillStyle = 'rgba(255,239,170,.7)';
+      for(let i=0;i<9;i++){
+        const a = i*2.1 + 0.3, rr = board.r*(0.18 + (i%3)*0.12);
+        ctx.beginPath(); ctx.arc(board.x + Math.cos(a)*rr, board.y + Math.sin(a)*rr, 2.4 + (i%2), 0, Math.PI*2); ctx.fill();
+      }
+      // cortes em fatias
+      ctx.strokeStyle = 'rgba(150,86,26,.45)'; ctx.lineWidth = 2;
+      ctx.setLineDash([5,5]);
+      for(let i=0;i<4;i++){
+        const a = i*Math.PI/4 + Math.PI/8;
+        ctx.beginPath();
+        ctx.moveTo(board.x + Math.cos(a)*board.r*0.1, board.y + Math.sin(a)*board.r*0.1);
+        ctx.lineTo(board.x + Math.cos(a)*board.r*0.97, board.y + Math.sin(a)*board.r*0.97);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+      // vapor
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for(let i=0;i<3;i++){
+        const hx = board.x - 26 + i*26;
+        ctx.beginPath();
+        ctx.moveTo(hx, board.y - board.r - 2);
+        ctx.bezierCurveTo(hx-9, board.y-board.r-20, hx+10, board.y-board.r-30, hx-2, board.y-board.r-46);
+        ctx.stroke();
+      }
       ctx.restore();
 
       // ingredientes já adicionados

@@ -9,107 +9,160 @@ const KEY_SKINS  = 'tiao_skins_v1';
 const CHAR_SKINS = [
   {
     id:'classic', name:'Tião Clássico', price:0, icon:'🧢',
-    desc:'Jaqueta laranja, camisa azul e barba castanha. O visual original do canal.',
+    desc:'Jaqueta laranja acolchoada, camisa azul, calça jeans e a barba caprichada do canal.',
     colors:{ skin:'#f2c294', hair:'#4a2c17', jacket:'#f2901e', jacket2:'#d9770f',
              shirt:'#2f6fd0', pants:'#1e2e5c', shoes:'#12131c', accent:'#8d5a2b',
-             eye:'#1a1a24', accessory:'none', glow:null }
+             eye:'#1a1a24', accessory:'none', glow:null, beard:true,
+             outfit:'jacket', hairStyle:'short' }
   },
   {
     id:'ninja', name:'Ninja Neon', price:120, icon:'⚔️',
-    desc:'Traje escuro com faixa neon. Discrição total (ou quase).',
-    colors:{ skin:'#e8c39a', hair:'#10101c', jacket:'#22223f', jacket2:'#12122a',
+    desc:'Traje ninja com máscara, faixa neon e faixas cruzadas no peito. Silencioso e estiloso.',
+    colors:{ skin:'#e8c39a', hair:'#3a3a5a', jacket:'#22223f', jacket2:'#12122a',
              shirt:'#ff2d75', pants:'#101020', shoes:'#05050a', accent:'#ff2d75',
-             eye:'#ffffff', accessory:'ninja', glow:'#ff2d75' }
+             eye:'#ffffff', accessory:'ninja', glow:null,
+             outfit:'ninja', hairStyle:'short' }
   },
   {
     id:'astro', name:'Astronauta', price:180, icon:'🚀',
-    desc:'Macacão espacial com capacete de vidro e brilho azul.',
+    desc:'Macacão espacial com capacete de vidro, painel no peito e botas lunares.',
     colors:{ skin:'#f2c294', hair:'#4a2c17', jacket:'#eef3fb', jacket2:'#c9d4e8',
              shirt:'#2f8cff', pants:'#c9d4e8', shoes:'#9aa0c0', accent:'#00e0ff',
-             eye:'#1a1a24', accessory:'helmet', glow:'#00e0ff' }
+             eye:'#1a1a24', accessory:'helmet', glow:null,
+             outfit:'suit', hairStyle:'short' }
   },
   {
     id:'chef', name:'Chef Pepperoni', price:150, icon:'🍕',
-    desc:'Chapéu de chef e avental branco. A pizza nunca falha.',
+    desc:'Chapéu bufante, avental branco, lenço vermelho e botões duplos. A pizza nunca falha.',
     colors:{ skin:'#f2c294', hair:'#4a2c17', jacket:'#fbfbf5', jacket2:'#dfdfd2',
              shirt:'#e13b3b', pants:'#1e2e5c', shoes:'#12131c', accent:'#e13b3b',
-             eye:'#1a1a24', accessory:'chefhat', glow:null }
+             eye:'#1a1a24', accessory:'chefhat', glow:null,
+             outfit:'chef', hairStyle:'short' }
   },
   {
     id:'zumbi', name:'Zumbi da City', price:200, icon:'🧟',
-    desc:'Pele verde, olhos vermelhos e roupa rasgada. Assusta os adversários.',
+    desc:'Pele verde, cabelo bagunçado, olhos vermelhos e roupa rasgada com costuras.',
     colors:{ skin:'#94d36f', hair:'#2f4a1f', jacket:'#4f6040', jacket2:'#38452c',
              shirt:'#71924f', pants:'#2a3524', shoes:'#1a2014', accent:'#ff3d5e',
-             eye:'#ff3d5e', accessory:'none', glow:'#8fce6b' }
+             eye:'#ff3d5e', accessory:'none', glow:null,
+             outfit:'torn', hairStyle:'messy', torn:true }
   },
   {
     id:'robo', name:'Robô Fervura', price:300, icon:'🤖',
-    desc:'Chassi metálico, visor ciano e antena de alta tecnologia.',
+    desc:'Chassi metálico com visor ciano, placas, rebites e antena de alta tecnologia.',
     colors:{ skin:'#d5dff0', hair:'#9aa0c0', jacket:'#8392b8', jacket2:'#657396',
              shirt:'#00e0ff', pants:'#4a5568', shoes:'#2b3344', accent:'#00e0ff',
-             eye:'#00e0ff', accessory:'antenna', glow:'#00e0ff' }
+             eye:'#00e0ff', accessory:'antenna', glow:null,
+             outfit:'robot', hairStyle:'bald', robot:true }
   },
   {
     id:'fantasma', name:'Fantasma', price:260, icon:'👻',
-    desc:'Um clássico da Mansão Sombria. Brilho etéreo e corpo flutuante.',
+    desc:'Um clássico da Mansão Sombria: corpo flutuante, cauda ondulada e olhos etéreos.',
     colors:{ skin:'#e6edff', hair:'#c4d0ff', jacket:'#eef3ff', jacket2:'#cfdaff',
              shirt:'#a6b2ff', pants:'#9aa0c0', shoes:'#6f7596', accent:'#c4d0ff',
-             eye:'#4a3dff', accessory:'ghost', glow:'#b9c6ff' }
+             eye:'#4a3dff', accessory:'ghost', glow:null,
+             outfit:'ghost', hairStyle:'wispy' }
   },
   {
     id:'ouro', name:'Rei do Ouro', price:500, icon:'👑',
-    desc:'Coroa, brilho dourado e status de lenda do ranking.',
+    desc:'Coroa cravejada, dragonas, medalhas e um manto dourado de lenda do ranking.',
     colors:{ skin:'#ffdca8', hair:'#8a6a00', jacket:'#ffd166', jacket2:'#e0a800',
              shirt:'#ffb000', pants:'#8a6a00', shoes:'#5c4600', accent:'#ffd166',
-             eye:'#1a1a24', accessory:'crown', glow:'#ffd166' }
+             eye:'#1a1a24', accessory:'crown', glow:null,
+             outfit:'royal', hairStyle:'short' }
   },
   {
     id:'enaldo', name:'Enaldo', price:240, icon:'🧢',
-    desc:'Boné vermelho virado para trás e camisa vermelha com detalhe preto circular.',
+    desc:'Boné vermelho virado para trás, camisa vermelha com detalhe preto e tênis branco.',
     colors:{ skin:'#f0bd85', hair:'#4a2c17', jacket:'#e02f2f', jacket2:'#b31f1f',
-             shirt:'#e02f2f', pants:'#1e2e5c', shoes:'#12131c', accent:'#111111',
+             shirt:'#e02f2f', pants:'#1e2e5c', shoes:'#f4f7ff', accent:'#111111',
              eye:'#1a1a24', accessory:'capBack', cap:'#e02f2f', shirtPrint:'circle',
-             glow:null }
+             glow:null, outfit:'jacket', hairStyle:'short' }
   },
   {
     id:'yel', name:'Yel', price:0, icon:'🌻',
-    desc:'Boneco branco de cabelo cacheado loiro, camisa branca e shorts preto. Recompensa por jogar todos os jogos.',
+    desc:'Boneco branco de cabelo cacheado loiro, camiseta branca e shorts preto. Recompensa por jogar todos os jogos.',
     unlock:{ type:'allGames', label:'Jogue todos os jogos pelo menos uma vez' },
     colors:{ skin:'#f8f8fc', hair:'#f2c94c', jacket:'#fdfdfd', jacket2:'#e6e6ee',
              shirt:'#ffffff', pants:'#14141a', shoes:'#0a0a0e', accent:'#f2c94c',
-             eye:'#2a2a3a', accessory:'curls', glow:null }
+             eye:'#2a2a3a', accessory:'curls', glow:null,
+             outfit:'tee', hairStyle:'curly', shorts:true, shortSleeves:true }
   },
   {
     id:'baleia', name:'Mega Baleia', price:0, icon:'🐋',
-    desc:'Fantasía de baleia: só a cabeça de fora e o corpo dentro do peixe. Só quem fisgar a Mega Baleia consegue.',
+    desc:'Fantasia de baleia: só a cabeça de fora e o corpo dentro do peixe, com escamas e jato d’água.',
     unlock:{ type:'whale', label:'Fisgue a raríssima Mega Baleia na Pesca Congelada' },
     colors:{ skin:'#f2c294', hair:'#4a2c17', jacket:'#3f9bf0', jacket2:'#2f7fc4',
              shirt:'#bfe9ff', pants:'#2f7fc4', shoes:'#174a74', accent:'#bfe9ff',
-             eye:'#1a1a24', accessory:'whale', glow:null }
+             eye:'#1a1a24', accessory:'whale', glow:null,
+             outfit:'whale', hairStyle:'short' }
   },
   {
     id:'cavaleiro', name:'Cavaleiro Real', price:0, icon:'🛡️',
-    desc:'Armadura do castelo com elmo e crista vermelha. Recompensa por chegar à onda 8 no Guardião do Castelo.',
+    desc:'Armadura completa com peitoral, ombreiras, elmo e crista vermelha. Recompensa da onda 8 do Castelo.',
     unlock:{ type:'castle', label:'Chegue à onda 8 no Guardião do Castelo' },
     colors:{ skin:'#e8c39a', hair:'#6b4a22', jacket:'#9aa6bd', jacket2:'#6f7b93',
              shirt:'#c9d4e8', pants:'#4a5266', shoes:'#2b3344', accent:'#ff3d5e',
-             eye:'#1a1a24', accessory:'knight', glow:null }
+             eye:'#1a1a24', accessory:'knight', glow:null,
+             outfit:'armor', hairStyle:'short' }
   },
   {
     id:'dj', name:'DJ Neon', price:0, icon:'🎧',
-    desc:'Fones neon e jaqueta roxa. Recompensa por fazer um combo de 25 no Ritmo Neon.',
+    desc:'Fones neon com almofadas, jaqueta roxa, camisa rosa e detalhes de pista de dança.',
     unlock:{ type:'rhythm', label:'Faça um combo de 25 no Ritmo Neon' },
     colors:{ skin:'#e8c39a', hair:'#10101c', jacket:'#7c5cff', jacket2:'#5b3fd0',
              shirt:'#ff3d8b', pants:'#101020', shoes:'#05050a', accent:'#00e0ff',
-             eye:'#1a1a24', accessory:'phones', glow:null }
+             eye:'#1a1a24', accessory:'phones', glow:null,
+             outfit:'jacket', hairStyle:'short' }
   },
   {
-    id:'sobrevivente', name:'Sobrevivente da City', price:0, icon:'🧟',
-    desc:'Pele verde e roupa rasgada de quem aguentou a horda. Recompensa por chegar à onda 10 no Zumbi City.',
+    id:'sobrevivente', name:'Sobrevivente da City', price:0, icon:'🩹',
+    desc:'Pele verde, bandagem no rosto e jaqueta rasgada de quem aguentou a horda até a onda 10.',
     unlock:{ type:'zumbi', label:'Chegue à onda 10 no Zumbi City' },
-    colors:{ skin:'#94d36f', hair:'#2f4a1f', jacket:'#4f6040', jacket2:'#38452c',
-             shirt:'#71924f', pants:'#2a3524', shoes:'#1a2014', accent:'#ff3d5e',
-             eye:'#ff3d5e', accessory:'none', glow:null }
+    colors:{ skin:'#94d36f', hair:'#2f4a1f', jacket:'#3f4a33', jacket2:'#2a3322',
+             shirt:'#5c7340', pants:'#2a3524', shoes:'#1a2014', accent:'#ff3d5e',
+             eye:'#ffb000', accessory:'none', glow:null,
+             outfit:'torn', hairStyle:'messy', torn:true, bandage:true }
+  },
+  {
+    id:'pirata', name:'Capitão Maresia', price:360, icon:'🏴‍☠️',
+    desc:'Chapéu de três pontas, tapa-olho, brinco dourado e casacão azul-marinho de sete mares.',
+    colors:{ skin:'#e8b98a', hair:'#2a1a12', jacket:'#1f3a63', jacket2:'#12233f',
+             shirt:'#e8e2d0', pants:'#2a2f3a', shoes:'#12131c', accent:'#ffd166',
+             eye:'#1a1a24', accessory:'pirate', glow:null,
+             outfit:'coat', hairStyle:'wavy', hat:'#141826', scarf:'#b3202a' }
+  },
+  {
+    id:'samurai', name:'Samurai Neon', price:480, icon:'🏮',
+    desc:'Kabuto com crista dourada, máscara de samurai e armadura vermelha com detalhes ciano.',
+    colors:{ skin:'#e8c39a', hair:'#101018', jacket:'#8f1d26', jacket2:'#5a0f16',
+             shirt:'#1a1a24', pants:'#1a1a24', shoes:'#0b0b10', accent:'#00e0ff',
+             eye:'#1a1a24', accessory:'samurai', glow:null,
+             outfit:'armor', hairStyle:'topknot', armor:'#8f1d26', trim:'#ffd166' }
+  },
+  {
+    id:'mago', name:'Mago Estelar', price:420, icon:'🔮',
+    desc:'Chapéu pontudo com estrelas, cabelo prateado longo, manto roxo e runas brilhantes no tecido.',
+    colors:{ skin:'#f0bd85', hair:'#d9e2f2', jacket:'#4b2a7a', jacket2:'#2f1a52',
+             shirt:'#7c5cff', pants:'#2f1a52', shoes:'#1a1030', accent:'#7dffd4',
+             eye:'#1a1a24', accessory:'wizard', glow:null,
+             outfit:'robe', hairStyle:'long', hat:'#3b2a6b' }
+  },
+  {
+    id:'cowboy', name:'Cowboy Turbo', price:320, icon:'🤠',
+    desc:'Chapéu de vaqueiro, bandana vermelha, colete de couro e botas com esporas.',
+    colors:{ skin:'#e8b98a', hair:'#5a3a1e', jacket:'#6b4a2a', jacket2:'#4a3018',
+             shirt:'#d9c7a0', pants:'#3a4a6b', shoes:'#2a1a10', accent:'#e02f2f',
+             eye:'#1a1a24', accessory:'cowboy', glow:null,
+             outfit:'coat', hairStyle:'short', hat:'#8a5a2b', bandana:'#e02f2f' }
+  },
+  {
+    id:'skatista', name:'Skate Rebelde', price:260, icon:'🛹',
+    desc:'Touca neon com pompom, moletom escuro, corrente prateada e tênis branco de skatista.',
+    colors:{ skin:'#e8b98a', hair:'#1a1a24', jacket:'#2b2b3a', jacket2:'#1a1a24',
+             shirt:'#b6ff3d', pants:'#3a3a4a', shoes:'#f4f7ff', accent:'#b6ff3d',
+             eye:'#1a1a24', accessory:'beanie', glow:null,
+             outfit:'hoodie', hairStyle:'spiky', beanie:'#b6ff3d' }
   }
 ];
 
@@ -144,38 +197,43 @@ const SHIP_SKINS = [
 const GYM_SKINS = [
   {
     id:'basico', name:'Treino Básico', price:0, icon:'💪',
-    desc:'Camiseta leve e shorts confortáveis para começar a levantar peso.',
-    colors:{ skin:'#f2c294', hair:'#4a2c17', jacket:'#f2901e', jacket2:'#d9770f',
-             shirt:'#2f6fd0', pants:'#1e2e5c', shoes:'#12131c', accent:'#8d5a2b',
-             eye:'#1a1a24', accessory:'none', glow:null }
+    desc:'Camiseta leve azul e shorts pretos para começar a levantar peso.',
+    colors:{ skin:'#f2c294', hair:'#f2c94c', jacket:'#2f8cff', jacket2:'#1f6fd0',
+             shirt:'#f4f7ff', pants:'#17171f', shoes:'#0b0b10', accent:'#ff3d5e',
+             eye:'#1a1a24', accessory:'headband', glow:null,
+             outfit:'gym', hairStyle:'short', shorts:true }
   },
   {
     id:'faixa', name:'Faixa Vermelha', price:140, icon:'🥊',
     desc:'Faixa na cabeça e camisa de treino vermelha. Foco total.',
     colors:{ skin:'#f2c294', hair:'#3a2112', jacket:'#e02f2f', jacket2:'#b31f1f',
              shirt:'#17171f', pants:'#17171f', shoes:'#0b0b10', accent:'#ff3d3d',
-             eye:'#1a1a24', accessory:'headband', glow:'#ff3d3d' }
+             eye:'#1a1a24', accessory:'headband', glow:null,
+             outfit:'gym', hairStyle:'short', shorts:true }
   },
   {
     id:'neon', name:'Atleta Neon', price:200, icon:'⚡',
     desc:'Macacão ciano com detalhes brilhantes. Energia pura.',
     colors:{ skin:'#f2c294', hair:'#10101c', jacket:'#00c2d8', jacket2:'#008ea6',
              shirt:'#101024', pants:'#101024', shoes:'#05050a', accent:'#b6ff3d',
-             eye:'#1a1a24', accessory:'headband', glow:'#00e0ff' }
+             eye:'#1a1a24', accessory:'headband', glow:null,
+             outfit:'gym', hairStyle:'short', shorts:true }
   },
   {
     id:'monstro', name:'Modo Monstro', price:280, icon:'🟢',
     desc:'Verde monstro, shorts roxo e pegada de força. Pura intensidade.',
     colors:{ skin:'#94d36f', hair:'#243a16', jacket:'#5b9a3a', jacket2:'#3f7028',
              shirt:'#5b9a3a', pants:'#4a1f6e', shoes:'#241030', accent:'#b6ff3d',
-             eye:'#ff3d3d', accessory:'none', glow:'#8fce6b' }
+             eye:'#ff3d3d', accessory:'none', glow:null,
+             outfit:'gym', hairStyle:'messy', shorts:true }
   },
   {
     id:'campeao', name:'Campeão de Ouro', price:420, icon:'🏆',
     desc:'Uniforme dourado de campeão. Cada repetição vale ouro.',
     colors:{ skin:'#ffdca8', hair:'#6a5200', jacket:'#ffd166', jacket2:'#e0a800',
              shirt:'#ffb000', pants:'#7a5c00', shoes:'#4a3800', accent:'#fff3a8',
-             eye:'#1a1a24', accessory:'headband', glow:'#ffd166' }
+             eye:'#1a1a24', accessory:'headband', glow:null,
+             outfit:'gym', hairStyle:'short', shorts:true }
   }
 ];
 
@@ -204,6 +262,12 @@ const CAR_SKINS = [
     id:'arco', name:'Arco-Íris', price:520, icon:'🌈',
     desc:'Pintura que muda de cor enquanto você acelera. Impossível ignorar.',
     body:'#ff3d8b', glass:'#ffffff', trim:'#b6ff3d', trail:'#00e0ff', pattern:'rainbow'
+  },
+  {
+    id:'kombi', name:'Kombi do Tião', price:0, icon:'🚐',
+    desc:'A kombi bege do canal, com faixa azul e detalhes laranja. Presente de inscrito.',
+    unlock:{ type:'subscribe', label:'Clique em INSCREVA-SE no topo do site' },
+    body:'#f2d7a8', glass:'#bfe9ff', trim:'#2f8cff', trail:'#ffd166', pattern:'kombi'
   }
 ];
 
@@ -302,11 +366,40 @@ const SkinStore = {
     if(!data) return false;
     return getSkinProfile().p[data.eq] === id;
   },
+  unlockState(item){
+    const u = item && item.unlock;
+    if(!u) return { ok:true, label:'' };
+    if(u.type === 'allGames'){
+      const done = gamesPlayedByOwner();
+      return { ok: hasPlayedAllGames(), label: 'Jogue todos os ' + GAMES.length + ' jogos (' + done + '/' + GAMES.length + ')' };
+    }
+    if(u.type === 'subscribe'){
+      return { ok: isSubscribed(), label: 'Clique em INSCREVA-SE no topo do site' };
+    }
+    if(u.type === 'whale'){
+      return { ok: milestoneReached('whale', true), label: 'Fisgue a Mega Baleia na Pesca Congelada' };
+    }
+    if(u.type === 'castle'){
+      const w = Number(getMilestones().castleWave) || 0;
+      return { ok: w >= 8, label: 'Chegue à onda 8 no Castelo (onda ' + w + '/8)' };
+    }
+    if(u.type === 'rhythm'){
+      const c = Number(getMilestones().rhythmCombo) || 0;
+      return { ok: c >= 25, label: 'Combo de 25 no Ritmo Neon (combo ' + c + '/25)' };
+    }
+    if(u.type === 'zumbi'){
+      const w = Number(getMilestones().zumbiWave) || 0;
+      return { ok: w >= 10, label: 'Chegue à onda 10 no Zumbi City (onda ' + w + '/10)' };
+    }
+    return { ok:true, label:'' };
+  },
   buy(kind, id){
     const data = SKIN_KINDS[kind];
     if(!data) return { ok:false, msg:'Categoria de skin inválida.' };
     const item = data.list.find(s => s.id === id);
     if(!item) return { ok:false, msg:'Skin não encontrada.' };
+    const lock = this.unlockState(item);
+    if(!lock.ok) return { ok:false, locked:true, msg:lock.label };
     const { all, key, p } = getSkinProfile();
     const owned = p[data.owned];
     if(owned.indexOf(id) >= 0){
@@ -327,6 +420,18 @@ const SkinStore = {
     saveSkinProfile(all, key, p);
     this.refreshAll();
     return { ok:true, bought:true };
+  },
+  grant(kind, id){
+    const data = SKIN_KINDS[kind];
+    if(!data) return false;
+    const item = data.list.find(s => s.id === id);
+    if(!item) return false;
+    const { all, key, p } = getSkinProfile();
+    if(p[data.owned].indexOf(id) < 0) p[data.owned].push(id);
+    p[data.eq] = id;
+    saveSkinProfile(all, key, p);
+    this.refreshAll();
+    return true;
   },
   equip(kind, id){
     const data = SKIN_KINDS[kind];
@@ -389,17 +494,41 @@ function charPreviewSVG(s){
   } else if(c.accessory === 'headband'){
     acc = `<rect x="29" y="39" width="46" height="6" rx="2" fill="${c.accent}" stroke="#1a0f0a" stroke-width="1.2"/>
       <rect x="66" y="40" width="12" height="4" rx="2" fill="${c.accent}" transform="rotate(12 66 40)"/>`;
+  } else if(c.accessory === 'curls'){
+    acc = `<g fill="${hair}" stroke="#1a0f0a" stroke-width="1.4">
+      <circle cx="30" cy="30" r="7"/><circle cx="39" cy="22" r="8"/><circle cx="52" cy="19" r="9"/>
+      <circle cx="65" cy="22" r="8"/><circle cx="74" cy="30" r="7"/>
+      <circle cx="29" cy="45" r="5"/><circle cx="75" cy="45" r="5"/></g>`;
+  } else if(c.accessory === 'knight'){
+    acc = `<path d="M29 64 L29 42 Q29 26 52 26 Q75 26 75 42 L75 64Z" fill="#aeb9cc" stroke="#1a0f0a" stroke-width="1.6"/>
+      <rect x="33" y="44" width="38" height="8" rx="2" fill="#10131c" stroke="#1a0f0a" stroke-width="1"/>
+      <rect x="37" y="47" width="10" height="2" fill="${c.accent}"/><rect x="57" y="47" width="10" height="2" fill="${c.accent}"/>
+      <path d="M52 26 L58 14 L46 14Z" fill="${c.accent}" stroke="#1a0f0a" stroke-width="1.2"/>`;
+  } else if(c.accessory === 'phones'){
+    acc = `<path d="M28 46 Q28 22 52 22 Q76 22 76 46" fill="none" stroke="${c.accent}" stroke-width="5"/>
+      <rect x="24" y="43" width="9" height="16" rx="4" fill="${c.accent}" stroke="#1a0f0a" stroke-width="1.2"/>
+      <rect x="71" y="43" width="9" height="16" rx="4" fill="${c.accent}" stroke="#1a0f0a" stroke-width="1.2"/>`;
+  } else if(c.accessory === 'whale'){
+    acc = `<g>
+      <path d="M8 96 L-4 86 L2 104Z" fill="#2f7fc4" stroke="#174a74" stroke-width="1.4"/>
+      <ellipse cx="52" cy="96" rx="42" ry="28" fill="#3f9bf0" stroke="#174a74" stroke-width="1.8"/>
+      <ellipse cx="52" cy="104" rx="31" ry="15" fill="#bfe9ff"/>
+      <circle cx="34" cy="88" r="5" fill="#fff" stroke="#174a74" stroke-width="1.2"/>
+      <circle cx="70" cy="88" r="5" fill="#fff" stroke="#174a74" stroke-width="1.2"/>
+      <circle cx="34" cy="88" r="2.2" fill="#10121c"/><circle cx="70" cy="88" r="2.2" fill="#10121c"/>
+      <path d="M44 100 Q52 106 60 100" fill="none" stroke="#174a74" stroke-width="2"/>
+      <path d="M52 70 L52 56" stroke="#bfe9ff" stroke-width="3"/><circle cx="52" cy="53" r="4" fill="none" stroke="#bfe9ff" stroke-width="2"/>
+    </g>`;
   }
-  const ghost = c.accessory === 'ghost' ? `<ellipse cx="52" cy="70" rx="35" ry="48" fill="${c.glow || '#b9c6ff'}" opacity=".18"/>` : '';
+  const ghost = '';
   const print = c.shirtPrint === 'circle' ? `<circle cx="52" cy="82" r="4.6" fill="#111" stroke="#000" stroke-width="1"/>` : '';
+  const beard = c.beard ? `<path d="M34 62 Q34 78 52 80 Q70 78 70 62 Q64 72 52 72 Q40 72 34 62Z" fill="${hair}" stroke="#1a0f0a" stroke-width="1.2"/>` : '';
   return `<svg viewBox="0 0 104 132" aria-hidden="true">
     <defs>
       <linearGradient id="${gid}j" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="${c.jacket}"/><stop offset="1" stop-color="${c.jacket2}"/>
       </linearGradient>
-      <filter id="${gid}b"><feGaussianBlur stdDeviation="5"/></filter>
     </defs>
-    ${c.glow ? `<circle cx="52" cy="62" r="38" fill="${c.glow}" opacity=".30" filter="url(#${gid}b)"/>` : ''}
     ${ghost}
     <ellipse cx="52" cy="126" rx="29" ry="4.5" fill="rgba(0,0,0,.40)"/>
     <g stroke="#1a0f0a" stroke-width="1.6" stroke-linejoin="round">
@@ -414,16 +543,12 @@ function charPreviewSVG(s){
       <rect x="29" y="62" width="46" height="40" rx="7" fill="url(#${gid}j)"/>
       <rect x="45" y="63" width="16" height="39" fill="${c.shirt}"/>
       ${print}
-      <rect x="31" y="63" width="5" height="34" fill="rgba(255,255,255,.16)" stroke="none"/>
       <rect x="43" y="99" width="18" height="4" fill="rgba(8,10,18,.55)" stroke="none"/>
       <rect x="49" y="99" width="6" height="4" fill="${c.accent}" stroke="none"/>
       <rect x="33" y="36" width="38" height="31" rx="4" fill="${skin}"/>
       <path d="M29 38 Q29 23 52 23 Q75 23 75 38 L75 33 L70 33 L70 30 Q62 27 52 27 Q42 27 34 30 L34 33 L29 33Z" fill="${hair}"/>
       <rect x="29" y="30" width="7" height="17" rx="2" fill="${hair}"/>
       <rect x="68" y="30" width="7" height="17" rx="2" fill="${hair}"/>
-      <rect x="32" y="55" width="8" height="9" rx="2" fill="${hair}" opacity=".9"/>
-      <rect x="64" y="55" width="8" height="9" rx="2" fill="${hair}" opacity=".9"/>
-      <rect x="34" y="62" width="36" height="5" rx="2" fill="${hair}" opacity=".9"/>
       <rect x="39" y="45" width="8" height="2.2" rx="1" fill="${hair}" stroke="none"/>
       <rect x="57" y="45" width="8" height="2.2" rx="1" fill="${hair}" stroke="none"/>
       <rect x="40" y="49" width="5" height="6" rx="1.4" fill="${c.eye}"/>
@@ -431,6 +556,7 @@ function charPreviewSVG(s){
       <rect x="41" y="50" width="1.4" height="2" fill="#fff" stroke="none"/>
       <rect x="60" y="50" width="1.4" height="2" fill="#fff" stroke="none"/>
       <path d="M46 59 Q52 63 58 59" fill="none" stroke="rgba(60,30,20,.8)" stroke-width="1.8" stroke-linecap="round"/>
+      ${beard}
       ${acc}
     </g>
   </svg>`;
@@ -472,15 +598,42 @@ function shipPreviewHTML(s){
 }
 
 function carPreviewHTML(s){
-  return `<div class="car-preview" style="--body:${s.body};--glass:${s.glass};--trim:${s.trim};--glow:${s.trail}">
-    <div class="cp-car">
-      <div class="cp-shadow"></div>
-      <div class="cp-glass"></div>
-      <div class="cp-stripe"></div>
-      <div class="cp-wheel l"></div>
-      <div class="cp-wheel r"></div>
-      <span class="cp-icon">${s.icon}</span>
-    </div>
+  const gid = 'cp' + s.id;
+  let detail = '';
+  if(s.pattern === 'flames'){
+    detail = `<path d="M28 70 Q38 56 50 70 Q60 54 72 70 Q82 58 94 70" fill="none" stroke="${s.trim}" stroke-width="4" stroke-linecap="round"/>`;
+  } else if(s.pattern === 'stealth'){
+    detail = `<rect x="22" y="72" width="126" height="4" rx="2" fill="${s.trim}" opacity=".9"/>`;
+  } else if(s.pattern === 'rainbow'){
+    detail = `<defs><linearGradient id="${gid}r" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff3d8b"/><stop offset=".35" stop-color="#ffd166"/>
+      <stop offset=".7" stop-color="#b6ff3d"/><stop offset="1" stop-color="#00e0ff"/></linearGradient></defs>
+      <rect x="24" y="70" width="122" height="6" rx="3" fill="url(#${gid}r)"/>`;
+  } else if(s.pattern === 'kombi'){
+    detail = `<rect x="22" y="67" width="126" height="9" rx="4" fill="${s.trim}"/>
+      <circle cx="85" cy="71.5" r="4.5" fill="${s.body}" stroke="${s.trim}" stroke-width="1.6"/>
+      <circle cx="85" cy="71.5" r="1.6" fill="${s.trim}"/>`;
+  } else {
+    detail = `<rect x="26" y="70" width="118" height="5" rx="2.5" fill="${s.trim}" opacity=".9"/>`;
+  }
+  return `<div class="car-preview" style="--body:${s.body};--glass:${s.glass};--trim:${s.trim}">
+    <svg viewBox="0 0 170 112" aria-hidden="true">
+      <ellipse cx="85" cy="100" rx="62" ry="7" fill="rgba(0,0,0,.42)"/>
+      <g stroke="#0a0e18" stroke-width="2" stroke-linejoin="round">
+        <path d="M24 82 L24 66 Q24 58 34 56 L54 54 L66 38 Q70 32 80 32 L106 32 Q116 32 121 40 L132 56 L144 60 Q150 63 150 72 L150 82 Q150 86 145 86 L29 86 Q24 86 24 82Z" fill="${s.body}"/>
+        <path d="M68 52 L76 40 Q78 37 84 37 L102 37 Q109 37 112 42 L121 52Z" fill="${s.glass}"/>
+        <path d="M92 37 L92 52" stroke="rgba(10,14,24,.55)" stroke-width="2"/>
+        <rect x="24" y="63" width="126" height="3" fill="rgba(255,255,255,.16)" stroke="none"/>
+        <rect x="27" y="76" width="120" height="4" fill="${s.trim}" stroke="none" opacity=".85"/>
+        ${detail}
+        <circle cx="49" cy="86" r="12" fill="#12151f"/>
+        <circle cx="49" cy="86" r="6" fill="#8f9bb3"/>
+        <circle cx="125" cy="86" r="12" fill="#12151f"/>
+        <circle cx="125" cy="86" r="6" fill="#8f9bb3"/>
+        <rect x="139" y="63" width="10" height="6" rx="2" fill="#fff3c4"/>
+        <rect x="26" y="63" width="9" height="5" rx="2" fill="#ff4f5e"/>
+      </g>
+    </svg>
   </div>`;
 }
 
@@ -501,24 +654,32 @@ function renderShop(){
     const owned = SkinStore.owned(kind, item.id);
     const equipped = SkinStore.isEquipped(kind, item.id);
     const canBuy = coins >= item.price;
-    const label = equipped ? '✅ Equipado' : owned ? 'Equipar' : (canBuy ? 'Comprar' : 'Sem moedas');
-    const price = item.price === 0 ? 'GRÁTIS' : '💰 ' + item.price;
+    const lock = SkinStore.unlockState(item);
+    const locked = !lock.ok;
+    let label;
+    if(locked) label = 'Bloqueado';
+    else if(equipped) label = 'Equipado';
+    else if(owned) label = 'Equipar';
+    else if(item.price === 0) label = 'Resgatar';
+    else label = canBuy ? 'Comprar' : 'Sem moedas';
+    const price = locked ? lock.label : (item.price === 0 ? 'GRÁTIS' : '💰 ' + item.price);
+    const foot = owned && !locked ? 'Comprado' : price;
     let art;
     if(kind === 'char' || kind === 'gym') art = charPreviewHTML(item);
     else if(kind === 'ship') art = shipPreviewHTML(item);
     else art = carPreviewHTML(item);
-    return `<article class="skin-card${owned ? ' owned' : ''}${equipped ? ' equipped' : ''}">
+    return `<article class="skin-card${owned ? ' owned' : ''}${equipped ? ' equipped' : ''}${locked ? ' locked' : ''}">
       <div class="skin-art">${art}</div>
       <div class="skin-info">
         <h4>${item.icon || ''} ${item.name}</h4>
         <p>${item.desc}</p>
       </div>
       <div class="skin-foot">
-        <span class="skin-price">${owned ? '✅ Comprado' : price}</span>
+        <span class="skin-price${locked ? ' skin-lock' : ''}">${locked ? '🔒 ' : ''}${foot}</span>
         <button class="btn ${equipped ? 'btn-ghost' : 'btn-primary'} skin-btn"
           data-skin-kind="${kind}"
           data-skin-id="${item.id}"
-          ${equipped ? 'disabled' : ''}>${label}</button>
+          ${equipped || locked ? 'disabled' : ''}>${label}</button>
       </div>
     </article>`;
   }).join('');
@@ -532,6 +693,13 @@ function bindShop(){
       if(!btn) return;
       const kind = btn.dataset.skinKind;
       const id = btn.dataset.skinId;
+      const data = SKIN_KINDS[kind];
+      const item = data && data.list.find(s => s.id === id);
+      const lock = item ? SkinStore.unlockState(item) : {ok:true};
+      if(!lock.ok){
+        if(window.showToast) showToast('🔒 ' + lock.label);
+        return;
+      }
       const owned = SkinStore.owned(kind, id);
       if(owned){
         const res = SkinStore.equip(kind, id);
@@ -560,6 +728,20 @@ function scrollToShop(){
   if(el) el.scrollIntoView({ behavior:'smooth' });
 }
 window.scrollToShop = scrollToShop;
+
+function subscribeChannel(){
+  if(isSubscribed()){
+    if(window.showToast) showToast('Você já é inscrito! A Kombi do Tião está na loja.');
+    scrollToShop();
+    return;
+  }
+  setSubscribed();
+  const got = window.SkinStore ? SkinStore.grant('car', 'kombi') : false;
+  if(window.showToast) showToast(got ? '🎉 Inscrito! Kombi do Tião liberada e equipada.' : '🎉 Inscrito no canal Tião Curioso!');
+  if(window.SkinStore) SkinStore.refreshAll();
+  setTimeout(scrollToShop, 350);
+}
+window.subscribeChannel = subscribeChannel;
 
 function initShop(){
   bindShop();

@@ -15,8 +15,9 @@ function createMines(meta){
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 75; this.lives = 3; this.level = 1;
+      this.time = 90; this.maxTime = 90; this.lives = 3; this.level = 1;
       this.first = true; this.flash = 0; this.shake = 0; this.flashGood = false;
+      this.flagMode = false;
       this.buildCells(); this.generate(null);
     },
     buildCells(){
@@ -91,10 +92,23 @@ function createMines(meta){
       }
       return false;
     },
+    flagRect(){ return { x:536, y:112, w:88, h:40 }; },
+    toggleFlagMode(){ this.flagMode = !this.flagMode; },
+    flagCell(i){
+      const cell = this.cells[i];
+      if(!cell || cell.open) return;
+      cell.flag = !cell.flag;
+    },
     click(x, y){
       if(!this.running) return;
+      const fr = this.flagRect();
+      if(x >= fr.x && x <= fr.x+fr.w && y >= fr.y && y <= fr.y+fr.h){
+        this.toggleFlagMode();
+        return;
+      }
       const i = this.cellAt(x, y);
       if(i < 0) return;
+      if(this.flagMode){ this.flagCell(i); return; }
       const cell = this.cells[i];
       if(cell.flag || cell.open) return;
       if(this.first){
@@ -125,9 +139,7 @@ function createMines(meta){
       if(!this.running) return;
       const i = this.cellAt(x, y);
       if(i < 0) return;
-      const cell = this.cells[i];
-      if(cell.open) return;
-      cell.flag = !cell.flag;
+      this.flagCell(i);
     },
     update(dt){
       this.t += dt; this.time -= dt;
@@ -172,9 +184,14 @@ function createMines(meta){
           if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(rc.x+1, rc.y+1, rc.w-2, rc.h-2, 6); ctx.stroke(); }
           else ctx.strokeRect(rc.x+1, rc.y+1, rc.w-2, rc.h-2);
           if(cell.flag){
-            ctx.font = '20px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('🚩', rc.x+rc.w/2, rc.y+rc.h/2+1);
+            ctx.strokeStyle = '#ffd7de'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(rc.x+rc.w*0.34, rc.y+rc.h*0.76); ctx.lineTo(rc.x+rc.w*0.34, rc.y+rc.h*0.22); ctx.stroke();
+            ctx.fillStyle = '#ff3d5e';
+            ctx.beginPath();
+            ctx.moveTo(rc.x+rc.w*0.36, rc.y+rc.h*0.22);
+            ctx.lineTo(rc.x+rc.w*0.72, rc.y+rc.h*0.36);
+            ctx.lineTo(rc.x+rc.w*0.36, rc.y+rc.h*0.50);
+            ctx.closePath(); ctx.fill();
           }
         }
       }
@@ -183,18 +200,42 @@ function createMines(meta){
       ctx.strokeStyle = 'rgba(142,45,226,.55)'; ctx.lineWidth = 2;
       ctx.strokeRect(ox-2, oy-2, cols*cs+2, rows*cs+2);
 
+      // painel lateral: modo bandeira
+      const fr = this.flagRect();
+      ctx.save();
+      ctx.fillStyle = this.flagMode ? 'rgba(255,61,94,.28)' : 'rgba(255,255,255,.06)';
+      ctx.strokeStyle = this.flagMode ? '#ff5c7a' : 'rgba(255,255,255,.22)';
+      ctx.lineWidth = 2;
+      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(fr.x, fr.y, fr.w, fr.h, 10); ctx.fill(); ctx.stroke(); }
+      else { ctx.fillRect(fr.x, fr.y, fr.w, fr.h); ctx.strokeRect(fr.x, fr.y, fr.w, fr.h); }
+      // bandeirinha vetorial
+      ctx.strokeStyle = '#ffe9ed'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(fr.x+16, fr.y+29); ctx.lineTo(fr.x+16, fr.y+11); ctx.stroke();
+      ctx.fillStyle = this.flagMode ? '#ff3d5e' : '#9aa0c0';
+      ctx.beginPath(); ctx.moveTo(fr.x+17, fr.y+11); ctx.lineTo(fr.x+33, fr.y+16); ctx.lineTo(fr.x+17, fr.y+22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = this.flagMode ? '#ffd7de' : '#9aa0c0';
+      ctx.font = 'bold 9px Segoe UI, Arial'; ctx.textAlign = 'center';
+      ctx.fillText(this.flagMode ? 'MARCANDO' : 'BANDEIRA', fr.x+fr.w/2+4, fr.y+34);
+      ctx.restore();
+      ctx.fillStyle = this.flagMode ? '#ff9fb0' : '#6f7596';
+      ctx.font = 'bold 9px Segoe UI, Arial'; ctx.textAlign = 'center';
+      ctx.fillText('clique p/ alternar', fr.x+fr.w/2, fr.y+fr.h+13);
+      ctx.fillText('direito também', fr.x+fr.w/2, fr.y+fr.h+25);
+      ctx.fillText('tecla F', fr.x+fr.w/2, fr.y+fr.h+37);
+      ctx.textAlign = 'left';
+
       // HUD
       ctx.font = '16px Segoe UI, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       for(let i=0;i<3;i++){
         drawHeartIcon(26 + i*22, 66, 8, '#ff4f7e', i < this.lives ? 1 : 0.22);
       }
 
-      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(220, 18, 200, 9);
+      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(220, 10, 200, 7);
       ctx.fillStyle = this.time < 12 ? '#ff3d3d' : '#b6ff3d';
-      ctx.fillRect(220, 18, 200 * Math.max(0,this.time)/75, 9);
+      ctx.fillRect(220, 10, 200 * Math.max(0,this.time)/(this.maxTime || 90), 7);
       ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 12px Segoe UI, Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · NÍVEL ' + this.level, 320, 38);
+      ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · NÍVEL ' + this.level, 320, 36);
       ctx.textAlign = 'left';
 
       if(this.flash > 0){
@@ -205,7 +246,10 @@ function createMines(meta){
       }
       ctx.restore();
     },
-    key(){ return false; },
+    key(code){
+      if(code === 'KeyF' || code === 'KeyB'){ this.toggleFlagMode(); return true; }
+      return false;
+    },
     overText(){
       return `Você abriu <b>${this.score} células</b> e chegou ao nível <b>${this.level}</b>.<br>Recorde: <b>${bests[this.id] || 0}</b>`;
     }

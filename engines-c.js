@@ -461,11 +461,114 @@ function createShooter(meta){
 function createCatch(meta){
   const o = meta.opts;
   const itemData = {
-    fruit:   { emoji:'🍎', score:1,  label:'fruta' },
-    coconut: { emoji:'🥥', score:2,  label:'coco' },
-    map:     { emoji:'🗺️', score:5,  label:'mapa' },
-    chest:   { emoji:'🧰', score:10, label:'baú' }
+    fruit:   { score:1,  label:'fruta' },
+    coconut: { score:2,  label:'coco' },
+    wood:    { score:1,  label:'madeira' },
+    map:     { score:5,  label:'mapa' },
+    chest:   { score:10, label:'baú' }
   };
+
+  function drawItemIcon(type, x, y, t){
+    ctx.save();
+    ctx.translate(x, y + Math.sin(t*3 + x*0.01)*4);
+    ctx.lineWidth = 2; ctx.lineCap = 'round';
+    if(type === 'fruit'){
+      ctx.shadowColor = '#ff5c5c'; ctx.shadowBlur = 12;
+      ctx.fillStyle = '#e63946';
+      ctx.beginPath(); ctx.arc(-4, 2, 8, 0, Math.PI*2); ctx.arc(4, 2, 8, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#6b3f22';
+      ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(1, -12); ctx.stroke();
+      ctx.fillStyle = '#7bd44a';
+      ctx.beginPath(); ctx.ellipse(6, -10, 6, 3, -0.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.45)';
+      ctx.beginPath(); ctx.arc(-6, -2, 2.4, 0, Math.PI*2); ctx.fill();
+    } else if(type === 'coconut'){
+      ctx.shadowColor = '#c98a54'; ctx.shadowBlur = 10;
+      ctx.fillStyle = '#8a5a32';
+      ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#5c3a1c';
+      ctx.beginPath(); ctx.arc(-4, -2, 1.8, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(3, -3, 1.8, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 3, 1.8, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.18)';
+      ctx.beginPath(); ctx.arc(0, 0, 7, 3.6, 5.4); ctx.stroke();
+    } else if(type === 'wood'){
+      ctx.shadowColor = '#c98a54'; ctx.shadowBlur = 8;
+      ctx.fillStyle = '#8a5a22';
+      ctx.fillRect(-14, -6, 28, 7);
+      ctx.fillRect(-14, 3, 28, 7);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#c9a26a';
+      ctx.beginPath(); ctx.ellipse(-14, -2.5, 3, 3.5, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(14, -2.5, 3, 3.5, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-14, 6.5, 3, 3.5, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(14, 6.5, 3, 3.5, 0, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(70,40,12,.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-8, -2.5); ctx.lineTo(10, -2.5); ctx.stroke();
+    } else if(type === 'map'){
+      ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 10;
+      ctx.fillStyle = '#e8d8a8';
+      ctx.fillRect(-11, -9, 22, 18);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#8a6a32'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(-11, -9, 22, 18);
+      ctx.beginPath(); ctx.moveTo(-4, -9); ctx.lineTo(-4, 9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(5, -9); ctx.lineTo(5, 9); ctx.stroke();
+      ctx.strokeStyle = '#c9473a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-1, -3); ctx.lineTo(7, 5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7, -3); ctx.lineTo(-1, 5); ctx.stroke();
+    } else {
+      ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 14;
+      ctx.fillStyle = '#8a5a22';
+      ctx.fillRect(-13, -6, 26, 15);
+      ctx.fillStyle = '#a06c2a';
+      ctx.fillRect(-13, -11, 26, 7);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#5c3a1c'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(-13, -11, 26, 20);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(-2, -8, 4, 14);
+      ctx.fillRect(-13, 1, 26, 3);
+      ctx.fillStyle = '#ffe9a8';
+      ctx.fillRect(-2, 0, 4, 4);
+    }
+    ctx.restore();
+  }
+
+  function drawCrab(x, y, t, wob){
+    const bob = Math.sin(t*4 + wob)*2;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    ctx.strokeStyle = '#7a1f17'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    for(let i=-1;i<=1;i+=2){
+      ctx.beginPath(); ctx.moveTo(i*8, 4); ctx.lineTo(i*16, 10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i*6, 0); ctx.lineTo(i*14, 2); ctx.stroke();
+    }
+    ctx.fillStyle = '#e34a3a';
+    ctx.beginPath(); ctx.ellipse(0, 3, 12, 9, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ff6b5e';
+    ctx.beginPath(); ctx.ellipse(-3, 0, 6, 4, -0.2, 0, Math.PI*2); ctx.fill();
+    // pinças
+    ctx.fillStyle = '#e34a3a';
+    ctx.beginPath(); ctx.arc(-15, -3, 4.5, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(15, -3, 4.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#7a1f17';
+    ctx.beginPath(); ctx.moveTo(-18, -6); ctx.lineTo(-11, -4); ctx.lineTo(-13, 0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(18, -6); ctx.lineTo(11, -4); ctx.lineTo(13, 0); ctx.closePath(); ctx.fill();
+    // olhos
+    ctx.strokeStyle = '#7a1f17';
+    ctx.beginPath(); ctx.moveTo(-4, -3); ctx.lineTo(-5, -9); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, -3); ctx.lineTo(5, -9); ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-5, -10, 3, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(5, -10, 3, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#14121a';
+    ctx.beginPath(); ctx.arc(-5, -10, 1.4, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(5, -10, 1.4, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
   return {
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'TESOUROS', hudUnit: o.hudUnit || 'coletados',
@@ -474,11 +577,13 @@ function createCatch(meta){
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 60; this.lives = 3; this.invuln = 0;
+      this.time = 90; this.lives = 3; this.invuln = 0;
       this.p = { x: W/2, y: H/2, w: 30, h: 38 };
       this.targetX = W/2; this.targetY = H/2;
       this.items = []; this.crabs = []; this.fx = [];
-      this.spawnT = 0.35; this.crabT = 2.6; this.tide = 10;
+      this.spawnT = 0.35; this.crabT = 2.6; this.tide = 16;
+      this.expedition = 1; this.wood = 0; this.woodNeed = 8; this.raftReady = false;
+      this.shield = 0; this.escapes = 0;
       this.mapPieces = 0; this.mapsTotal = 0;
       this.flash = 0; this.shake = 0; this.msg = ''; this.msgT = 0;
       this.spawnItem(); this.spawnItem();
@@ -487,14 +592,19 @@ function createCatch(meta){
       const tide = this.tide;
       return { x:74 + tide, y:64 + tide*0.55, w:W - 148 - tide*2, h:H - 136 - tide*1.1 };
     },
+    raftSite(){
+      const a = this.arena();
+      return { x: a.x + a.w - 44, y: a.y + a.h - 40 };
+    },
     spawnItem(){
       const a = this.arena();
       const roll = Math.random();
-      const type = roll < 0.52 ? 'fruit' : roll < 0.78 ? 'coconut' : roll < 0.91 ? 'map' : 'chest';
+      const type = roll < 0.40 ? 'wood' : roll < 0.58 ? 'fruit' : roll < 0.76 ? 'coconut' :
+                   roll < 0.88 ? 'map' : 'chest';
       this.items.push({
         x: a.x + 22 + Math.random()*Math.max(20, a.w-44),
         y: a.y + 22 + Math.random()*Math.max(20, a.h-44),
-        type, bob: Math.random()*6, life: 16
+        type, bob: Math.random()*6, life: 18
       });
     },
     spawnCrab(){
@@ -505,10 +615,17 @@ function createCatch(meta){
       else if(side === 1){ x = a.x + a.w - 4; y = a.y + Math.random()*a.h; }
       else if(side === 2){ x = a.x + Math.random()*a.w; y = a.y + a.h - 4; }
       else { x = a.x + 4; y = a.y + Math.random()*a.h; }
-      this.crabs.push({ x, y, speed: 36 + Math.random()*24, wob: Math.random()*7, hit: 0 });
+      this.crabs.push({ x, y, speed: 36 + Math.random()*24 + this.expedition*7, wob: Math.random()*7, hit: 0 });
     },
     hurt(msg){
       if(this.invuln > 0 || !this.running) return;
+      if(this.shield > 0){
+        this.shield = 0;
+        this.invuln = 1.2;
+        this.flash = 0.3; this.shake = 0.25;
+        this.msg = 'ESCUDO DO BAÚ QUEBROU!'; this.msgT = 1.0;
+        return;
+      }
       this.lives--;
       this.invuln = 1.8;
       this.flash = 0.45; this.shake = 0.4;
@@ -523,12 +640,13 @@ function createCatch(meta){
       this.t += dt; this.time -= dt;
       if(this.time <= 0){ finishGame(); return; }
       if(this.invuln > 0) this.invuln -= dt;
+      if(this.shield > 0) this.shield -= dt;
       if(this.flash > 0) this.flash -= dt;
       if(this.shake > 0) this.shake -= dt;
       if(this.msgT > 0) this.msgT -= dt;
 
-      const elapsed = 60 - this.time;
-      this.tide = Math.min(64, 10 + elapsed*0.85);
+      const elapsed = 90 - this.time;
+      this.tide = Math.max(10, Math.min(40, 15 + Math.sin(elapsed*0.42)*7 + this.expedition*2));
       const a = this.arena();
 
       const p = this.p;
@@ -550,9 +668,9 @@ function createCatch(meta){
         this.spawnT = 0.7 + Math.random()*0.7;
       }
       this.crabT -= dt;
-      if(this.crabT <= 0 && this.crabs.length < 6){
+      if(this.crabT <= 0 && this.crabs.length < 4 + this.expedition){
         this.spawnCrab();
-        this.crabT = Math.max(1.5, 3.6 - elapsed*0.025);
+        this.crabT = Math.max(1.1, 3.4 - elapsed*0.012 - this.expedition*0.25);
       }
 
       for(const it of this.items){
@@ -563,7 +681,21 @@ function createCatch(meta){
           const data = itemData[it.type];
           this.score += data.score;
           this.fx.push({ x:it.x, y:it.y, t:0.5, color: it.type === 'chest' ? '#ffd166' : '#b6ff3d' });
-          if(it.type === 'map'){
+          if(it.type === 'wood'){
+            this.wood++;
+            this.msg = 'MADEIRA ' + this.wood + '/' + this.woodNeed;
+            this.msgT = 0.8;
+            if(this.wood >= this.woodNeed && !this.raftReady){
+              this.raftReady = true;
+              this.score += 10;
+              this.msg = 'JANGADA PRONTA! FUJA NO CANTO!'; this.msgT = 2.0;
+              this.flash = 0.35;
+            }
+          } else if(it.type === 'coconut'){
+            if(this.lives < 3){ this.lives++; this.msg = 'COCO! +1 VIDA'; }
+            else this.msg = 'COCO! +2';
+            this.msgT = 0.8;
+          } else if(it.type === 'map'){
             this.mapPieces++;
             this.mapsTotal++;
             this.msg = 'MAPA ' + this.mapPieces + '/3';
@@ -571,14 +703,33 @@ function createCatch(meta){
             if(this.mapPieces >= 3){
               this.mapPieces = 0;
               this.score += 15;
-              this.msg = 'RESGATE! +15'; this.msgT = 1.2;
+              this.msg = 'TESOURO DO MAPA! +15'; this.msgT = 1.2;
+              this.fx.push({ x:p.x, y:p.y, t:0.8, color:'#ffd166' });
             }
-          }
-          if(it.type === 'chest'){
-            this.msg = 'BAÚ! +10'; this.msgT = 0.8;
+          } else if(it.type === 'chest'){
+            this.shield = 8;
+            this.msg = 'BAÚ! ESCUDO 8s'; this.msgT = 1.0;
           }
         }
         if(it.life <= 0) it.dead = true;
+      }
+
+      // fuga na jangada
+      if(this.raftReady){
+        const rs = this.raftSite();
+        if(Math.hypot(rs.x-p.x, rs.y-p.y) < 34){
+          this.escapes++;
+          this.expedition++;
+          this.score += 30 + this.expedition*5;
+          this.msg = 'FUGA CONCLUÍDA! +' + (30 + this.expedition*5); this.msgT = 1.8;
+          this.flash = 0.4;
+          this.raftReady = false; this.wood = 0;
+          this.woodNeed = Math.min(14, 6 + this.expedition*2);
+          this.lives = Math.min(3, this.lives + 1);
+          this.tide = 14;
+          this.crabs = []; this.crabT = 2.0;
+          for(let i=0;i<4;i++) this.spawnItem();
+        }
       }
 
       for(const c of this.crabs){
@@ -664,31 +815,58 @@ function createCatch(meta){
         palm(a.x+a.w-26, a.y+a.h-30);
       }
 
+      // jangada / canteiro de madeira
+      const rs = this.raftSite();
+      ctx.save();
+      ctx.translate(rs.x, rs.y);
+      if(this.raftReady){
+        const pulse = 0.5 + 0.5*Math.sin(this.t*5);
+        ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 18 + pulse*14;
+        ctx.strokeStyle = 'rgba(255,209,102,.75)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 26 + pulse*5, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = '#8a5a22';
+        ctx.fillRect(-20, -6, 40, 6);
+        ctx.fillRect(-20, 2, 40, 6);
+        ctx.fillRect(-18, 10, 36, 5);
+        ctx.fillStyle = '#c9a26a';
+        ctx.fillRect(-2, -34, 4, 30);
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.moveTo(2, -34); ctx.lineTo(20, -27); ctx.lineTo(2, -18); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillStyle = 'rgba(0,0,0,.25)';
+        ctx.fillRect(-18, 6, 36, 8);
+        ctx.fillStyle = '#8a5a22';
+        const have = Math.min(this.wood, this.woodNeed);
+        for(let i=0;i<3;i++) if(i < Math.ceil(have/3)) ctx.fillRect(-18 + i*13, -2 - i*3, 11, 5);
+        ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 9px Segoe UI, Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('JANGADA', 0, 28);
+      }
+      ctx.restore();
+
       // itens
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for(const it of this.items){
-        const data = itemData[it.type];
-        ctx.save();
-        ctx.shadowColor = it.type === 'chest' ? '#ffd166' : 'rgba(255,255,255,.55)';
-        ctx.shadowBlur = 14;
-        ctx.font = (it.type === 'chest' ? 32 : 27) + 'px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-        ctx.fillText(data.emoji, it.x, it.y + Math.sin(it.bob)*4);
-        ctx.restore();
+        drawItemIcon(it.type, it.x, it.y, this.t);
       }
 
       // caranguejos
-      ctx.font = '30px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
       for(const c of this.crabs){
-        ctx.save();
-        ctx.shadowColor = '#ff6b5e'; ctx.shadowBlur = 12;
-        ctx.fillText('🦀', c.x, c.y + Math.sin(this.t*4 + c.wob)*2);
-        ctx.restore();
+        drawCrab(c.x, c.y, this.t, c.wob);
       }
 
       // jogador
       const moving = Math.abs(this.targetX-this.p.x) > 4 || Math.abs(this.targetY-this.p.y) > 4;
       if(this.invuln <= 0 || Math.floor(this.t*14)%2 === 0){
         drawChar(this.p.x-15, this.p.y-21, 30, 40, { t:this.t, run:moving, jumping:false });
+      }
+      if(this.shield > 0){
+        ctx.save();
+        ctx.strokeStyle = 'rgba(0,224,255,' + (0.55 + Math.sin(this.t*8)*0.25) + ')';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(this.p.x, this.p.y-2, 26, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = 'rgba(0,224,255,.10)';
+        ctx.beginPath(); ctx.arc(this.p.x, this.p.y-2, 26, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
       }
 
       // efeitos
@@ -707,14 +885,16 @@ function createCatch(meta){
       }
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(200, 22, 220, 10);
       ctx.fillStyle = this.time < 10 ? '#ff3d3d' : '#ffd166';
-      ctx.fillRect(200, 22, 220 * Math.max(0,this.time)/60, 10);
+      ctx.fillRect(200, 22, 220 * Math.max(0,this.time)/90, 10);
       ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 13px Segoe UI, Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · MARÉ ' + Math.round(this.tide) + '%', 310, 52);
+      ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · MARÉ ' + Math.round(this.tide) + '% · EXPEDIÇÃO ' + this.expedition, 310, 52);
 
       // mapa coletado
       ctx.fillStyle = '#ffd166'; ctx.font = 'bold 13px Segoe UI, Arial';
       ctx.fillText('MAPA ' + this.mapPieces + '/3', W-112, 84);
+      ctx.fillStyle = this.raftReady ? '#ffd166' : '#b6ff3d'; ctx.font = 'bold 13px Segoe UI, Arial';
+      ctx.fillText(this.raftReady ? 'FUJA NA JANGADA!' : 'MADEIRA ' + this.wood + '/' + this.woodNeed, W/2, H-16);
       ctx.textAlign = 'left';
 
       if(this.msgT > 0){
@@ -746,7 +926,7 @@ function createCatch(meta){
       return false;
     },
     overText(){
-      return `Você coletou <b>${this.score}</b> pontos de tesouro e sobreviveu até a maré de <b>${Math.round(this.tide)}%</b>.<br>Recorde: <b>${bests[this.id] || 0}</b>`;
+      return `Você fez <b>${this.score} pontos</b>, completou <b>${this.escapes} fuga(s) de jangada</b> e chegou à expedição <b>${this.expedition}</b>.<br>Recorde: <b>${bests[this.id] || 0}</b>`;
     }
   };
 }

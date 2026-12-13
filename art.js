@@ -185,25 +185,26 @@ GAME_ART[4] = artSVG(4, '#062a36', '#04141d', '#38ef7d', `
   </g>
 `);
 
-/* 5 — Cubo Mágico */
-GAME_ART[5] = artSVG(5, '#26093a', '#080412', '#ffd166', `
-  <g stroke="#100818" stroke-width="3" stroke-linejoin="round">
-    <path d="M160 32 L220 58 L160 84 L100 58Z" fill="#ffd166"/>
-    <path d="M100 58 L160 84 L160 138 L100 112Z" fill="#ff8a1e"/>
-    <path d="M220 58 L160 84 L160 138 L220 112Z" fill="#2f8cff"/>
+/* 5 — Genius das Cores */
+GAME_ART[5] = artSVG(5, '#1b0a2e', '#080412', '#ffd166', `
+  <circle cx="160" cy="78" r="62" fill="#0d0718" stroke="#2a1840" stroke-width="3"/>
+  <g stroke="#0d0718" stroke-width="3" stroke-linejoin="round">
+    <path d="M160 78 L160 16 A62 62 0 0 1 213 47 Z" fill="#ffd166" opacity=".95"/>
+    <path d="M160 78 L213 47 A62 62 0 0 1 213 109 Z" fill="#2f8cff" opacity=".95"/>
+    <path d="M160 78 L213 109 A62 62 0 0 1 160 140 Z" fill="#ff3d8b" opacity=".95"/>
+    <path d="M160 78 L160 140 A62 62 0 0 1 107 109 Z" fill="#3ddc84" opacity=".95"/>
+    <path d="M160 78 L107 109 A62 62 0 0 1 107 47 Z" fill="#b48cff" opacity=".95"/>
+    <path d="M160 78 L107 47 A62 62 0 0 1 160 16 Z" fill="#ff7a3d" opacity=".95"/>
   </g>
-  <g stroke="#8a5a00" stroke-width="1.6" opacity=".55" fill="none">
-    <path d="M140 49 L200 75"/><path d="M120 67 L180 93"/>
-    <path d="M120 76 L180 102"/><path d="M120 94 L180 120"/>
-    <path d="M180 76 L240 50"/><path d="M180 94 L240 68"/>
-    <path d="M180 102 L240 76"/><path d="M180 120 L240 94"/>
+  <circle cx="160" cy="78" r="19" fill="#0d0718" stroke="#3a2a58" stroke-width="2.5"/>
+  <circle cx="160" cy="78" r="8" fill="#ffd166" opacity=".9"/>
+  <g fill="#fff" opacity=".45">
+    <path d="M138 34 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z"/>
+    <circle cx="236" cy="42" r="2"/><circle cx="248" cy="104" r="1.7"/><circle cx="74" cy="70" r="1.8"/>
   </g>
-  <g fill="#fff" opacity=".85">
-    <circle cx="70" cy="40" r="2"/><circle cx="252" cy="30" r="1.7"/><circle cx="272" cy="70" r="1.4"/>
-    <circle cx="52" cy="96" r="1.5"/><circle cx="246" cy="128" r="1.8"/>
-  </g>
-  <g fill="#ff7ad9" opacity=".7">
-    <path d="M84 32 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/>
+  <g fill="#ffd166" opacity=".85">
+    <path d="M58 116 l2.6 6 6 2.6 -6 2.6 -2.6 6 -2.6 -6 -6 -2.6 6 -2.6Z"/>
+    <path d="M262 118 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/>
   </g>
 `);
 
@@ -758,6 +759,81 @@ GAME_ART[23] = artSVG(23, '#1a0632', '#08040f', '#ff3d8b', `
     <path d="M104 36 l2.6 6.6 6.6 2.6 -6.6 2.6 -2.6 6.6 -2.6 -6.6 -6.6 -2.6 6.6 -2.6Z"/>
     <path d="M216 30 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/>
   </g>
+`);
+
+/* 24 — Blocos do Tião */
+GAME_ART[24] = artSVG(24, '#04122a', '#070412', '#00e0ff', `
+  <g opacity=".35" stroke="#3a5a9a" stroke-width="1">
+    <path d="M20 34 H300"/><path d="M20 62 H300"/><path d="M20 90 H300"/><path d="M20 118 H300"/>
+    <path d="M80 20 V142"/><path d="M140 20 V142"/><path d="M200 20 V142"/><path d="M260 20 V142"/>
+  </g>
+  <g stroke="#050b18" stroke-width="2">
+    <rect x="36" y="104" width="34" height="34" rx="5" fill="#00e0ff"/>
+    <rect x="70" y="104" width="34" height="34" rx="5" fill="#ffd166"/>
+    <rect x="104" y="104" width="34" height="34" rx="5" fill="#ff3d5e"/>
+    <rect x="104" y="70" width="34" height="34" rx="5" fill="#b6ff3d"/>
+    <rect x="138" y="104" width="34" height="34" rx="5" fill="#4f7cff"/>
+    <rect x="172" y="104" width="34" height="34" rx="5" fill="#b48cff"/>
+    <rect x="172" y="70" width="34" height="34" rx="5" fill="#ff9f3b"/>
+    <rect x="206" y="104" width="34" height="34" rx="5" fill="#00e0ff"/>
+    <rect x="240" y="104" width="34" height="34" rx="5" fill="#ffd166"/>
+  </g>
+  <g stroke="#050b18" stroke-width="2">
+    <rect x="138" y="36" width="30" height="30" rx="5" fill="#b48cff"/>
+    <rect x="168" y="36" width="30" height="30" rx="5" fill="#b48cff"/>
+    <rect x="198" y="36" width="30" height="30" rx="5" fill="#b48cff"/>
+    <rect x="168" y="6" width="30" height="30" rx="5" fill="#b48cff"/>
+  </g>
+  <g fill="rgba(255,255,255,.3)">
+    <rect x="40" y="108" width="26" height="4" rx="2"/><rect x="74" y="108" width="26" height="4" rx="2"/>
+    <rect x="142" y="40" width="22" height="4" rx="2"/><rect x="172" y="10" width="22" height="4" rx="2"/>
+  </g>
+  ${artMascot(248, 18, 0.92, {})}
+  <g fill="#ffd166" opacity=".9">
+    <path d="M52 54 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/>
+    <path d="M276 78 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6Z"/>
+  </g>
+`);
+
+/* 25 — Foguete de Barra */
+GAME_ART[25] = artSVG(25, '#060a20', '#180a1e', '#7c5cff', `
+  <g fill="#dff4ff" opacity=".85">
+    <circle cx="44" cy="30" r="1.6"/><circle cx="94" cy="18" r="1.2"/><circle cx="148" cy="34" r="1.8"/>
+    <circle cx="236" cy="26" r="1.4"/><circle cx="286" cy="54" r="1.7"/><circle cx="66" cy="112" r="1.5"/>
+    <circle cx="206" cy="128" r="1.4"/><circle cx="268" cy="96" r="1.2"/>
+  </g>
+  <path d="M0 18 Q60 34 118 16 T228 22 T320 10 L320 0 L0 0Z" fill="#2a1b4a"/>
+  <path d="M0 138 Q54 120 112 138 T228 128 T320 142 L320 150 L0 150Z" fill="#2a1b4a"/>
+  <g stroke-linecap="round">
+    <path d="M0 18 Q60 34 118 16 T228 22 T320 10" fill="none" stroke="#7c5cff" stroke-width="2.4" opacity=".8"/>
+    <path d="M0 138 Q54 120 112 138 T228 128 T320 142" fill="none" stroke="#00e0ff" stroke-width="2.4" opacity=".75"/>
+  </g>
+  <g stroke="#08101f" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M132 86 Q122 64 146 52 Q170 64 160 86 Q146 96 132 86Z" fill="#e8ecff"/>
+    <path d="M132 82 L114 96 L130 96Z" fill="#00e0ff"/>
+    <path d="M160 82 L178 96 L162 96Z" fill="#00e0ff"/>
+    <path d="M138 88 Q146 96 154 88 L152 102 L140 102Z" fill="#7c5cff"/>
+  </g>
+  <circle cx="146" cy="68" r="8" fill="#7c5cff"/>
+  <circle cx="143" cy="65" r="2.4" fill="#dff4ff" opacity=".8"/>
+  <g fill="#ffb000">
+    <path d="M140 102 L146 122 L152 102Z"/>
+    <path d="M143 102 L146 114 L149 102Z" fill="#fff3b0"/>
+  </g>
+  <g stroke="#0a0614" stroke-width="2">
+    <path d="M228 84 l10 -10 l10 10 l-10 10Z" fill="#5a5f78"/>
+    <circle cx="238" cy="84" r="3.4" fill="#ff4f5e"/>
+    <path d="M64 72 l9 -9 l9 9 l-9 9Z" fill="#5a5f78"/>
+    <circle cx="73" cy="72" r="3" fill="#ff4f5e"/>
+  </g>
+  <g fill="#ffd166">
+    <path d="M200 44 l2.8 7 7 2.8 -7 2.8 -2.8 7 -2.8 -7 -7 -2.8 7 -2.8Z"/>
+    <path d="M106 44 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2Z"/>
+  </g>
+  <g opacity=".55" fill="#b6ff3d">
+    <rect x="190" y="112" width="46" height="7" rx="3.5"/>
+  </g>
+  <text x="196" y="127" font-family="Segoe UI, Arial" font-size="9" font-weight="700" fill="#b6ff3d" opacity=".9">ESPAÇO</text>
 `);
 
 window.GAME_ART = GAME_ART;

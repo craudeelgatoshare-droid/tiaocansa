@@ -36,12 +36,12 @@ function createMaze(meta){
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'PONTOS', hudUnit: o.hudUnit || 'níveis',
     desc: o.desc,
-    ctrl: '<span class="key">↑</span> <span class="key">↓</span> <span class="key">←</span> <span class="key">→</span> mover · <span class="key">clique</span> traça o caminho automaticamente',
+    ctrl: '<span class="key">↑</span> <span class="key">↓</span> <span class="key">←</span> <span class="key">→</span> mover · <span class="key">clique</span> na casa ao lado · fuja da sombra',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
       this.time = 70; this.level = 1; this.gems = 0; this.flash = 0;
-      this.msg = ''; this.msgT = 0; this.path = null; this.moveCd = 0;
+      this.msg = ''; this.msgT = 0; this.path = null; this.moveCd = 0; this.hurtT = 0;
       this.newMaze();
     },
     newMaze(){
@@ -58,6 +58,7 @@ function createMaze(meta){
         if(this.gemList.some(g => g.r === r && g.c === c)) continue;
         this.gemList.push({ r, c, taken:false, ph:Math.random()*7 });
       }
+      this.shadow = { r: exitR, c: exitC, dr: 0, dc: -1, moveT: 0.9, ph: Math.random()*6 };
       this.markVisited();
     },
     cellKey(r,c){ return r*cols + c; },
@@ -127,17 +128,58 @@ function createMaze(meta){
       if(this.pc === exitC && this.pr === exitR){
         this.score += 10;
         this.level++;
+        this.time = Math.min(99, this.time + 8);
         this.flash = 0.8;
-        this.msg = 'SAÍDA ENCONTRADA! +10'; this.msgT = 1.2;
+        this.msg = 'SAÍDA ENCONTRADA! +10 · +8s'; this.msgT = 1.2;
         this.newMaze();
+      } else if(this.shadow && this.shadow.r === this.pr && this.shadow.c === this.pc){
+        this.penalize();
       }
       hudUpdate();
+    },
+    penalize(){
+      this.time -= 6;
+      this.hurtT = 0.5;
+      this.msg = 'A SOMBRA TE PEGOU! -6s'; this.msgT = 1.4;
+      // sombra recua para a saída
+      this.shadow.r = exitR; this.shadow.c = exitC; this.shadow.moveT = 1.2;
+      if(this.time <= 0) finishGame();
+    },
+    moveShadow(dt){
+      const s = this.shadow;
+      if(!s) return;
+      s.moveT -= dt;
+      if(s.moveT > 0) return;
+      const cell = this.grid[s.r][s.c];
+      const opts = [];
+      if(!cell.n && s.r > 0) opts.push([-1,0]);
+      if(!cell.s && s.r < rows-1) opts.push([1,0]);
+      if(!cell.w && s.c > 0) opts.push([0,-1]);
+      if(!cell.e && s.c < cols-1) opts.push([0,1]);
+      // prefere continuar reto; nunca volta de imediato
+      const straight = opts.filter(o => o[0] === s.dr && o[1] === s.dc);
+      const back = opts.filter(o => o[0] === -s.dr && o[1] === -s.dc);
+      let pick;
+      if(straight.length && Math.random() < 0.72) pick = straight[0];
+      else {
+        const fwd = opts.filter(o => !(o[0] === -s.dr && o[1] === -s.dc));
+        pick = (fwd.length ? fwd : back)[Math.floor(Math.random()*(fwd.length ? fwd.length : back.length))];
+      }
+      if(pick){
+        s.dr = pick[0]; s.dc = pick[1];
+        s.r += pick[0]; s.c += pick[1];
+      }
+      s.moveT = 0.52 + Math.random()*0.18;
+      if(s.r === this.pr && s.c === this.pc){ this.penalize(); }
     },
     update(dt){
       this.t += dt; this.time -= dt;
       if(this.time <= 0){ finishGame(); return; }
       if(this.flash > 0) this.flash -= dt;
+      if(this.hurtT > 0) this.hurtT -= dt;
       if(this.msgT > 0) this.msgT -= dt;
+      this.moveShadow(dt);
+      if(!this.running) return;
       if(this.path && this.path.length){
         this.moveCd -= dt;
         if(this.moveCd <= 0){
@@ -158,21 +200,22 @@ function createMaze(meta){
       bg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-      // piso
-      ctx.fillStyle = 'rgba(255,255,255,.022)';
+      // piso (só onde já explorou)
+      const seen = (r,c) => this.visited.has(this.cellKey(r,c));
       for(let r=0; r<rows; r++){
         for(let c=0; c<cols; c++){
-          if((r+c)%2 === 0) ctx.fillRect(ox+c*cs, oy+r*cs, cs, cs);
+          const x = ox+c*cs, y = oy+r*cs;
+          if(seen(r,c)){
+            ctx.fillStyle = (r+c)%2 === 0 ? 'rgba(0,255,195,.075)' : 'rgba(0,255,195,.035)';
+            ctx.fillRect(x+1, y+1, cs-2, cs-2);
+          } else {
+            ctx.fillStyle = 'rgba(255,255,255,.012)';
+            ctx.fillRect(x+1, y+1, cs-2, cs-2);
+          }
         }
       }
-      // rastro visitado
-      for(const key of this.visited){
-        const r = Math.floor(key/cols), c = key%cols;
-        ctx.fillStyle = 'rgba(0,255,195,.055)';
-        ctx.fillRect(ox+c*cs+2, oy+r*cs+2, cs-4, cs-4);
-      }
 
-      // paredes neon
+      // paredes neon (apenas células exploradas)
       ctx.save();
       ctx.strokeStyle = '#00e0ff';
       ctx.shadowColor = '#00e0ff';
@@ -181,6 +224,7 @@ function createMaze(meta){
       ctx.beginPath();
       for(let r=0;r<rows;r++){
         for(let c=0;c<cols;c++){
+          if(!seen(r,c)) continue;
           const cell = this.grid[r][c];
           const x = ox + c*cs, y = oy + r*cs;
           if(cell.n){ ctx.moveTo(x, y); ctx.lineTo(x+cs, y); }
@@ -191,25 +235,38 @@ function createMaze(meta){
       }
       ctx.stroke();
       ctx.restore();
+      // névoa nas bordas do explorado
+      ctx.fillStyle = 'rgba(5,11,18,.55)';
+      for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+        if(!seen(r,c)) continue;
+        let edge = false;
+        if(r > 0 && !seen(r-1,c)) edge = true;
+        if(r < rows-1 && !seen(r+1,c)) edge = true;
+        if(c > 0 && !seen(r,c-1)) edge = true;
+        if(c < cols-1 && !seen(r,c+1)) edge = true;
+        if(edge) ctx.fillRect(ox+c*cs, oy+r*cs, cs, cs);
+      }
 
-      // saída portal
-      const gx = ox + exitC*cs + cs/2;
-      const gy = oy + exitR*cs + cs/2;
-      const pulse = 0.5 + Math.sin(this.t*4)*0.5;
-      ctx.save();
-      ctx.shadowColor = '#b6ff3d'; ctx.shadowBlur = 18 + pulse*10;
-      ctx.fillStyle = 'rgba(182,255,61,' + (0.16 + pulse*0.12) + ')';
-      ctx.fillRect(gx-cs/2+3, gy-cs/2+3, cs-6, cs-6);
-      ctx.strokeStyle = '#b6ff3d'; ctx.lineWidth = 2.5;
-      ctx.strokeRect(gx-cs/2+3, gy-cs/2+3, cs-6, cs-6);
-      ctx.fillStyle = '#eaffc8'; ctx.font = 'bold 15px Segoe UI, Arial';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('SAÍDA', gx, gy);
-      ctx.restore();
+      // saída portal (só visível quando perto)
+      if(seen(exitR, exitC)){
+        const gx = ox + exitC*cs + cs/2;
+        const gy = oy + exitR*cs + cs/2;
+        const pulse = 0.5 + Math.sin(this.t*4)*0.5;
+        ctx.save();
+        ctx.shadowColor = '#b6ff3d'; ctx.shadowBlur = 18 + pulse*10;
+        ctx.fillStyle = 'rgba(182,255,61,' + (0.16 + pulse*0.12) + ')';
+        ctx.fillRect(gx-cs/2+3, gy-cs/2+3, cs-6, cs-6);
+        ctx.strokeStyle = '#b6ff3d'; ctx.lineWidth = 2.5;
+        ctx.strokeRect(gx-cs/2+3, gy-cs/2+3, cs-6, cs-6);
+        ctx.fillStyle = '#eaffc8'; ctx.font = 'bold 15px Segoe UI, Arial';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('SAÍDA', gx, gy);
+        ctx.restore();
+      }
 
-      // gemas
+      // gemas (só visíveis no explorado)
       for(const gem of this.gemList){
-        if(gem.taken) continue;
+        if(gem.taken || !seen(gem.r, gem.c)) continue;
         const x = ox + gem.c*cs + cs/2;
         const y = oy + gem.r*cs + cs/2 + Math.sin(this.t*3 + gem.ph)*3;
         ctx.save();
@@ -221,6 +278,28 @@ function createMaze(meta){
         ctx.fillStyle = 'rgba(255,255,255,.65)';
         ctx.fillRect(-2, -2, 4, 4);
         ctx.restore();
+      }
+
+      // sombra perseguidora
+      if(this.shadow){
+        const sr = this.shadow.r, sc = this.shadow.c;
+        const dist = Math.abs(sr - this.pr) + Math.abs(sc - this.pc);
+        if(seen(sr, sc) || dist <= 4){
+          const sx = ox + sc*cs + cs/2;
+          const sy = oy + sr*cs + cs/2 + Math.sin(this.t*6 + this.shadow.ph)*2;
+          ctx.save();
+          ctx.shadowColor = '#ff3d5e'; ctx.shadowBlur = 16;
+          ctx.globalAlpha = 0.92;
+          ctx.fillStyle = '#ff3d5e';
+          ctx.beginPath();
+          ctx.arc(sx, sy-3, 8, Math.PI, 0);
+          ctx.lineTo(sx+8, sy+9);
+          ctx.lineTo(sx+4, sy+4); ctx.lineTo(sx, sy+9); ctx.lineTo(sx-4, sy+4); ctx.lineTo(sx-8, sy+9);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#2a0610';
+          ctx.fillRect(sx-5, sy-4, 3, 3); ctx.fillRect(sx+2, sy-4, 3, 3);
+          ctx.restore();
+        }
       }
 
       // jogador
@@ -267,13 +346,19 @@ function createMaze(meta){
         ctx.fillText('SAÍDA ENCONTRADA!', W/2, 210);
         ctx.textAlign = 'left';
       }
+      if(this.hurtT > 0){
+        ctx.fillStyle = 'rgba(255,40,80,' + (this.hurtT*0.9) + ')';
+        ctx.fillRect(0, 0, W, H);
+      }
     },
     click(x, y){
       const c = Math.floor((x-ox)/cs);
       const r = Math.floor((y-oy)/cs);
       if(c < 0 || r < 0 || c >= cols || r >= rows) return;
-      this.path = this.findPath(r, c);
-      this.moveCd = 0;
+      const dr = r - this.pr, dc = c - this.pc;
+      if(Math.abs(dr) + Math.abs(dc) === 1){ this.move(dr, dc); return; }
+      this.msg = 'Toque na casa ao lado (ou use as setas)';
+      this.msgT = 0.9;
     },
     key(code){
       if(code === 'ArrowUp' || code === 'KeyW'){ this.move(-1, 0); return true; }
