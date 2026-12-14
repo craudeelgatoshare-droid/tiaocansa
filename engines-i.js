@@ -15,7 +15,7 @@ function createMines(meta){
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 90; this.maxTime = 90; this.lives = 3; this.level = 1;
+      this.time = 0; this.maxTime = 0; this.lives = 3; this.level = 1;
       this.first = true; this.flash = 0; this.shake = 0; this.flashGood = false;
       this.flagMode = false;
       this.buildCells(); this.generate(null);
@@ -142,8 +142,7 @@ function createMines(meta){
       this.flagCell(i);
     },
     update(dt){
-      this.t += dt; this.time -= dt;
-      if(this.time <= 0){ finishGame(); return; }
+      this.t += dt;
       if(this.flash > 0) this.flash -= dt;
       if(this.shake > 0) this.shake -= dt;
       hudUpdate();
@@ -230,12 +229,14 @@ function createMines(meta){
         drawHeartIcon(26 + i*22, 66, 8, '#ff4f7e', i < this.lives ? 1 : 0.22);
       }
 
+      const minesLeft = this.cells.filter(c => c.mine && !c.flag).length;
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(220, 10, 200, 7);
-      ctx.fillStyle = this.time < 12 ? '#ff3d3d' : '#b6ff3d';
-      ctx.fillRect(220, 10, 200 * Math.max(0,this.time)/(this.maxTime || 90), 7);
+      ctx.fillStyle = '#b6ff3d';
+      const opened = this.cells.filter(c => c.open).length;
+      ctx.fillRect(220, 10, 200 * Math.min(1, opened / Math.max(1, this.cells.length - minesLeft)), 7);
       ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 12px Segoe UI, Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · NÍVEL ' + this.level, 320, 36);
+      ctx.fillText('SEM TEMPO · NÍVEL ' + this.level + ' · ' + minesLeft + ' minas', 320, 36);
       ctx.textAlign = 'left';
 
       if(this.flash > 0){

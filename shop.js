@@ -455,6 +455,7 @@ const SkinStore = {
         const { p } = getSkinProfile();
         ps.textContent = (p.chars.length-1) + (p.cars.length-1) + (p.ships.length-1) + (p.gyms.length-1);
       }
+      if(window.Cloud && Cloud.queueProfile) Cloud.queueProfile();
     }
   }
 };

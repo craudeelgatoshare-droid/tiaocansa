@@ -10,16 +10,20 @@ function createRunner(meta){
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'METROS', hudUnit: o.hudUnit || 'm',
     desc: o.desc,
-    ctrl: '<span class="key">Espaço</span> / <span class="key">↑</span> pular · <span class="key">clique</span> na tela',
+    ctrl: '<span class="key">Espaço</span> / <span class="key">↑</span> pular (2x) · <span class="key">↓</span> agachar · <span class="key">clique</span> na tela',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
       this.speed = 280; this.spawnT = 0.9; this.obs = [];
       this.coins = []; this.coinT = 1.3; this.coinsGot = 0; this.coinFx = 0;
-      this.p = { x: 78, y: G-70, w: 46, h: 70, vy: 0, onGround: true };
+      this.p = { x: 78, y: G-70, w: 46, h: 70, baseH: 70, vy: 0, onGround: true, duck: false, jumpsLeft: 1 };
+      this.duckMsgT = 0;
     },
     jump(){
-      if(this.running && this.p.onGround){ this.p.vy = -780; this.p.onGround = false; }
+      if(!this.running) return;
+      const p = this.p;
+      if(p.onGround){ p.vy = -790; p.onGround = false; p.jumpsLeft = 1; p.duck = false; }
+      else if(p.jumpsLeft > 0){ p.vy = -660; p.jumpsLeft--; }
     },
     update(dt){
       this.t += dt;
@@ -27,20 +31,36 @@ function createRunner(meta){
       this.speed = 280 + Math.min(340, this.score * 0.55);
       this.spawnT -= dt;
       if(this.spawnT <= 0){
-        const h = 34 + Math.random()*42;
-        const w = 26 + Math.random()*28;
-        this.obs.push({ x: W+40, y: G-h, w, h });
-        this.spawnT = Math.max(0.55, 1.1 - this.score*0.0025);
+        if(Math.random() < 0.34){
+          // barra alta de lava: só passa agachado
+          const w = 54 + Math.random()*44;
+          this.obs.push({ x: W+40, y: G-94, w, h: 30, kind:'bar', drip:Math.random()*6 });
+          this.duckMsgT = 1.4;
+        } else {
+          const h = 30 + Math.random()*46;
+          const w = 24 + Math.random()*34;
+          this.obs.push({ x: W+40, y: G-h, w, h, kind:'block' });
+        }
+        // distâncias variadas: às vezes um respiro, às vezes sequência rápida
+        this.spawnT = Math.max(0.44, (0.72 + Math.random()*0.78) - this.score*0.0022);
       }
+      if(this.duckMsgT > 0) this.duckMsgT -= dt;
       this.coinT -= dt;
       if(this.coinT <= 0){
         this.coins.push({ x: W+40, y: G-84-Math.random()*80, spin: Math.random()*6 });
         this.coinT = 1.0 + Math.random()*1.1;
       }
       const p = this.p;
+      const targetH = p.duck ? 42 : p.baseH;
+      if(p.h !== targetH){
+        const feet = p.y + p.h;
+        p.h = targetH;
+        p.y = feet - p.h;
+      }
+      if(p.duck && !p.onGround) p.vy += 900*dt;
       p.vy += 2300 * dt;
       p.y += p.vy * dt;
-      if(p.y >= G-p.h){ p.y = G-p.h; p.vy = 0; p.onGround = true; }
+      if(p.y >= G-p.h){ p.y = G-p.h; p.vy = 0; p.onGround = true; p.jumpsLeft = 1; }
       for(const ob of this.obs) ob.x -= this.speed * dt;
       for(const co of this.coins){ co.x -= this.speed * dt; co.spin += dt*4; }
       this.obs = this.obs.filter(ob => ob.x + ob.w > -30);
@@ -85,7 +105,20 @@ function createRunner(meta){
         ctx.fillStyle = gr;
         ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
         ctx.fillStyle = 'rgba(255,255,255,.45)';
-        ctx.fillRect(ob.x+4, ob.y+4, 3, ob.h-8);
+        ctx.fillRect(ob.x+4, ob.y+4, 3, Math.max(2, ob.h-8));
+        if(ob.kind === 'bar'){
+          // jato suspenso de lava, com gotas e aviso de agachar
+          ctx.fillStyle = '#ffb000';
+          for(let i=0;i<4;i++){
+            const dx = ob.x + 8 + i*(ob.w-16)/3;
+            const dy = ob.y + ob.h + Math.sin(this.t*7 + ob.drip + i)*6;
+            ctx.fillRect(dx-2, dy, 4, 6 + (i%2)*5);
+          }
+          ctx.fillStyle = 'rgba(255,209,102,.95)';
+          ctx.font = 'bold 10px Segoe UI, Arial'; ctx.textAlign = 'center';
+          ctx.fillText('AGACHE', ob.x + ob.w/2, ob.y - 7);
+          ctx.textAlign = 'left';
+        }
         ctx.restore();
       }
       drawChar(this.p.x, this.p.y, this.p.w, this.p.h,
@@ -100,7 +133,12 @@ function createRunner(meta){
     },
     click(){ this.jump(); },
     key(code){
-      if(code === 'Space' || code === 'ArrowUp'){ this.jump(); return true; }
+      if(code === 'Space' || code === 'ArrowUp' || code === 'KeyW'){ this.jump(); return true; }
+      if(code === 'ArrowDown' || code === 'KeyS'){ this.p.duck = true; return true; }
+      return false;
+    },
+    keyUp(code){
+      if(code === 'ArrowDown' || code === 'KeyS'){ this.p.duck = false; return true; }
       return false;
     },
     overText(){
@@ -154,16 +192,21 @@ function createRace(meta){
       this.speed = (300 + Math.min(340, this.score * 0.32)) * (boosting ? 1.4 : 1);
 
       const target = lanes[this.lane];
-      this.carX += (target - this.carX) * Math.min(1, dt*12);
+      this.carX += (target - this.carX) * Math.min(1, dt*16);
 
       this.spawnT -= dt;
       if(this.spawnT <= 0){
+        // escolhe uma faixa justa: evita bloquear a faixa atual logo em cima do carro
+        let lane = Math.floor(Math.random()*3);
+        if(lane === this.lane && Math.random() < 0.65) lane = (lane + 1 + Math.floor(Math.random()*2)) % 3;
+        const crowded = this.obs.some(o => o.lane === lane && o.y < 160);
+        if(crowded){ lane = (lane + 1) % 3; }
         this.obs.push({
-          lane: Math.floor(Math.random()*3), y: -130,
+          lane: lane, y: -130,
           w: 66, h: 104, color: colors[Math.floor(Math.random()*colors.length)],
           vf: 0.75 + Math.random()*0.55
         });
-        this.spawnT = Math.max(0.48, 0.95 - this.score*0.002);
+        this.spawnT = Math.max(0.44, 0.90 - this.score*0.002);
       }
       this.coinT -= dt;
       if(this.coinT <= 0){
@@ -178,7 +221,7 @@ function createRace(meta){
 
       for(const ob of this.obs){
         if(this.invuln <= 0 && ob.lane === this.lane &&
-           ob.y + ob.h > carY+10 && ob.y < carY + carH - 10){
+           ob.y + ob.h > carY+24 && ob.y < carY + carH - 24){
           this.lives--;
           this.invuln = 1.5;
           this.shake = 0.35;

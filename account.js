@@ -6,6 +6,7 @@
 const KEY_ACCOUNTS = 'tiao_accounts_v1';
 const KEY_SESSION  = 'tiao_session_v1';
 const KEY_SCORES   = 'tiao_scores_v1';
+const KEY_GUEST    = 'tiao_guest_v1';
 
 function readJSON(key, fallback){
   try{
@@ -49,6 +50,7 @@ const Auth = {
     accounts[key] = { name:name, pass:hashPass(pass), created:Date.now() };
     writeJSON(KEY_ACCOUNTS, accounts);
     localStorage.setItem(KEY_SESSION, key);
+    localStorage.removeItem(KEY_GUEST);
     this.afterAuthChange();
     return { ok:true, name:name };
   },
@@ -60,11 +62,33 @@ const Auth = {
     if(!acc) return { ok:false, msg:'Conta não encontrada. Crie uma conta primeiro.' };
     if(acc.pass !== hashPass(String(pass || ''))) return { ok:false, msg:'Senha incorreta.' };
     localStorage.setItem(KEY_SESSION, key);
+    localStorage.removeItem(KEY_GUEST);
     this.afterAuthChange();
     return { ok:true, name:acc.name };
   },
   logout(){
     localStorage.removeItem(KEY_SESSION);
+    localStorage.removeItem(KEY_GUEST);
+    if(window.Cloud) Cloud.setSession(null, null);
+    this.afterAuthChange();
+  },
+  forceAccount(name, pass){
+    name = String(name || '').trim();
+    const accounts = this.accounts();
+    const key = name.toLowerCase();
+    const old = accounts[key];
+    accounts[key] = { name:name, pass:hashPass(String(pass || '')), created:(old && old.created) || Date.now() };
+    writeJSON(KEY_ACCOUNTS, accounts);
+    localStorage.setItem(KEY_SESSION, key);
+    localStorage.removeItem(KEY_GUEST);
+    this.afterAuthChange();
+    return { ok:true, name:name };
+  },
+  isGuest(){ return localStorage.getItem(KEY_GUEST) === '1'; },
+  enterGuest(){
+    localStorage.removeItem(KEY_SESSION);
+    if(window.Cloud) Cloud.setSession(null, null);
+    localStorage.setItem(KEY_GUEST, '1');
     this.afterAuthChange();
   },
   submit(gameId, score, title){
@@ -81,6 +105,7 @@ const Auth = {
     list.sort((a,b) => b.score - a.score);
     all[gameId] = list.slice(0, 60);
     writeJSON(KEY_SCORES, all);
+    if(window.Cloud && Cloud.enabled) Cloud.submit(gameId, entry.score, entry.title);
     return entry;
   },
   bestFor(gameId, name){
@@ -163,8 +188,8 @@ function updateAccountUI(){
     accountBtn.title = 'Abrir perfil de ' + u.name;
   } else {
     avatarEl.innerHTML = ICON_USER;
-    accountNameEl.textContent = 'Entrar';
-    accountBtn.title = 'Entrar ou criar conta';
+    accountNameEl.textContent = Auth.isGuest() ? 'Convidado' : 'Entrar';
+    accountBtn.title = Auth.isGuest() ? 'Jogando como convidado · entre para salvar seu nome' : 'Entrar ou criar conta';
   }
 }
 
@@ -184,6 +209,20 @@ function openAuth(mode){
   authModal.hidden = false;
   setTimeout(() => authName.focus(), 40);
 }
+
+function openAuthForPlay(){
+  openAuth('login');
+  if(authTitle) authTitle.textContent = 'Entre para jogar';
+  if(authMsg) authMsg.textContent = 'Crie uma conta, entre ou escolha “Apenas Convidado”.';
+}
+window.openAuthForPlay = openAuthForPlay;
+
+function resumePendingLaunch(){
+  const id = window.__pendingLaunchId;
+  window.__pendingLaunchId = null;
+  if(id != null && window.launchGame) window.launchGame(id);
+}
+window.resumePendingLaunch = resumePendingLaunch;
 
 function openProfile(){
   const u = Auth.current();
@@ -223,15 +262,48 @@ document.addEventListener('keydown', function(e){
 authTabs.forEach(t => t.addEventListener('click', () => setAuthMode(t.dataset.mode)));
 
 if(authForm){
-  authForm.addEventListener('submit', function(e){
+  authForm.addEventListener('submit', async function(e){
     e.preventDefault();
     const name = authName.value.trim();
     const pass = authPass.value;
-    const res = authMode === 'login' ? Auth.login(name, pass) : Auth.register(name, pass);
-    if(!res.ok){ authMsg.textContent = res.msg; return; }
+    authSubmit.disabled = true;
+    try{
+      let remote = { ok:true, skipped:true };
+      if(window.Cloud && Cloud.enabled()){
+        remote = authMode === 'login' ? await Cloud.login(name, pass) : await Cloud.register(name, pass);
+        if(remote && remote.ok && !remote.skipped){
+          Auth.forceAccount(name, pass);
+          closeModal();
+          authForm.reset();
+          showToast('Bem-vindo, ' + name + '!');
+          Cloud.refresh();
+          resumePendingLaunch();
+          return;
+        }
+        if(remote && !remote.ok && !remote.offline){
+          authMsg.textContent = remote.msg || 'Não foi possível entrar.';
+          return;
+        }
+      }
+      const res = authMode === 'login' ? Auth.login(name, pass) : Auth.register(name, pass);
+      if(!res.ok){ authMsg.textContent = res.msg; return; }
+      closeModal();
+      authForm.reset();
+      showToast('Bem-vindo, ' + res.name + '!');
+      resumePendingLaunch();
+    } finally {
+      authSubmit.disabled = false;
+    }
+  });
+}
+
+const guestBtn = document.getElementById('guestBtn');
+if(guestBtn){
+  guestBtn.addEventListener('click', function(){
+    Auth.enterGuest();
     closeModal();
-    authForm.reset();
-    showToast('Bem-vindo, ' + res.name + '!');
+    showToast('Jogando como convidado. Entre depois para salvar seu nome.');
+    resumePendingLaunch();
   });
 }
 
@@ -254,9 +326,26 @@ if(profileRank){
 
 /* ---------------- RANKING ---------------- */
 const rankGame = document.getElementById('rankGame');
+const rankPeriod = document.getElementById('rankPeriod');
 const rankBody = document.getElementById('rankBody');
 const rankCount = document.getElementById('rankCount');
 const rankNote = document.getElementById('rankNote');
+
+function periodStart(period){
+  if(period === 'all' || !period) return 0;
+  const now = Date.now();
+  const b = new Date(now - 3*60*60*1000); // fuso de Brasília (UTC-3)
+  const dayStart = Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate()) + 3*60*60*1000;
+  if(period === 'daily') return dayStart;
+  const sinceMonday = (b.getUTCDay() + 6) % 7;
+  return Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate() - sinceMonday) + 3*60*60*1000;
+}
+
+function periodLabel(period){
+  if(period === 'daily') return 'Ranking diário: reinicia todo dia à meia-noite de Brasília.';
+  if(period === 'weekly') return 'Ranking semanal: reinicia toda segunda à meia-noite de Brasília.';
+  return 'Ranking geral de todos os tempos.';
+}
 
 function populateRankSelect(){
   if(!rankGame) return;
@@ -264,12 +353,20 @@ function populateRankSelect(){
     GAMES.map(g => `<option value="${g.id}">${g.emoji} ${esc(g.title)}</option>`).join('');
 }
 
-function aggregateAll(){
-  const all = Auth.scores();
+function rankingScores(){
+  try{
+    if(window.Cloud && Cloud.enabled && Cloud.enabled()) return Cloud.mergedScores();
+  }catch(e){}
+  return Auth.scores();
+}
+
+function aggregateAll(since){
+  const all = rankingScores();
   const players = {};
   for(const id in all){
     const byPlayer = {};
     for(const e of all[id]){
+      if(since && (e.date || 0) < since) continue;
       const key = e.name.toLowerCase();
       if(!byPlayer[key] || e.score > byPlayer[key].score) byPlayer[key] = e;
     }
@@ -285,16 +382,18 @@ function aggregateAll(){
 function renderRanking(gameId){
   if(!rankBody) return;
   const selected = gameId != null ? String(gameId) : (rankGame ? rankGame.value : 'all');
+  const period = rankPeriod ? rankPeriod.value : 'daily';
+  const since = periodStart(period);
   const me = Auth.current();
   let rows = [];
 
   if(selected === 'all'){
-    rows = aggregateAll().slice(0, 20).map((p, i) => ({
+    rows = aggregateAll(since).slice(0, 20).map((p, i) => ({
       name:p.name, score:p.total, meta:p.games + ' jogo(s)', pos:i+1
     }));
     if(rankCount) rankCount.textContent = rows.length + ' jogador(es)';
   } else {
-    const list = Auth.scores()[selected] || [];
+    const list = (rankingScores()[selected] || []).filter(e => !since || (e.date || 0) >= since);
     const byPlayer = {};
     for(const e of list){
       const key = e.name.toLowerCase();
@@ -337,15 +436,18 @@ function renderRanking(gameId){
   }
 
   if(rankNote){
-    rankNote.textContent = me
-      ? 'Ranking local deste navegador. Jogando como ' + me.name + '.'
-      : 'Ranking local deste navegador. Entre na sua conta para salvar com seu nome.';
+    const global = !!(window.Cloud && Cloud.enabled && Cloud.enabled());
+    const who = me ? 'Jogando como ' + me.name + '.' : (Auth.isGuest() ? 'Jogando como convidado.' : 'Entre na sua conta para salvar com seu nome.');
+    rankNote.textContent = (global ? 'Ranking global (todos os jogadores). ' : 'Ranking local deste navegador. ') + periodLabel(period) + ' ' + who;
   }
 }
 window.renderRanking = renderRanking;
 
 if(rankGame){
   rankGame.addEventListener('change', function(){ renderRanking(rankGame.value); });
+}
+if(rankPeriod){
+  rankPeriod.addEventListener('change', function(){ renderRanking(); });
 }
 
 /* ---------------- INIT ---------------- */

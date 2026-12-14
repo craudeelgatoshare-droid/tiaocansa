@@ -232,7 +232,7 @@ function createInvaders(meta){
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'ABATES', hudUnit: o.hudUnit || 'abates',
     desc: o.desc,
-    ctrl: '<span class="key">mouse</span> / <span class="key">←</span> <span class="key">→</span> mover · a nave atira sozinha · <span class="key">clique</span> / <span class="key">Espaço</span> rajada',
+    ctrl: '<span class="key">mouse</span> / <span class="key">←</span> <span class="key">→</span> mover · a nave atira sozinha · <span class="key">clique</span> rajada · <span class="key">Q</span> canhão · <span class="key">E</span> míssil',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
@@ -243,10 +243,12 @@ function createInvaders(meta){
       this.px = W/2; this.targetX = W/2;
       this.dir = 1; this.speed = 26;
       this.aliens = []; this.bullets = []; this.ebullets = [];
-      this.drops = []; this.fx = [];
+      this.drops = []; this.fx = []; this.specials = [];
       this.boss = null; this.wave = 0; this.kills = 0;
       this.alienShootT = 1.4; this.nextWaveT = 0; this.waveMsgT = 0;
       this.flash = 0; this.shake = 0; this.msg = ''; this.msgT = 0;
+      this.shipTier = 1; this.maxWeapon = 4; this.titanUnlocked = false;
+      this.cannonCd = 0; this.missileCd = 0; this.cannonMax = 11; this.missileMax = 7;
       this.buildWave();
     },
     buildWave(){
@@ -258,6 +260,19 @@ function createInvaders(meta){
       this.alienShootT = 1.25;
       this.nextWaveT = 0;
       this.waveMsgT = 1.5;
+      this.shipTier = 1 + Math.min(3, Math.floor((this.wave-1)/3));
+      // evolução da nave: a cada 3 ondas ganha um módulo visual
+      if(this.wave >= 10 && !this.titanUnlocked){
+        this.titanUnlocked = true;
+        this.maxWeapon = 6;
+        this.weaponLvl = Math.min(6, this.weaponLvl + 2);
+        this.shield = Math.min(3, this.shield + 1);
+        this.drones = Math.min(3, this.drones + 1);
+        this.score += 50;
+        this.msg = 'NAVE TITAN DESBLOQUEADA! NOVOS UPGRADES!'; this.msgT = 2.8;
+        this.flash = 0.45; this.shake = 0.4;
+      }
+      if(this.titanUnlocked) this.shipTier = Math.max(this.shipTier, 3);
       if(this.wave % 4 === 0){ this.spawnBoss(); return; }
 
       const rows = Math.min(5, 2 + Math.ceil(this.wave/2));
@@ -378,6 +393,8 @@ function createInvaders(meta){
       this.t += dt;
       if(this.invuln > 0) this.invuln -= dt;
       if(this.fireCd > 0) this.fireCd -= dt;
+      if(this.cannonCd > 0) this.cannonCd -= dt;
+      if(this.missileCd > 0) this.missileCd -= dt;
       if(this.rapidT > 0) this.rapidT -= dt;
       if(this.slowT > 0) this.slowT -= dt;
       if(this.flash > 0) this.flash -= dt;
@@ -584,6 +601,15 @@ function createInvaders(meta){
       for(const f of this.fx) f.t -= dt;
       this.fx = this.fx.filter(f => f.t > 0);
 
+      for(const s of this.specials){
+        s.t += dt;
+        if(!s.done && s.t >= s.max){
+          s.done = true;
+          if(s.kind === 'missile') this.explodeMissile(s);
+        }
+      }
+      this.specials = this.specials.filter(s => s.t < s.max + 0.3);
+
       this.aliens = this.aliens.filter(a => !a.dead);
 
       if(!this.aliens.length && !this.boss){
@@ -676,6 +702,47 @@ function createInvaders(meta){
         ctx.restore();
       }
 
+      // habilidades especiais
+      for(const s of this.specials){
+        if(s.kind === 'cannon'){
+          const k = Math.min(1, s.t / s.max);
+          const bw = 52 * (1 - k*0.55);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - k) * 0.95;
+          const beam = ctx.createLinearGradient(s.x, 0, s.x, s.y + 18);
+          beam.addColorStop(0,'rgba(0,224,255,0)');
+          beam.addColorStop(.55,'rgba(0,224,255,.75)');
+          beam.addColorStop(1,'#ffffff');
+          ctx.fillStyle = beam;
+          ctx.fillRect(s.x-bw/2, 0, bw, s.y + 16);
+          ctx.fillStyle = 'rgba(255,255,255,' + (0.75*(1-k)) + ')';
+          ctx.fillRect(s.x-4, 0, 8, s.y + 16);
+          ctx.restore();
+        } else if(s.kind === 'missile'){
+          const k = Math.min(1, s.t / s.max);
+          const mx = s.sx + (s.tx - s.sx) * k;
+          const my = s.sy + (s.ty - s.sy) * k - Math.sin(k*Math.PI) * 46;
+          if(s.t < s.max){
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,159,59,.55)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(s.sx, s.sy); ctx.lineTo(mx, my); ctx.stroke();
+            ctx.shadowColor = '#ff9f3b'; ctx.shadowBlur = 16;
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI*2); ctx.fill();
+            ctx.restore();
+          } else {
+            const e = (s.t - s.max) / 0.3;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, 1 - e);
+            ctx.strokeStyle = '#ff9f3b'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(s.tx, s.ty, 22 + e*82, 0, Math.PI*2); ctx.stroke();
+            ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(s.tx, s.ty, 12 + e*54, 0, Math.PI*2); ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
       // nave (formato atual, cores da skin de nave equipada)
       const sship = (typeof SkinStore !== 'undefined' && SkinStore.shipSkin) ? SkinStore.shipSkin() : null;
       const hull = sship && sship.body ? sship.body : '#7c5cff';
@@ -720,6 +787,25 @@ function createInvaders(meta){
         if(this.weaponLvl >= 3){
           ctx.fillStyle = '#ffd166';
           ctx.fillRect(-2, 8, 4, 8);
+        }
+        // módulos de evolução da nave
+        if(this.shipTier >= 2){
+          ctx.fillStyle = hullAccent;
+          ctx.fillRect(-30, 6, 8, 5);
+          ctx.fillRect(22, 6, 8, 5);
+        }
+        if(this.shipTier >= 3){
+          ctx.fillStyle = '#ffd166';
+          ctx.fillRect(-21, -7, 4, 9);
+          ctx.fillRect(17, -7, 4, 9);
+        }
+        if(this.titanUnlocked){
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,209,102,.85)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(-32, 12); ctx.lineTo(0, -23); ctx.lineTo(32, 12); ctx.stroke();
+          ctx.fillStyle = '#ffd166';
+          ctx.fillRect(-3, -24, 6, 6);
+          ctx.restore();
         }
         // escudo
         if(this.shield > 0){
@@ -795,11 +881,25 @@ function createInvaders(meta){
       ctx.fillStyle = '#b6ff3d'; ctx.font = 'bold 13px Segoe UI, Arial';
       ctx.textAlign = 'right';
       ctx.fillText('ARMA', 286, 64);
-      for(let i=0;i<4;i++){
+      for(let i=0;i<this.maxWeapon;i++){
         ctx.fillStyle = i < this.weaponLvl ? '#b6ff3d' : 'rgba(255,255,255,.18)';
         if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(296 + i*13, 54, 9, 11, 2); ctx.fill(); }
         else ctx.fillRect(296 + i*13, 54, 9, 11);
       }
+      // cooldowns das habilidades
+      ctx.textAlign = 'left'; ctx.font = 'bold 9px Segoe UI, Arial';
+      const cdW = 62, cdY = 104;
+      ctx.fillStyle = this.cannonCd <= 0 ? '#00e0ff' : '#8b9bc4';
+      ctx.fillText('Q CANHÃO', 220, cdY-2);
+      ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fillRect(220, cdY+2, cdW, 5);
+      ctx.fillStyle = '#00e0ff';
+      ctx.fillRect(220, cdY+2, cdW * (1 - Math.max(0, this.cannonCd)/this.cannonMax), 5);
+      ctx.fillStyle = this.missileCd <= 0 ? '#ff9f3b' : '#8b9bc4';
+      ctx.fillText('E MÍSSIL', 316, cdY-2);
+      ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fillRect(316, cdY+2, cdW, 5);
+      ctx.fillStyle = '#ff9f3b';
+      ctx.fillRect(316, cdY+2, cdW * (1 - Math.max(0, this.missileCd)/this.missileMax), 5);
+      ctx.textAlign = 'center';
       ctx.textAlign = 'center';
       if(this.rapidT > 0){
         ctx.fillStyle = '#ff9f3b';
@@ -826,6 +926,61 @@ function createInvaders(meta){
       }
       ctx.restore();
     },
+    fireCannon(){
+      if(!this.running || this.cannonCd > 0) return;
+      this.cannonCd = this.cannonMax;
+      this.flash = 0.35; this.shake = 0.45;
+      this.msg = 'CANHÃO ESPACIAL!'; this.msgT = 1.1;
+      this.specials.push({ kind:'cannon', x:this.px, y:shipY, t:0, max:0.55 });
+      for(const a of this.aliens){
+        if(Math.abs(a.x - this.px) < 48){
+          a.hp -= 7; a.hit = 0.3;
+          this.fx.push({ x:a.x, y:a.y, t:0.3, color:'#00e0ff' });
+          if(a.hp <= 0){
+            a.dead = true; this.kills++; this.score += a.score;
+            this.fx.push({ x:a.x, y:a.y, t:0.45, color:'#ffd166' });
+            if(Math.random() < 0.2) this.addDrop(a.x, a.y);
+          }
+        }
+      }
+      if(this.boss && Math.abs(this.boss.x - this.px) < 76){
+        this.boss.hp -= 13; this.boss.hit = 0.3; this.score += 6;
+      }
+    },
+    fireMissile(){
+      if(!this.running || this.missileCd > 0) return;
+      this.missileCd = this.missileMax;
+      let target = null, bd = 1e9;
+      for(const a of this.aliens){
+        const d = Math.hypot(a.x - this.px, a.y - shipY);
+        if(d < bd){ bd = d; target = a; }
+      }
+      if(this.boss && Math.hypot(this.boss.x - this.px, this.boss.y - shipY) < bd) target = this.boss;
+      this.specials.push({
+        kind:'missile', x:this.px, y:shipY-8, sx:this.px, sy:shipY-8,
+        tx: target ? target.x : this.px, ty: target ? target.y : 120,
+        t:0, max:0.6, done:false
+      });
+      this.msg = 'MÍSSIL BALÍSTICO!'; this.msgT = 1.1;
+    },
+    explodeMissile(s){
+      const x = s.tx, y = s.ty;
+      this.flash = 0.4; this.shake = 0.5;
+      this.fx.push({ x:x, y:y, t:0.85, color:'#ff9f3b' });
+      for(const a of this.aliens){
+        if(Math.hypot(a.x - x, a.y - y) < 84){
+          a.hp -= 5; a.hit = 0.3;
+          if(a.hp <= 0){
+            a.dead = true; this.kills++; this.score += a.score;
+            this.fx.push({ x:a.x, y:a.y, t:0.45, color:'#ffd166' });
+            if(Math.random() < 0.2) this.addDrop(a.x, a.y);
+          }
+        }
+      }
+      if(this.boss && Math.hypot(this.boss.x - x, this.boss.y - y) < 120){
+        this.boss.hp -= 15; this.boss.hit = 0.3; this.score += 8;
+      }
+    },
     click(x){
       this.targetX = Math.max(34, Math.min(W-34, x));
       this.shoot();
@@ -835,6 +990,8 @@ function createInvaders(meta){
       if(code === 'ArrowLeft' || code === 'KeyA'){ this.targetX = Math.max(34, this.targetX-46); return true; }
       if(code === 'ArrowRight' || code === 'KeyD'){ this.targetX = Math.min(W-34, this.targetX+46); return true; }
       if(code === 'Space' || code === 'ArrowUp'){ this.shoot(); return true; }
+      if(code === 'KeyQ' || code === 'Digit1'){ this.fireCannon(); return true; }
+      if(code === 'KeyE' || code === 'Digit2' || code === 'KeyF'){ this.fireMissile(); return true; }
       return false;
     },
     overText(){

@@ -5,8 +5,8 @@
 /* ---------------- WHACK / ZUMBI CITY: DEFESA DA RUA ---------------- */
 function createWhack(meta){
   const o = meta.opts;
-  const lanes = [156, 234, 312];
-  const cols = [170, 260, 350, 440, 530];
+  const lanes = [150, 214, 278, 342];
+  const cols = [150, 232, 314, 396, 478, 560];
   const barricadeX = 74;
   const cardY = 8, cardH = 50, cardW = 112, cardGap = 5, cardX = 8;
   const unitTypes = [
@@ -143,22 +143,26 @@ function createWhack(meta){
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 75; this.lives = 5; this.wave = 1;
-      this.scrap = 45; this.scrapT = 2.2;
+      this.lives = 5; this.wave = 1;
+      this.scrap = 55; this.scrapT = 2.2;
       this.selected = 0;
       this.board = new Array(lanes.length * cols.length).fill(null);
       this.zombies = []; this.bullets = []; this.fx = [];
-      this.spawnT = 1.1; this.kills = 0;
+      this.spawnT = 0.9; this.kills = 0;
+      this.waveTotal = 7; this.waveSpawned = 0; this.waveKills = 0;
+      this.waveGap = 0; this.waveBonus = 0; this.rain = [];
+      for(let i=0;i<46;i++) this.rain.push({ x:Math.random()*W, y:Math.random()*H, s:180+Math.random()*240 });
       this.flash = 0; this.shake = 0; this.msg = ''; this.msgT = 0;
       this.scrapFlash = 0; this.bossDone = 0;
+      this.spawnZombie(false);
     },
     cardRect(i){ return { x: cardX + i*(cardW+cardGap), y: cardY, w: cardW, h: cardH }; },
     slotAt(x, y){
       if(y < 118) return -1;
       for(let l=0;l<lanes.length;l++){
-        if(Math.abs(y - lanes[l]) > 31) continue;
+        if(Math.abs(y - lanes[l]) > 28) continue;
         for(let c=0;c<cols.length;c++){
-          if(Math.abs(x - cols[c]) < 35) return l*cols.length + c;
+          if(Math.abs(x - cols[c]) < 37) return l*cols.length + c;
         }
       }
       return -1;
@@ -179,15 +183,14 @@ function createWhack(meta){
       this.msgT = 0.7;
     },
     spawnZombie(boss){
-      const elapsed = 75 - this.time;
       const wave = this.wave;
       const roll = Math.random();
       let key = 'walker';
       if(!boss){
-        if(wave >= 2 && roll < 0.34) key = 'runner';
-        else if(wave >= 2 && roll < 0.48) key = 'crawler';
-        else if(wave >= 3 && roll < 0.60) key = 'brute';
-        else if(wave >= 4 && roll < 0.74) key = 'armored';
+        if(wave >= 2 && roll < 0.30) key = 'runner';
+        else if(wave >= 3 && roll < 0.44) key = 'crawler';
+        else if(wave >= 4 && roll < 0.58) key = 'brute';
+        else if(wave >= 5 && roll < 0.72) key = 'armored';
       } else key = 'boss';
       const base = zombieTypes[key];
       const hp = Math.round(base.hp + wave*base.hpScale);
@@ -200,40 +203,62 @@ function createWhack(meta){
         type: key, size: base.size, glow: base.glow, boss: !!boss,
         wob: Math.random()*7, hit: 0
       });
-      this.spawnT = Math.max(0.32, 1.32 - wave*0.075 - elapsed*0.003);
+      if(!boss) this.waveSpawned++;
+      this.spawnT = Math.max(0.26, 1.18 - wave*0.07);
+    },
+    endWave(){
+      this.waveBonus = 18 + this.wave*7;
+      this.scrap = Math.min(300, this.scrap + this.waveBonus);
+      this.score += 8 + this.wave*2;
+      this.scrapFlash = 0.4;
+      if(typeof recordMilestone === 'function') recordMilestone('zumbiWave', this.wave);
+      this.msg = 'ONDA ' + this.wave + ' LIMPA! +' + this.waveBonus + ' SUCATA';
+      this.msgT = 2.2;
+      this.waveGap = 3.2;
+      if(this.wave % 3 === 0 && this.lives < 5) this.lives++;
+    },
+    startWave(){
+      this.wave++;
+      this.waveTotal = 6 + this.wave*3;
+      this.waveSpawned = 0; this.waveKills = 0; this.waveBonus = 0;
+      this.spawnT = 0.55;
+      this.msg = 'ONDA ' + this.wave + ' · DEFENDA A RUA!'; this.msgT = 1.8;
+      this.score += 3;
+      if(this.wave % 3 === 0){
+        this.spawnZombie(true);
+        this.msg = 'ABOMINAÇÃO NA ONDA ' + this.wave + '!'; this.msgT = 2;
+      }
     },
     update(dt){
-      this.t += dt; this.time -= dt;
-      if(this.time <= 0){ finishGame(); return; }
+      this.t += dt;
       if(this.flash > 0) this.flash -= dt;
       if(this.shake > 0) this.shake -= dt;
       if(this.msgT > 0) this.msgT -= dt;
       if(this.scrapFlash > 0) this.scrapFlash -= dt;
 
-      const elapsed = 75 - this.time;
-      const newWave = 1 + Math.floor(elapsed/15);
-      if(newWave > this.wave){
-        this.wave = newWave;
-        if(typeof recordMilestone === 'function') recordMilestone('zumbiWave', this.wave);
-        this.score += 5;
-        this.msg = 'ONDA ' + this.wave + '!'; this.msgT = 1.1;
-        if(this.wave % 3 === 0 && this.bossDone !== this.wave){
-          this.bossDone = this.wave;
-          this.spawnZombie(true);
-          this.msg = 'ABOMINAÇÃO NA ONDA ' + this.wave; this.msgT = 1.6;
-        }
+      // chuva pixelada
+      for(const r of this.rain){
+        r.y += r.s*dt; r.x -= r.s*0.22*dt;
+        if(r.y > H){ r.y = -8; r.x = Math.random()*W; }
+        if(r.x < -8) r.x = W;
       }
 
       this.scrapT -= dt;
       if(this.scrapT <= 0){
-        this.scrap = Math.min(260, this.scrap + 9);
-        this.scrapT = 2.2;
+        this.scrap = Math.min(300, this.scrap + 8);
+        this.scrapT = 2.4;
       }
 
-      this.spawnT -= dt;
-      if(this.spawnT <= 0){
-        this.spawnZombie(false);
-        if(this.wave >= 4 && Math.random() < 0.45) this.spawnZombie(false);
+      if(this.waveGap > 0){
+        this.waveGap -= dt;
+        if(this.waveGap <= 0) this.startWave();
+      } else {
+        this.spawnT -= dt;
+        if(this.spawnT <= 0 && this.waveSpawned < this.waveTotal){
+          this.spawnZombie(false);
+          if(this.wave >= 4 && Math.random() < 0.38) this.spawnZombie(false);
+        }
+        if(this.waveSpawned >= this.waveTotal && this.zombies.length === 0) this.endWave();
       }
 
       // zumbis andando para a barricada
@@ -297,6 +322,7 @@ function createWhack(meta){
             if(z.hp <= 0){
               z.dead = true;
               this.kills++;
+              this.waveKills++;
               const data = zombieTypes[z.type];
               this.score += data.score + (z.boss ? 10 : 0);
               this.scrap = Math.min(260, this.scrap + data.scrap);
@@ -361,6 +387,33 @@ function createWhack(meta){
         for(let x=96; x<W; x+=34) ctx.fillRect(x, lanes[l]+30, 16, 3);
         ctx.fillStyle = 'rgba(0,0,0,.35)';
         ctx.fillRect(0, lanes[l]+33, W, 2);
+      }
+      // carro abandonado pixelado
+      ctx.fillStyle = '#2a2f42'; ctx.fillRect(414, 190, 92, 36);
+      ctx.fillStyle = '#3b4560'; ctx.fillRect(430, 170, 54, 24);
+      ctx.fillStyle = '#10131f'; ctx.fillRect(436, 174, 18, 14); ctx.fillRect(460, 174, 18, 14);
+      ctx.fillStyle = '#0a0c14';
+      ctx.fillRect(428, 222, 18, 12); ctx.fillRect(474, 222, 18, 12);
+      ctx.fillStyle = '#7a2020'; ctx.fillRect(414, 202, 8, 6);
+      ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(418, 194, 84, 3);
+      // poste e luz
+      ctx.fillStyle = '#1a1f30'; ctx.fillRect(300, 96, 6, 210);
+      ctx.fillStyle = '#ffd166'; ctx.fillRect(292, 92, 22, 6);
+      ctx.save(); ctx.globalAlpha = 0.12;
+      const lamp = ctx.createRadialGradient(303, 100, 4, 303, 100, 150);
+      lamp.addColorStop(0,'#ffd166'); lamp.addColorStop(1,'rgba(255,209,102,0)');
+      ctx.fillStyle = lamp; ctx.fillRect(150, 80, 310, 300);
+      ctx.restore();
+      // placa neon
+      ctx.fillStyle = '#0d1220'; ctx.fillRect(556, 122, 70, 30);
+      ctx.strokeStyle = '#ff3d5e'; ctx.lineWidth = 2; ctx.strokeRect(556, 122, 70, 30);
+      ctx.fillStyle = '#ff5c7a'; ctx.font = 'bold 10px Segoe UI, Arial'; ctx.textAlign = 'center';
+      ctx.fillText('ZUMBI CITY', 591, 141);
+      ctx.textAlign = 'left';
+      // chuva pixelada
+      for(const r of this.rain){
+        ctx.fillStyle = 'rgba(160,200,255,.28)';
+        ctx.fillRect(Math.round(r.x), Math.round(r.y), 2, 7);
       }
       // grade de pixels sutil
       ctx.fillStyle = 'rgba(255,255,255,.016)';
@@ -488,14 +541,20 @@ function createWhack(meta){
       ctx.fillText('SUCATA ' + Math.floor(this.scrap), 26, 104);
       ctx.textAlign = 'left';
 
+      const waveProg = this.waveGap > 0 ? 1 : Math.min(1, this.waveKills / Math.max(1, this.waveTotal));
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(230, 66, 190, 7);
-      ctx.fillStyle = this.time < 12 ? '#ff3d3d' : '#00e0ff';
-      ctx.fillRect(230, 66, 190 * Math.max(0,this.time)/75, 7);
+      ctx.fillStyle = this.waveGap > 0 ? '#ffd166' : '#00e0ff';
+      ctx.fillRect(230, 66, 190 * waveProg, 7);
       ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 12px Segoe UI, Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · ONDA ' + this.wave, 325, 92);
+      const remaining = Math.max(0, this.waveTotal - this.waveSpawned + this.zombies.length);
+      ctx.fillText('ONDA ' + this.wave + (this.waveGap > 0 ? ' · BÔNUS +' + this.waveBonus : ' · FALTAM ' + remaining), 325, 92);
+      if(this.waveGap > 0){
+        ctx.fillStyle = '#ffd166'; ctx.font = 'bold 15px Segoe UI, Arial';
+        ctx.fillText('PRÓXIMA ONDA EM ' + Math.ceil(this.waveGap) + 's', 325, 112);
+      }
       ctx.fillStyle = '#b6ff3d'; ctx.font = 'bold 14px Segoe UI, Arial';
-      ctx.fillText(this.kills + ' zumbis abatidos', W/2, H-10);
+      ctx.fillText(this.kills + ' zumbis abatidos · ' + this.waveKills + '/' + this.waveTotal, W/2, H-10);
       ctx.textAlign = 'left';
 
       if(this.msgT > 0){

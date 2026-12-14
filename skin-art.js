@@ -778,22 +778,29 @@ function drawChar(x, y, w, h, opt){
     else if(window.SkinStore && SkinStore.charSkin) sc = Object.assign({}, baseSkin, SkinStore.charSkin().colors || {});
   }catch(e){}
 
-  const bob = run ? Math.sin(t*16)*1.5 : 0;
-  const legA = run ? Math.sin(t*16)*5 : 0;
-  const legB = run ? Math.sin(t*16+Math.PI)*5 : 0;
-  const oy = y + bob;
   const outfit = sc.outfit || 'jacket';
   const isGhost = outfit === 'ghost' || sc.accessory === 'ghost';
-  const hideHair = sc.accessory === 'helmet' || sc.accessory === 'knight' ||
-    sc.accessory === 'samurai' || sc.accessory === 'ninja' || sc.accessory === 'beanie';
-  const line = 'rgba(20,13,22,.58)';
-  const lw = Math.max(1, w * 0.018);
+  const isRobot = outfit === 'robot' || sc.robot;
   const skin = sc.skin || '#f0bd85';
-  const hx = x + w*0.055, hw = w*0.89;
-  const hy = oy + h*0.004, hh = h*0.405;
-  const ty = oy + h*0.390, th = h*0.300;
-  const legTop = oy + h*0.620;
-  const legLen = jumping ? h*0.100 : h*0.180;
+  const hair = sc.hair || '#4a2c17';
+  const jacket = sc.jacket || '#f2901e';
+  const jacket2 = sc.jacket2 || _skShade(jacket, -28);
+  const shirt = sc.shirt || '#2f6fd0';
+  const pants = sc.pants || '#1e2e5c';
+  const shoes = sc.shoes || '#12131c';
+  const accent = sc.accent || '#ffd166';
+  const line = 'rgba(24,16,26,.55)';
+  const lw = Math.max(1, w * 0.016);
+
+  const bob = run ? Math.sin(t*16)*1.2 : 0;
+  const oy = y + bob;
+  const headW = w*0.64, headH = h*0.38;
+  const hx = x + (w - headW)/2, hy = oy + h*0.01;
+  const torsoY = oy + h*0.36, torsoH = h*0.30;
+  const legTop = oy + h*0.64;
+  const legLen = jumping ? h*0.11 : h*0.23;
+  const swing = run ? Math.sin(t*15)*w*0.055 : 0;
+  const armSwing = run ? Math.sin(t*15 + Math.PI)*2.2 : 0;
 
   g.save();
   g.lineJoin = 'round';
@@ -801,37 +808,206 @@ function drawChar(x, y, w, h, opt){
 
   // sombra no chão
   if(!isGhost){
-    g.fillStyle = 'rgba(0,0,0,.30)';
+    g.fillStyle = 'rgba(0,0,0,.24)';
     g.beginPath();
-    g.ellipse(x + w*0.50, y + h + 3, w*0.56, Math.max(3, h*0.030), 0, 0, Math.PI*2);
+    g.ellipse(x + w*0.50, y + h + 2, w*0.50, Math.max(3, h*0.028), 0, 0, Math.PI*2);
     g.fill();
   }
 
-  _skBack(g, x, y, w, h, ty, th, sc, outfit, line, lw);
-  if(!isGhost) _skLegs(g, x, w, h, legTop, legLen, sc, line, lw, legA, legB, jumping);
-  _skArm(g, -1, x, w, h, ty, th, run, t, sc, outfit, line, lw);
-  _skTorso(g, x, ty, w, th, sc, outfit, line, lw);
+  const drawLeg = (lx) => {
+    const shorts = !!sc.shorts || outfit === 'gym';
+    const pantsH = shorts ? legLen*0.52 : legLen;
+    _skFill(g, lx, legTop, w*0.19, pantsH, w*0.055, pants);
+    _skStroke(g, lx, legTop, w*0.19, pantsH, w*0.055, line, lw*0.65);
+    if(shorts){
+      _skFill(g, lx + w*0.05, legTop + pantsH - h*0.004, w*0.12, legLen - pantsH + h*0.006, w*0.035, skin);
+    }
+    _skFill(g, lx - w*0.03, legTop + legLen - h*0.035, w*0.25, h*0.052, h*0.020, shoes);
+  };
+
+  if(isGhost){
+    // cauda ondulada simples
+    g.globalAlpha = 0.86;
+    _skPoly(g, [
+      [x+w*0.16, torsoY], [x+w*0.84, torsoY], [x+w*0.92, torsoY+torsoH*1.45],
+      [x+w*0.76, torsoY+torsoH*1.75], [x+w*0.58, torsoY+torsoH*1.45],
+      [x+w*0.42, torsoY+torsoH*1.80], [x+w*0.24, torsoY+torsoH*1.45],
+      [x+w*0.08, torsoY+torsoH*1.15]
+    ], jacket, line, lw*0.7);
+    g.globalAlpha = 1;
+  } else if(outfit === 'whale'){
+    // corpo de baleia simples
+    g.fillStyle = jacket;
+    g.strokeStyle = line; g.lineWidth = lw;
+    g.beginPath();
+    g.ellipse(x + w*0.50, oy + h*0.62, w*0.48, h*0.40, 0, 0, Math.PI*2);
+    g.fill(); g.stroke();
+    _skFill(g, x+w*0.24, oy+h*0.72, w*0.52, h*0.16, h*0.06, shirt);
+    _skCircle(g, x+w*0.50, oy+h*0.36, w*0.035, 'rgba(190,240,255,.85)');
+  } else {
+    drawLeg(x + w*0.28 + swing);
+    drawLeg(x + w*0.53 - swing);
+
+    // braços
+    const armW = w*0.14, armH = torsoH*0.92;
+    const shortSleeve = (outfit === 'tee' && sc.shortSleeves) || outfit === 'gym';
+    const drawArm = (side, off) => {
+      const ax = side < 0 ? x + w*0.07 : x + w*0.79;
+      const ay = torsoY + off;
+      const sleeveH = shortSleeve ? armH*0.46 : armH*0.78;
+      _skFill(g, ax, ay, armW, sleeveH, armW*0.42, jacket);
+      _skStroke(g, ax, ay, armW, sleeveH, armW*0.42, line, lw*0.6);
+      _skFill(g, ax + armW*0.08, ay + sleeveH - armW*0.12, armW*0.84, armH - sleeveH + armW*0.16, armW*0.36, skin);
+    };
+    drawArm(-1, armSwing);
+    drawArm(1, -armSwing);
+
+    // tronco
+    _skFill(g, x+w*0.17, torsoY, w*0.66, torsoH, w*0.09, jacket);
+    _skStroke(g, x+w*0.17, torsoY, w*0.66, torsoH, w*0.09, line, lw*0.75);
+    _skFill(g, x+w*0.455, torsoY + torsoH*0.04, w*0.09, torsoH*0.88, w*0.02, shirt);
+    // lapelas simples
+    _skPoly(g, [[x+w*0.40,torsoY],[x+w*0.47,torsoY],[x+w*0.47,torsoY+torsoH*0.42]], jacket2);
+    _skPoly(g, [[x+w*0.60,torsoY],[x+w*0.53,torsoY],[x+w*0.53,torsoY+torsoH*0.42]], jacket2);
+    // cinto
+    _skFill(g, x+w*0.18, torsoY + torsoH*0.84, w*0.64, torsoH*0.13, 2, _skShade(pants, 12));
+    if(outfit === 'gym' || sc.shorts){
+      _skFill(g, x+w*0.30, torsoY + torsoH*0.86, w*0.40, h*0.045, 2, accent);
+    }
+    if(outfit === 'armor' || sc.accessory === 'knight' || sc.accessory === 'samurai'){
+      _skFill(g, x+w*0.17, torsoY, w*0.66, torsoH, w*0.09, sc.armor || '#9aa6bd');
+      _skFill(g, x+w*0.36, torsoY+torsoH*0.18, w*0.28, torsoH*0.30, 2, sc.trim || accent);
+    }
+  }
 
   // pescoço
-  if(!isGhost){
-    _skFill(g, x+w*0.425, oy+h*0.345, w*0.15, h*0.080, w*0.025, _skShade(skin, -12));
-    _skFill(g, x+w*0.44, oy+h*0.345, w*0.12, h*0.045, w*0.020, skin);
+  if(!isGhost && outfit !== 'whale'){
+    _skFill(g, x+w*0.43, oy+h*0.335, w*0.14, h*0.06, w*0.02, _skShade(skin, -10));
   }
 
   // cabeça
-  _skFill(g, hx, hy, hw, hh, w*0.10, skin);
-  _skFill(g, hx + hw*0.015, hy + hh*0.04, hw*0.22, hh*0.74, w*0.075, 'rgba(255,255,255,.055)');
-  _skFill(g, hx + hw*0.80, hy + hh*0.18, hw*0.17, hh*0.64, w*0.060, 'rgba(0,0,0,.075)');
-  _skStroke(g, hx, hy, hw, hh, w*0.10, line, lw*0.72);
+  _skFill(g, hx, hy, headW, headH, headW*0.24, skin);
+  _skStroke(g, hx, hy, headW, headH, headW*0.24, line, lw*0.7);
 
-  if(!hideHair) _skHair(g, hx, hy, hw, hh, w, h, sc, line, lw);
-  _skFace(g, hx, hy, hw, hh, w, h, sc, line, lw);
-  _skAccessory(g, x, y, w, h, ty, th, hx, hy, hw, hh, sc, outfit, line, lw);
-  _skArm(g, 1, x, w, h, ty, th, run, t, sc, outfit, line, lw);
+  // orelhas
+  if(!isRobot && !isGhost){
+    _skCircle(g, hx - headW*0.02, hy + headH*0.56, headW*0.075, _skShade(skin, -10));
+    _skCircle(g, hx + headW*1.02, hy + headH*0.56, headW*0.075, _skShade(skin, -10));
+  }
 
-  // contorno final suave, sem brilho
-  _skStroke(g, hx, hy, hw, hh, w*0.10, 'rgba(20,13,22,.34)', lw*0.55);
+  // cabelo simples
+  const hideHair = ['helmet','knight','samurai','ninja','beanie','crown','chefhat','pirate','wizard','cowboy'].indexOf(sc.accessory) >= 0 || isRobot;
+  if(!hideHair && !isGhost && sc.hairStyle !== 'bald'){
+    if(sc.hairStyle === 'curly'){
+      _skCircle(g, hx+headW*0.16, hy+headH*0.10, headW*0.18, hair);
+      _skCircle(g, hx+headW*0.40, hy+headH*0.02, headW*0.20, hair);
+      _skCircle(g, hx+headW*0.66, hy+headH*0.03, headW*0.19, hair);
+      _skCircle(g, hx+headW*0.88, hy+headH*0.12, headW*0.17, hair);
+    } else if(sc.hairStyle === 'long'){
+      _skFill(g, hx - headW*0.04, hy + headH*0.05, headW*1.08, headH*0.26, headH*0.12, hair);
+      _skFill(g, hx - headW*0.03, hy + headH*0.18, headW*0.14, headH*0.72, headW*0.05, hair);
+      _skFill(g, hx + headW*0.89, hy + headH*0.18, headW*0.14, headH*0.72, headW*0.05, hair);
+    } else if(sc.hairStyle === 'spiky'){
+      _skFill(g, hx, hy, headW, headH*0.22, headH*0.10, hair);
+      for(let i=0;i<5;i++){
+        const px = hx + headW*(0.12 + i*0.19);
+        _skPoly(g, [[px-headW*0.08,hy+headH*0.12],[px, hy-headH*0.14],[px+headW*0.09,hy+headH*0.12]], hair);
+      }
+    } else {
+      _skFill(g, hx, hy, headW, headH*0.26, headH*0.11, hair);
+      _skFill(g, hx - headW*0.02, hy + headH*0.10, headW*0.12, headH*0.26, headH*0.05, hair);
+      _skFill(g, hx + headW*0.90, hy + headH*0.10, headW*0.12, headH*0.26, headH*0.05, hair);
+    }
+  }
 
+  // rosto
+  const eyeY = hy + headH*0.54;
+  if(isRobot){
+    _skFill(g, hx + headW*0.12, eyeY - headH*0.12, headW*0.76, headH*0.24, headH*0.10, '#151b2b');
+    _skCircle(g, hx + headW*0.34, eyeY, headW*0.07, sc.eye || '#00e0ff');
+    _skCircle(g, hx + headW*0.66, eyeY, headW*0.07, sc.eye || '#00e0ff');
+  } else {
+    const eyeCol = sc.eye || '#1a1a24';
+    _skCircle(g, hx + headW*0.34, eyeY, headW*0.075, eyeCol);
+    _skCircle(g, hx + headW*0.66, eyeY, headW*0.075, eyeCol);
+    _skCircle(g, hx + headW*0.32, eyeY - headW*0.018, headW*0.022, 'rgba(255,255,255,.85)');
+    _skCircle(g, hx + headW*0.64, eyeY - headW*0.018, headW*0.022, 'rgba(255,255,255,.85)');
+    // sobrancelhas
+    _skLine(g, hx + headW*0.26, eyeY - headH*0.13, hx + headW*0.42, eyeY - headH*0.11, _skShade(hair, 8), Math.max(1, lw*0.9));
+    _skLine(g, hx + headW*0.58, eyeY - headH*0.11, hx + headW*0.74, eyeY - headH*0.13, _skShade(hair, 8), Math.max(1, lw*0.9));
+    // nariz e boca
+    _skLine(g, hx + headW*0.50, eyeY + headH*0.03, hx + headW*0.50, eyeY + headH*0.13, 'rgba(30,20,20,.22)', Math.max(1, lw*0.6));
+    _skLine(g, hx + headW*0.38, eyeY + headH*0.24, hx + headW*0.62, eyeY + headH*0.24, 'rgba(40,20,24,.55)', Math.max(1, lw*0.8));
+    // barba apenas no Tião Clássico
+    if(sc.beard){
+      _skFill(g, hx + headW*0.16, hy + headH*0.66, headW*0.68, headH*0.30, headH*0.14, hair);
+      _skFill(g, hx + headW*0.34, hy + headH*0.78, headW*0.32, headH*0.14, headH*0.07, _skShade(hair, 16));
+    }
+  }
+
+  // acessórios simples
+  const acc = sc.accessory;
+  if(acc === 'ninja'){
+    _skFill(g, hx + headW*0.04, hy + headH*0.38, headW*0.92, headH*0.30, headH*0.08, jacket2);
+    _skFill(g, hx - headW*0.08, hy + headH*0.34, headW*1.16, headH*0.14, headH*0.05, accent);
+  } else if(acc === 'helmet'){
+    g.strokeStyle = 'rgba(210,240,255,.85)'; g.lineWidth = lw*1.1;
+    g.beginPath(); g.arc(hx+headW*0.5, hy+headH*0.5, headW*0.66, 0, Math.PI*2); g.stroke();
+    _skFill(g, hx+headW*0.08, hy+headH*0.86, headW*0.84, headH*0.12, headH*0.05, '#c9d4e8');
+  } else if(acc === 'knight'){
+    _skFill(g, hx-headW*0.03, hy-headH*0.04, headW*1.06, headH*0.52, headH*0.10, '#9aa6bd');
+    _skFill(g, hx+headW*0.16, hy+headH*0.30, headW*0.68, headH*0.14, 2, '#151b2b');
+    _skFill(g, hx+headW*0.46, hy-headH*0.30, headW*0.08, headH*0.30, 2, '#ff3d5e');
+  } else if(acc === 'samurai'){
+    _skFill(g, hx-headW*0.05, hy-headH*0.04, headW*1.10, headH*0.44, headH*0.10, sc.armor || '#8f1d26');
+    _skPoly(g, [[hx+headW*0.42,hy-headH*0.04],[hx+headW*0.50,hy-headH*0.34],[hx+headW*0.58,hy-headH*0.04]], sc.trim || '#ffd166');
+    _skFill(g, hx+headW*0.12, hy+headH*0.40, headW*0.76, headH*0.18, 2, '#1a1a24');
+  } else if(acc === 'crown'){
+    _skFill(g, hx+headW*0.18, hy-headH*0.16, headW*0.64, headH*0.18, 2, '#ffd166');
+    _skPoly(g, [[hx+headW*0.18,hy-headH*0.14],[hx+headW*0.28,hy-headH*0.32],[hx+headW*0.38,hy-headH*0.14]], '#ffd166');
+    _skPoly(g, [[hx+headW*0.42,hy-headH*0.14],[hx+headW*0.50,hy-headH*0.36],[hx+headW*0.58,hy-headH*0.14]], '#ffd166');
+    _skPoly(g, [[hx+headW*0.62,hy-headH*0.14],[hx+headW*0.72,hy-headH*0.32],[hx+headW*0.82,hy-headH*0.14]], '#ffd166');
+  } else if(acc === 'antenna'){
+    _skLine(g, hx+headW*0.50, hy, hx+headW*0.50, hy-headH*0.28, '#9aa0c0', lw);
+    _skCircle(g, hx+headW*0.50, hy-headH*0.30, headW*0.08, accent);
+  } else if(acc === 'phones'){
+    g.strokeStyle = '#00e0ff'; g.lineWidth = lw*1.5;
+    g.beginPath(); g.arc(hx+headW*0.5, hy+headH*0.42, headW*0.68, Math.PI*1.08, Math.PI*1.92); g.stroke();
+    _skFill(g, hx-headW*0.10, hy+headH*0.36, headW*0.20, headH*0.30, headH*0.08, '#7c5cff');
+    _skFill(g, hx+headW*0.90, hy+headH*0.36, headW*0.20, headH*0.30, headH*0.08, '#7c5cff');
+  } else if(acc === 'pirate'){
+    _skFill(g, hx-headW*0.12, hy+headH*0.02, headW*1.24, headH*0.14, 3, sc.hat || '#141826');
+    _skPoly(g, [[hx+headW*0.06,hy+headH*0.06],[hx+headW*0.50,hy-headH*0.24],[hx+headW*0.94,hy+headH*0.06]], sc.hat || '#141826');
+    _skFill(g, hx+headW*0.54, hy+headH*0.42, headW*0.28, headH*0.16, 3, '#101018');
+  } else if(acc === 'cowboy'){
+    _skFill(g, hx-headW*0.22, hy+headH*0.02, headW*1.44, headH*0.12, 3, sc.hat || '#8a5a2b');
+    _skFill(g, hx+headW*0.12, hy-headH*0.18, headW*0.76, headH*0.24, headH*0.08, sc.hat || '#8a5a2b');
+  } else if(acc === 'wizard'){
+    _skPoly(g, [[hx+headW*0.08,hy+headH*0.04],[hx+headW*0.50,hy-headH*0.52],[hx+headW*0.92,hy+headH*0.04]], sc.hat || '#3b2a6b');
+    _skFill(g, hx-headW*0.06, hy+headH*0.00, headW*1.12, headH*0.12, 3, sc.hat || '#3b2a6b');
+    _skCircle(g, hx+headW*0.48, hy-headH*0.14, headW*0.05, accent);
+  } else if(acc === 'beanie'){
+    _skFill(g, hx-headW*0.02, hy-headH*0.06, headW*1.04, headH*0.30, headH*0.12, sc.beanie || accent);
+    _skCircle(g, hx+headW*0.50, hy-headH*0.14, headW*0.08, sc.beanie || accent);
+  } else if(acc === 'chefhat'){
+    _skCircle(g, hx+headW*0.30, hy-headH*0.10, headW*0.20, '#fbfbf5');
+    _skCircle(g, hx+headW*0.50, hy-headH*0.18, headW*0.23, '#fbfbf5');
+    _skCircle(g, hx+headW*0.70, hy-headH*0.10, headW*0.20, '#fbfbf5');
+    _skFill(g, hx+headW*0.14, hy-headH*0.08, headW*0.72, headH*0.16, 3, '#fbfbf5');
+  } else if(acc === 'cap' || acc === 'capBack'){
+    _skFill(g, hx-headW*0.02, hy-headH*0.06, headW*1.04, headH*0.24, headH*0.09, sc.cap || '#e02f2f');
+    _skFill(g, hx+(sc.accessory==='capBack' ? headW*0.74 : -headW*0.22), hy+headH*0.12, headW*0.48, headH*0.08, 2, _skShade(sc.cap || '#e02f2f', -24));
+  } else if(acc === 'headband'){
+    _skFill(g, hx-headW*0.02, hy+headH*0.30, headW*1.04, headH*0.12, 2, accent);
+  } else if(acc === 'curls'){
+    _skCircle(g, hx+headW*0.18, hy+headH*0.10, headW*0.18, hair);
+    _skCircle(g, hx+headW*0.42, hy+headH*0.02, headW*0.20, hair);
+    _skCircle(g, hx+headW*0.68, hy+headH*0.04, headW*0.19, hair);
+    _skCircle(g, hx+headW*0.88, hy+headH*0.14, headW*0.16, hair);
+  }
+
+  // contorno final suave
+  _skStroke(g, hx, hy, headW, headH, headW*0.24, 'rgba(20,13,22,.28)', lw*0.5);
   g.restore();
 }
 

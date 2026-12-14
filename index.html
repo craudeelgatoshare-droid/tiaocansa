@@ -332,7 +332,7 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
   /* ---------- CONTROLES MOBILE ---------- */
-  .mobile-controls{display:none;gap:14px;justify-content:space-between;align-items:center;margin-top:14px;padding:12px;border-radius:18px;background:linear-gradient(160deg,#151a30,#0b0e1b);border:1px solid rgba(255,255,255,.1);touch-action:none;user-select:none}
+  .mobile-controls{display:none;gap:14px;justify-content:space-between;align-items:center;margin:10px auto 12px;padding:12px;border-radius:18px;background:linear-gradient(160deg,#151a30,#0b0e1b);border:1px solid rgba(255,255,255,.1);touch-action:none;user-select:none;flex-wrap:wrap;width:calc(100% - 20px);max-width:640px}
   .mobile-controls.show{display:flex}
   .mc-pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
   .mc-btn{width:52px;height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font-size:20px;font-weight:900;display:grid;place-items:center;touch-action:none}
@@ -341,10 +341,19 @@
   .mc-btn.left{grid-column:1;grid-row:2}
   .mc-btn.down{grid-column:2;grid-row:2}
   .mc-btn.right{grid-column:3;grid-row:2}
-  .mc-actions{display:flex;gap:10px;align-items:center}
+  .mc-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
   .mc-action{min-width:74px;height:58px;padding:0 14px;border-radius:16px;border:1px solid rgba(0,224,255,.45);background:rgba(0,224,255,.14);color:#dffaff;font-weight:900;font-size:12px;letter-spacing:.4px;touch-action:none}
   .mc-action.primary{background:linear-gradient(135deg,#ffd166,#ff9f3d);color:#1a1200;border-color:transparent;min-width:86px}
+  .mc-action.alt{border-color:rgba(255,61,94,.55);background:rgba(255,61,94,.16);color:#ffd7e2}
+  .mc-action.alt2{border-color:rgba(182,255,61,.5);background:rgba(182,255,61,.14);color:#eaffc9}
+  .mc-action.small{min-width:58px;font-size:10px;padding:0 9px}
   .mc-action:active{transform:scale(.96)}
+  .mc-note{flex-basis:100%;margin:0 0 -2px;text-align:center;color:#9fb0d8;font-size:11px;font-weight:700;letter-spacing:.2px}
+  .stage-fs{position:absolute;bottom:10px;right:10px;z-index:12;width:38px;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.22);background:rgba(10,14,28,.72);color:#dffaff;font-size:17px;font-weight:900;display:grid;place-items:center;cursor:pointer}
+  .stage-fs:hover{background:rgba(0,224,255,.22)}
+  .stage:fullscreen{width:100vw;height:100vh;min-height:100vh;background:#05060d;display:grid;place-items:center}
+  .stage:fullscreen canvas{width:auto;max-width:100vw;max-height:calc(100vh - 158px);height:auto;image-rendering:auto}
+  .stage:fullscreen .hud{max-width:min(100vw, 177.78vh)}
   @media(max-width:720px){
     .mobile-controls{flex-wrap:wrap;justify-content:center}
     .mc-pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px)}
@@ -452,7 +461,7 @@
     <div class="mini" onclick="document.getElementById('jogos').scrollIntoView({behavior:'smooth'})">
       <div class="emoji">🎮</div>
       <div>
-        <h3>25 jogos, 25 mecânicas</h3>
+        <h3>27 jogos, 27 mecânicas</h3>
         <small>Nada de cópia: cada jogo é único</small>
         <div class="go">Ver catálogo →</div>
       </div>
@@ -477,6 +486,7 @@
         <span>⭐ <b id="hudScore">0</b><span id="hudUnit"> pts</span></span>
         <span>🏆 Recorde: <b id="hudBest">0</b></span>
       </div>
+      <button class="stage-fs" id="fsBtn" type="button" title="Tela cheia" aria-label="Entrar em tela cheia">⛶</button>
       <div class="overlay" id="overlay">
         <div>
           <h3 id="ovTitle">Escape da Lava</h3>
@@ -485,6 +495,21 @@
             <button class="btn btn-primary" id="ovBtn">▶ Começar</button>
             <button class="btn btn-ghost" id="ovRank">🏆 Ranking</button>
           </div>
+        </div>
+      </div>
+      <div class="mobile-controls" id="mobileControls" aria-label="Controles para celular">
+        <p class="mc-note" id="mcNote">Use o D-pad e os botões</p>
+        <div class="mc-pad">
+          <button class="mc-btn up" data-mc="ArrowUp" aria-label="Cima">▲</button>
+          <button class="mc-btn left" data-mc="ArrowLeft" aria-label="Esquerda">◀</button>
+          <button class="mc-btn down" data-mc="ArrowDown" aria-label="Baixo">▼</button>
+          <button class="mc-btn right" data-mc="ArrowRight" aria-label="Direita">▶</button>
+        </div>
+        <div class="mc-actions">
+          <button class="mc-action secondary small" data-act="secondary" aria-label="Ação secundária">B</button>
+          <button class="mc-action alt small" data-act="special1" aria-label="Habilidade 1">Q</button>
+          <button class="mc-action alt2 small" data-act="special2" aria-label="Habilidade 2">E</button>
+          <button class="mc-action primary" data-act="primary" aria-label="Ação principal">AÇÃO</button>
         </div>
       </div>
     </div>
@@ -497,19 +522,7 @@
         <div><b id="sideBest">0</b><small>RECORDE</small></div>
       </div>
       <p id="sideCtrl"><span class="key">Espaço</span> pular</p>
-      <p style="color:#6f7596;font-size:12px">25 jogos originais em HTML5 Canvas, sem dependências externas.</p>
-    </div>
-  </div>
-  <div class="mobile-controls" id="mobileControls" aria-label="Controles para celular">
-    <div class="mc-pad">
-      <button class="mc-btn up" data-mc="ArrowUp" aria-label="Cima">▲</button>
-      <button class="mc-btn left" data-mc="ArrowLeft" aria-label="Esquerda">◀</button>
-      <button class="mc-btn down" data-mc="ArrowDown" aria-label="Baixo">▼</button>
-      <button class="mc-btn right" data-mc="ArrowRight" aria-label="Direita">▶</button>
-    </div>
-    <div class="mc-actions">
-      <button class="mc-action secondary" data-act="secondary" aria-label="Ação secundária">BANDEIRA</button>
-      <button class="mc-action primary" data-act="primary" aria-label="Ação principal">AÇÃO</button>
+      <p style="color:#6f7596;font-size:12px">27 jogos originais em HTML5 Canvas, sem dependências externas.</p>
     </div>
   </div>
 </section>
@@ -527,7 +540,7 @@
     <button class="shop-tab" data-shop-tab="car">🏎️ Carros</button>
   </div>
   <div class="shop-grid" id="shopGrid"></div>
-  <p class="shop-note">Ganhe moedas jogando qualquer um dos 25 jogos. Personagens valem em todos os jogos; naves brilham em Alunissagem Neon; outfits de academia aparecem na Academia do Hulk; carros valem na Corrida Neon. Quanto maior a pontuação, mais moedas.</p>
+  <p class="shop-note">Ganhe moedas jogando qualquer um dos 27 jogos. Personagens valem em todos os jogos; naves brilham em Alunissagem Neon; outfits de academia aparecem na Academia do Hulk; carros valem na Corrida Neon. Quanto maior a pontuação, mais moedas.</p>
 </section>
 
 <section class="section" id="ranking">
@@ -535,6 +548,11 @@
     <h2>🏆 Ranking</h2>
     <span class="count" id="rankCount"></span>
     <div class="rank-controls">
+      <select class="rank-select" id="rankPeriod" aria-label="Período do ranking">
+        <option value="daily">📅 Hoje (diário)</option>
+        <option value="weekly">🗓️ Esta semana</option>
+        <option value="all">🏆 Geral</option>
+      </select>
       <select class="rank-select" id="rankGame" aria-label="Filtrar ranking por jogo"></select>
     </div>
   </div>
@@ -550,7 +568,7 @@
 </section>
 
 <footer>
-  <div><b>TIÃO GAMES</b> — 25 jogos originais em HTML, CSS e JavaScript puro.</div>
+  <div><b>TIÃO GAMES</b> — 27 jogos originais em HTML, CSS e JavaScript puro.</div>
   <div>© 2026 · Todos os direitos reservados</div>
 </footer>
 
@@ -575,7 +593,8 @@
         <p class="auth-msg" id="authMsg"></p>
         <button class="btn btn-primary auth-submit" id="authSubmit" type="submit">Entrar</button>
       </form>
-      <p class="auth-note">Conta de demonstração local: não use uma senha que você usa em outros sites.</p>
+      <button class="btn btn-ghost auth-guest" id="guestBtn" type="button">🎮 Apenas Convidado</button>
+      <p class="auth-note">Para jogar é preciso entrar, criar uma conta ou escolher “Apenas Convidado”. A conta guarda seu nome no ranking e sua carteira.</p>
     </div>
     <div id="profileView" hidden>
       <div class="profile-head">
@@ -598,23 +617,27 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="art.js?v=19"></script>
-<script src="game.js?v=19"></script>
-<script src="account.js?v=19"></script>
-<script src="shop.js?v=19"></script>
-<script src="skin-art.js?v=19"></script>
-<script src="engines-a.js?v=19"></script>
-<script src="engines-b.js?v=19"></script>
-<script src="engines-c.js?v=19"></script>
-<script src="engines-d.js?v=19"></script>
-<script src="engines-e.js?v=19"></script>
-<script src="engines-f.js?v=19"></script>
-<script src="engines-g.js?v=19"></script>
-<script src="engines-h.js?v=19"></script>
-<script src="engines-i.js?v=19"></script>
-<script src="engines-j.js?v=19"></script>
-<script src="engines-k.js?v=19"></script>
-<script src="mobile.js?v=19"></script>
+<script src="art.js?v=20"></script>
+<script src="game.js?v=20"></script>
+<script src="db-config.js?v=20"></script>
+<script src="cloud.js?v=20"></script>
+<script src="account.js?v=20"></script>
+<script src="shop.js?v=20"></script>
+<script src="skin-art.js?v=20"></script>
+<script src="engines-a.js?v=20"></script>
+<script src="engines-b.js?v=20"></script>
+<script src="engines-c.js?v=20"></script>
+<script src="engines-d.js?v=20"></script>
+<script src="engines-e.js?v=20"></script>
+<script src="engines-f.js?v=20"></script>
+<script src="engines-g.js?v=20"></script>
+<script src="engines-h.js?v=20"></script>
+<script src="engines-i.js?v=20"></script>
+<script src="engines-j.js?v=20"></script>
+<script src="engines-k.js?v=20"></script>
+<script src="engines-l.js?v=20"></script>
+<script src="mobile.js?v=20"></script>
 </body>
 </html>
+
 

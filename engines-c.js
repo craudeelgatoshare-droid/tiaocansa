@@ -9,25 +9,44 @@ function createShooter(meta){
     wisp:  { hp:1, speed:58,  r:20, score:1, emoji:'👻', color:'rgba(150,220,255,.75)' },
     skull: { hp:2, speed:44,  r:22, score:2, emoji:'💀', color:'rgba(255,150,190,.75)' },
     bat:   { hp:1, speed:96,  r:18, score:2, emoji:'🦇', color:'rgba(190,120,255,.75)' },
-    brute: { hp:5, speed:32,  r:28, score:5, emoji:'👹', color:'rgba(255,90,90,.8)' }
+    brute: { hp:5, speed:32,  r:28, score:5, emoji:'👹', color:'rgba(255,90,90,.8)' },
+    guardian: { hp:6, speed:38, r:26, score:12, emoji:'🗝️', color:'rgba(255,209,102,.9)' }
   };
   return {
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'ABATES', hudUnit: o.hudUnit || 'abates',
     desc: o.desc,
-    ctrl: '<span class="key">mouse</span> / <span class="key">setas</span> mover · <span class="key">clique</span> mirar · tiro automático no inimigo mais próximo',
+    ctrl: '<span class="key">mouse</span> / <span class="key">setas</span> mover · <span class="key">clique</span> mirar · ache as 3 chaves dos guardiões e fuja pelo portal',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 65; this.lives = 3; this.invuln = 0; this.shootCd = 0;
+      this.time = 95; this.lives = 3; this.invuln = 0; this.shootCd = 0;
       this.player = { x: W/2, y: H-96, r: 15 };
       this.targetX = W/2; this.targetY = H-96; this.aimX = W/2; this.aimY = 100;
       this.ghosts = []; this.bullets = []; this.fx = []; this.drops = [];
       this.spawnT = 0.55; this.wave = 1; this.kills = 0;
       this.combo = 0; this.bestCombo = 0; this.comboT = 0;
-      this.flash = 0; this.shake = 0; this.msg = ''; this.msgT = 0;
+      this.keys = []; this.keysGot = 0; this.keysNeed = 3;
+      this.guardianT = 5; this.portal = null; this.escaped = false;
+      this.baseOver = o.over; this.overTitle = o.over;
+      this.flash = 0; this.shake = 0; this.msg = 'ACHE AS 3 CHAVES!'; this.msgT = 2.4;
       this.holding = false; this.autoT = 0.2;
       this.spawnGhost(); this.spawnGhost();
+    },
+    spawnGuardian(){
+      const base = types.guardian;
+      const edge = Math.floor(Math.random()*4);
+      let x, y;
+      if(edge === 0){ x = 40 + Math.random()*(W-80); y = -34; }
+      else if(edge === 1){ x = W+34; y = 90 + Math.random()*(H-220); }
+      else if(edge === 2){ x = 40 + Math.random()*(W-80); y = H+34; }
+      else { x = -34; y = 90 + Math.random()*(H-220); }
+      this.ghosts.push({
+        x, y, type:'guardian', hp: base.hp, maxHp: base.hp,
+        speed: base.speed + this.wave*2, r: base.r, score: base.score,
+        emoji: base.emoji, wob: Math.random()*7, hit: 0, guardian: true
+      });
+      this.msg = 'GUARDIÃO COM CHAVE! DESTRUA-O!'; this.msgT = 1.8;
     },
     spawnGhost(){
       const roll = Math.random();
@@ -108,7 +127,16 @@ function createShooter(meta){
       this.spawnT -= dt;
       if(this.spawnT <= 0){
         this.spawnGhost();
-        this.spawnT = Math.max(0.24, 0.92 - (65-this.time)*0.010 - this.wave*0.022);
+        this.spawnT = Math.max(0.24, 0.92 - (95-this.time)*0.010 - this.wave*0.022);
+      }
+      // guardião com chave
+      if(this.keysGot < this.keysNeed && !this.portal){
+        this.guardianT -= dt;
+        const hasGuardian = this.ghosts.some(g => g.guardian && !g.dead);
+        if(this.guardianT <= 0 && !hasGuardian){
+          this.spawnGuardian();
+          this.guardianT = 9;
+        }
       }
       const newWave = 1 + Math.floor(this.kills/9);
       if(newWave > this.wave){
@@ -151,7 +179,10 @@ function createShooter(meta){
               this.comboT = 1.3;
               this.score += g.score + Math.floor(this.combo/4);
               this.fx.push({ x:g.x, y:g.y, t:0.5, color:'#ffd166' });
-              if(Math.random() < 0.11){
+              if(g.guardian){
+                this.keys.push({ x:g.x, y:g.y, ph:Math.random()*7, t:0 });
+                this.msg = 'CHAVE CAIU! PEGUE-A!'; this.msgT = 1.4;
+              } else if(Math.random() < 0.11){
                 this.drops.push({ x:g.x, y:g.y, life:9, type: Math.random() < 0.55 ? 'heart' : 'star' });
               }
             }
@@ -175,6 +206,37 @@ function createShooter(meta){
           this.fx.push({ x:d.x, y:d.y, t:0.5, color:'#b6ff3d' });
         }
         if(d.y > H+30) d.dead = true;
+      }
+
+      // chaves dos guardiões
+      for(const k of this.keys){
+        k.t += dt;
+        if(Math.hypot(k.x-p.x, k.y-p.y) < 32){
+          k.dead = true;
+          this.keysGot++;
+          this.score += 25;
+          this.fx.push({ x:k.x, y:k.y, t:0.6, color:'#ffd166' });
+          if(this.keysGot >= this.keysNeed){
+            this.portal = { x:W/2, y:86, r:44, ph:0 };
+            this.overTitle = '🏰 VOCÊ ESCAPOU DA MANSÃO SOMBRIA!';
+            this.msg = 'PORTAL ABERTO! FUJA DA MANSÃO!'; this.msgT = 2.6;
+            this.flash = 0.5;
+          } else {
+            this.msg = 'CHAVE ' + this.keysGot + '/' + this.keysNeed + '!'; this.msgT = 1.3;
+          }
+        }
+      }
+      this.keys = this.keys.filter(k => !k.dead);
+
+      // portal de fuga
+      if(this.portal){
+        this.portal.ph += dt;
+        if(Math.hypot(this.portal.x-p.x, this.portal.y-p.y) < this.portal.r + 16){
+          this.escaped = true;
+          this.score += 120;
+          this.overTitle = '🏰 VOCÊ ESCAPOU DA MANSÃO SOMBRIA!';
+          finishGame(); return;
+        }
       }
 
       for(const fx of this.fx) fx.t -= dt;
@@ -235,6 +297,44 @@ function createShooter(meta){
       light.addColorStop(1, 'rgba(3,4,10,.72)');
       ctx.fillStyle = light; ctx.fillRect(0, 0, W, H);
 
+      // portal de fuga
+      if(this.portal){
+        const pt = this.portal;
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        for(let i=0;i<3;i++){
+          const rr = pt.r - i*10;
+          const a = pt.ph*(1.2 + i*0.5) + i;
+          ctx.strokeStyle = ['rgba(255,209,102,.85)','rgba(182,255,61,.65)','rgba(0,224,255,.55)'][i];
+          ctx.lineWidth = 4 - i;
+          ctx.beginPath(); ctx.ellipse(0, 0, rr, rr*1.12, a, 0, Math.PI*2); ctx.stroke();
+        }
+        const pg = ctx.createRadialGradient(0, 0, 4, 0, 0, pt.r);
+        pg.addColorStop(0,'rgba(255,255,255,.85)');
+        pg.addColorStop(.45,'rgba(255,209,102,.35)');
+        pg.addColorStop(1,'rgba(70,30,120,0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.ellipse(0, 0, pt.r*0.86, pt.r, 0, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#ffd166'; ctx.font = 'bold 12px Segoe UI, Arial'; ctx.textAlign = 'center';
+        ctx.fillText('PORTAL DE FUGA', pt.x, pt.y - pt.r - 12);
+        ctx.textAlign = 'left';
+      }
+
+      // chaves caídas
+      for(const k of this.keys){
+        ctx.save();
+        ctx.translate(k.x, k.y + Math.sin(this.t*4 + k.ph)*4);
+        ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 20;
+        ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, -8, 6, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = '#ffd166';
+        ctx.fillRect(-2, -3, 4, 16);
+        ctx.fillRect(2, 8, 7, 4);
+        ctx.fillRect(2, 13, 5, 4);
+        ctx.restore();
+      }
+
       // fantasmas desenhados em vetor (nada de emoji transparente)
       for(const gh of this.ghosts){
         ctx.save();
@@ -289,6 +389,35 @@ function createShooter(meta){
           ctx.fillStyle = '#ffd166';
           ctx.beginPath(); ctx.arc(-3, -2, 1.8, 0, Math.PI*2); ctx.fill();
           ctx.beginPath(); ctx.arc(3, -2, 1.8, 0, Math.PI*2); ctx.fill();
+        } else if(gh.type === 'guardian'){
+          // guardião encapuzado com a chave
+          ctx.fillStyle = 'rgba(60,44,96,.96)';
+          ctx.beginPath();
+          ctx.moveTo(0, -26);
+          ctx.quadraticCurveTo(22, -18, 19, 16);
+          ctx.lineTo(9, 10); ctx.lineTo(0, 20); ctx.lineTo(-9, 10); ctx.lineTo(-19, 16);
+          ctx.quadraticCurveTo(-22, -18, 0, -26);
+          ctx.closePath(); ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#171028';
+          ctx.beginPath(); ctx.ellipse(0, -8, 12, 14, 0, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath(); ctx.arc(-5, -8, 2.4, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(5, -8, 2.4, 0, Math.PI*2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,209,102,.7)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(-6, 1); ctx.lineTo(6, 1); ctx.stroke();
+          // chave flutuante
+          ctx.save();
+          ctx.translate(18, -2);
+          ctx.rotate(Math.sin(this.t*2 + gh.wob)*0.25);
+          ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 14;
+          ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI*2); ctx.stroke();
+          ctx.fillStyle = '#ffd166';
+          ctx.fillRect(-1.5, 5, 3, 12);
+          ctx.fillRect(1.5, 13, 5, 3);
+          ctx.fillRect(1.5, 17, 4, 3);
+          ctx.restore();
         } else {
           // brute: demônio grande com chifres
           ctx.fillStyle = 'rgba(255,90,90,.92)';
@@ -409,11 +538,27 @@ function createShooter(meta){
         drawHeartIcon(26 + i*22, 66, 8, '#ff4f7e', i < this.lives ? 1 : 0.22);
       }
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(200, 22, 220, 10);
-      ctx.fillStyle = this.time < 10 ? '#ff3d3d' : '#00e0ff';
-      ctx.fillRect(200, 22, 220 * Math.max(0,this.time)/65, 10);
+      ctx.fillStyle = this.time < 10 ? '#ff3d3d' : this.portal ? '#b6ff3d' : '#00e0ff';
+      ctx.fillRect(200, 22, 220 * Math.max(0,this.time)/95, 10);
       ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 13px Segoe UI, Arial';
       ctx.textAlign = 'center';
       ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · ONDA ' + this.wave, 310, 52);
+      // objetivo: chaves
+      ctx.fillStyle = '#ffd166'; ctx.font = 'bold 12px Segoe UI, Arial';
+      ctx.fillText(this.portal ? 'VÁ ATÉ O PORTAL!' : 'CHAVES ' + this.keysGot + '/' + this.keysNeed, W-116, 84);
+      for(let i=0;i<this.keysNeed;i++){
+        const kx = W-176 + i*26, ky = 98;
+        ctx.save();
+        ctx.translate(kx, ky);
+        ctx.strokeStyle = i < this.keysGot ? '#ffd166' : 'rgba(255,255,255,.22)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, -3, 4, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = i < this.keysGot ? '#ffd166' : 'rgba(255,255,255,.22)';
+        ctx.fillRect(-1.2, 1, 2.4, 8);
+        ctx.fillRect(1.2, 6, 4, 2.2);
+        ctx.restore();
+      }
+      ctx.textAlign = 'left';
       if(this.combo >= 3){
         ctx.fillStyle = '#b6ff3d'; ctx.font = 'bold 17px Segoe UI, Arial';
         ctx.fillText('COMBO x' + this.combo, W-108, 84);
@@ -452,7 +597,7 @@ function createShooter(meta){
       return false;
     },
     overText(){
-      return `Você eliminou <b>${this.score}</b> criaturas e chegou à onda <b>${this.wave}</b> (combo máx. <b>${this.bestCombo}</b>).<br>Recorde: <b>${bests[this.id] || 0}</b>`;
+      return `Você recuperou <b>${this.keysGot}/${this.keysNeed} chaves</b>${this.escaped ? ' e <b>escapou da mansão</b>' : ''}, eliminou <b>${this.kills}</b> criaturas e fez <b>${this.score} pontos</b>.<br>Recorde: <b>${bests[this.id] || 0}</b>`;
     }
   };
 }
@@ -819,28 +964,90 @@ function createCatch(meta){
       const rs = this.raftSite();
       ctx.save();
       ctx.translate(rs.x, rs.y);
+      const pulse = 0.5 + 0.5*Math.sin(this.t*5);
       if(this.raftReady){
-        const pulse = 0.5 + 0.5*Math.sin(this.t*5);
         ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 18 + pulse*14;
         ctx.strokeStyle = 'rgba(255,209,102,.75)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, 26 + pulse*5, 0, Math.PI*2); ctx.stroke();
-        ctx.fillStyle = '#8a5a22';
-        ctx.fillRect(-20, -6, 40, 6);
-        ctx.fillRect(-20, 2, 40, 6);
-        ctx.fillRect(-18, 10, 36, 5);
+        ctx.beginPath(); ctx.ellipse(0, 8, 34 + pulse*5, 14 + pulse*2, 0, 0, Math.PI*2); ctx.stroke();
+        // casco de toras
+        ctx.shadowBlur = 0;
+        for(let i=0;i<4;i++){
+          ctx.fillStyle = i % 2 ? '#9a6a2c' : '#8a5a22';
+          ctx.strokeStyle = '#5a3a14'; ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(-26, -8 + i*6, 52, 6, 3) : ctx.fillRect(-26, -8 + i*6, 52, 6);
+          ctx.fill(); ctx.stroke();
+        }
+        // convés
         ctx.fillStyle = '#c9a26a';
-        ctx.fillRect(-2, -34, 4, 30);
+        ctx.fillRect(-24, -11, 48, 4);
+        ctx.strokeStyle = 'rgba(60,36,12,.5)'; ctx.lineWidth = 1;
+        for(let i=0;i<5;i++){
+          ctx.beginPath(); ctx.moveTo(-24 + i*11, -11); ctx.lineTo(-24 + i*11, -7); ctx.stroke();
+        }
+        // mastro e vela
+        ctx.fillStyle = '#c9a26a'; ctx.fillRect(-2, -44, 4, 34);
+        ctx.fillStyle = 'rgba(255,246,214,.92)';
+        ctx.beginPath(); ctx.moveTo(2, -40); ctx.lineTo(24, -30); ctx.lineTo(2, -14); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(120,90,40,.55)'; ctx.stroke();
+        // bandeira
+        ctx.fillStyle = '#ff4f3e';
+        ctx.beginPath(); ctx.moveTo(-2, -44); ctx.lineTo(-18, -39); ctx.lineTo(-2, -33); ctx.closePath(); ctx.fill();
+        // caixote
+        ctx.fillStyle = '#6b4a22'; ctx.fillRect(10, -4, 11, 9);
+        ctx.strokeStyle = '#3a2410'; ctx.strokeRect(10, -4, 11, 9);
+        // lanterna na proa
+        ctx.save();
+        ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 12;
         ctx.fillStyle = '#ffd166';
-        ctx.beginPath(); ctx.moveTo(2, -34); ctx.lineTo(20, -27); ctx.lineTo(2, -18); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(-22, -8, 3.5, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
       } else {
-        ctx.fillStyle = 'rgba(0,0,0,.25)';
-        ctx.fillRect(-18, 6, 36, 8);
-        ctx.fillStyle = '#8a5a22';
+        // chão do canteiro
+        ctx.fillStyle = 'rgba(0,0,0,.22)';
+        ctx.beginPath(); ctx.ellipse(0, 12, 26, 9, 0, 0, Math.PI*2); ctx.fill();
+        // cavaletes
+        ctx.strokeStyle = '#6b4a22'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-24, 12); ctx.lineTo(-17, -4); ctx.moveTo(24, 12); ctx.lineTo(17, -4); ctx.stroke();
+        ctx.strokeStyle = '#8a5a22'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-21, 4); ctx.lineTo(21, 4); ctx.stroke();
+        // toras já posicionadas + espaço vazio
         const have = Math.min(this.wood, this.woodNeed);
-        for(let i=0;i<3;i++) if(i < Math.ceil(have/3)) ctx.fillRect(-18 + i*13, -2 - i*3, 11, 5);
+        const rows = 3, perRow = Math.ceil(this.woodNeed / rows);
+        for(let i=0;i<this.woodNeed;i++){
+          const row = Math.floor(i / perRow), col = i % perRow;
+          const px = -20 + col*12 + (row%2)*3;
+          const py = 2 - row*5;
+          if(i < have){
+            ctx.fillStyle = (i % 2) ? '#9a6a2c' : '#8a5a22';
+            ctx.strokeStyle = '#5a3a14'; ctx.lineWidth = 1;
+            ctx.fillRect(px, py-4, 11, 5);
+            ctx.strokeRect(px, py-4, 11, 5);
+            ctx.fillStyle = 'rgba(255,238,190,.35)';
+            ctx.fillRect(px+1, py-3, 4, 1);
+          } else {
+            ctx.strokeStyle = 'rgba(255,240,200,.28)';
+            ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
+            ctx.strokeRect(px, py-4, 11, 5);
+            ctx.setLineDash([]);
+          }
+        }
+        // corda e ferramentas
+        ctx.strokeStyle = '#d9b06a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(20, 8, 5, 0, Math.PI*2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(20, 8, 2.5, 0, Math.PI*2); ctx.stroke();
+        ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-22, 10); ctx.lineTo(-13, 4); ctx.stroke();
+        ctx.fillStyle = '#8a5a22'; ctx.fillRect(-25, 8, 6, 3);
+        // progresso
+        ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(-22, 18, 44, 5);
+        ctx.fillStyle = '#b6ff3d';
+        ctx.fillRect(-22, 18, 44 * (have / this.woodNeed), 5);
         ctx.fillStyle = '#ffe9a8'; ctx.font = 'bold 9px Segoe UI, Arial';
         ctx.textAlign = 'center';
-        ctx.fillText('JANGADA', 0, 28);
+        ctx.fillText('JANGADA ' + have + '/' + this.woodNeed, 0, 33);
+        ctx.fillStyle = '#9aa0c0'; ctx.font = 'bold 8px Segoe UI, Arial';
+        ctx.fillText('COLETE MADEIRA', 0, 43);
       }
       ctx.restore();
 

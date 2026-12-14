@@ -76,7 +76,13 @@ const GAMES = [
    opts:{hudUnit:"pts", desc:"Encaixe as peças que caem, complete linhas e suba de nível. Tem peça fantasma, prévia da próxima e queda instantânea com a barra de espaço.", over:"🧱 Os blocos chegaram ao topo!"}},
 
   {id:25, title:"Foguete de Barra", cat:"Arcade", emoji:"🚀", g:"linear-gradient(135deg,#1a2a6c,#b21f1f)", players:"—", rating:5, tag:"NOVO", engine:"rocket",
-   opts:{hudUnit:"m", desc:"Pilote o foguete do Tião por uma caverna neon. Toque ESPAÇO para dar impulso, desvie das minas e colete estrelas. 3 vidas e 75 segundos.", over:"🚀 O foguete explodiu!"}}
+   opts:{hudUnit:"m", desc:"Pilote o foguete do Tião por uma caverna neon. Toque ESPAÇO para dar impulso, desvie das minas e colete estrelas. 3 vidas e 75 segundos.", over:"🚀 O foguete explodiu!"}},
+
+  {id:26, title:"Braço de Ferro", cat:"Ação", emoji:"💪", g:"linear-gradient(135deg,#ff512f,#ffd166)", players:"—", rating:5, tag:"NOVO", engine:"arm",
+   opts:{hudUnit:"vitórias", desc:"Dispute a queda de braço contra o Rival. Aperte ESPAÇO ou toque sem parar: se você parar, ele empurra de volta e você perde a rodada. Vença 3 rounds para ganhar o cinturão.", over:"💪 O rival venceu a queda de braço!"}},
+
+  {id:27, title:"Downhill do Tião", cat:"Corrida", emoji:"🚵", g:"linear-gradient(135deg,#f2994a,#2f80ed)", players:"—", rating:5, tag:"NOVO", engine:"bmx",
+   opts:{hudUnit:"m", desc:"Desça a montanha de bicicleta: acelere, pule pedras e troncos, colete moedas e faça manobras no ar. Corrida em side-scroll, bem diferente da Corrida Neon.", over:"🚵 O Tião capotou na descida!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */
@@ -145,7 +151,8 @@ const COIN_MUL = {
   1:0.50, 2:1.55, 3:0.36, 4:1.50, 5:2.40, 6:1.55, 7:0.38, 8:1.40,
   9:2.00, 10:2.20, 11:1.45, 12:2.40, 13:2.40, 14:2.20, 15:1.60,
   16:1.35, 17:1.80, 18:2.40, 19:1.40, 20:1.40,
-  21:1.55, 22:1.65, 23:1.50, 24:2.10, 25:0.42
+  21:1.55, 22:1.65, 23:1.50, 24:2.10, 25:0.42,
+  26:1.35, 27:0.48
 };
 
 function calculateCoins(game){
@@ -272,7 +279,18 @@ function scrollToRanking(){ document.getElementById('ranking').scrollIntoView({b
 function launchGame(id){
   const meta = GAMES.find(g => g.id === id);
   if(!meta || !ENGINES[meta.engine]) return;
+  try{
+    const guest = localStorage.getItem('tiao_guest_v1') === '1';
+    if(window.Auth && !Auth.current() && !guest){
+      window.__pendingLaunchId = id;
+      if(window.openAuthForPlay) window.openAuthForPlay();
+      else if(window.openAuth) window.openAuth('login');
+      return;
+    }
+  }catch(e){}
   const game = ENGINES[meta.engine](meta);
+  game.engine = meta.engine;
+  game.gameId = meta.id;
   activeGame = game;
   game.init();
   showPlay();
@@ -386,6 +404,10 @@ document.addEventListener('keydown', function(e){
   if(!activeGame) return;
   if(e.code === 'KeyR' && activeGame.over){ launchGame(activeGame.id); return; }
   if(activeGame.key && activeGame.key(e.code)) e.preventDefault();
+});
+document.addEventListener('keyup', function(e){
+  if(!activeGame) return;
+  if(activeGame.keyUp && activeGame.keyUp(e.code)) e.preventDefault();
 });
 
 /* ---------------- DESENHO BASE ---------------- */

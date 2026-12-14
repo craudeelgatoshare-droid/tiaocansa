@@ -1,0 +1,55 @@
+# Tião Games — contas e ranking global
+
+O site funciona **sem banco** (ranking e contas locais neste navegador).
+Para o ranking ser **global entre todos os jogadores**, ative o banco em 3 passos.
+
+## 1. Crie as tabelas
+
+O arquivo `supabase-schema.sql` já está pronto. Ele cria:
+
+- `tiao_players` — contas por **nome + senha** (senha com bcrypt, sem e-mail), moedas e skins.
+- `tiao_scores` — todas as pontuações com data/hora.
+- `tiao_scores_public` — leitura pública só do necessário para o ranking.
+- Funções RPC: `tiao_register`, `tiao_login`, `tiao_submit`,
+  `tiao_submit_guest`, `tiao_profile`, `tiao_save_profile`.
+
+Se usar **Supabase**: crie o projeto, abra o **SQL Editor**, cole o conteúdo de
+`supabase-schema.sql` e clique em **Run**.
+
+Se usar **Vercel Postgres/Neon**: rode o mesmo SQL no console do banco.
+Depois será preciso expor as funções por uma API (o navegador não deve receber a
+senha do banco). Me avise que eu monto essa API.
+
+## 2. Preencha `db-config.js`
+
+```js
+window.TIAO_DB = {
+  url: 'https://SEU-PROJETO.supabase.co',
+  key: 'SUA-CHAVE-ANON-PUBLICA'
+};
+```
+
+No Supabase, pegue os dois valores em **Project Settings > API**:
+
+- `url` = **Project URL**
+- `key` = chave **anon public**
+
+Nunca use a chave `service_role` no site.
+
+## 3. Publique
+
+As páginas são estáticas (GitHub Pages). Basta subir o site atualizado.
+Ao abrir, o cliente busca o ranking global e sincroniza conta, moedas e skins.
+
+## Rankings
+
+- **Diário**: reinicia à meia-noite de Brasília (UTC-3).
+- **Semanal**: reinicia segunda-feira à meia-noite de Brasília.
+- **Geral**: todos os tempos.
+
+Os filtros são feitos pela data de cada pontuação, sem precisar de job de reset.
+
+## Sem banco configurado
+
+O site continua jogável: contas, carteira, skins e ranking ficam no
+`localStorage` do navegador e a nota do ranking avisa “Ranking local”.

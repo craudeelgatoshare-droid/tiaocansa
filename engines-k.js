@@ -64,15 +64,16 @@ function createTetris(meta){
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'PONTOS', hudUnit: o.hudUnit || 'linhas',
     desc: o.desc,
-    ctrl: '<span class="key">←</span> <span class="key">→</span> mover · <span class="key">↑</span> girar · <span class="key">↓</span> descer · <span class="key">Espaço</span> soltar rápido',
+    ctrl: '<span class="key">←</span> <span class="key">→</span> mover · <span class="key">↑</span> girar · <span class="key">↓</span> descer · <span class="key">Espaço</span> soltar rápido · <span class="key">C</span> segurar peça',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
       this.board = [];
       for(let y=0;y<ROWS;y++) this.board.push(new Array(COLS).fill(''));
       this.lines = 0; this.level = 1; this.dropT = 0;
-      this.bag = [];
-      this.next = this.takeType();
+      this.bag = []; this.nextQueue = [];
+      for(let i=0;i<3;i++) this.nextQueue.push(this.takeType());
+      this.hold = null; this.canHold = true; this.combo = 0; this.bestCombo = 0;
       this.msg = ''; this.msgT = 0; this.flash = 0;
       this.spawn();
     },
@@ -81,8 +82,11 @@ function createTetris(meta){
       return this.bag.pop();
     },
     spawn(){
-      const type = this.next;
-      this.next = this.takeType();
+      const type = this.nextQueue.shift();
+      this.nextQueue.push(this.takeType());
+      this.makePiece(type);
+    },
+    makePiece(type){
       const shape = clone(SHAPES[type]);
       this.piece = {
         type: type, m: shape,
@@ -94,6 +98,21 @@ function createTetris(meta){
         finishGame();
       }
       this.dropT = 0;
+      this.canHold = true;
+    },
+    holdPiece(){
+      if(!this.piece || !this.canHold) return;
+      const cur = this.piece.type;
+      if(this.hold){
+        const h = this.hold;
+        this.hold = cur;
+        this.makePiece(h);
+      } else {
+        this.hold = cur;
+        this.spawn();
+      }
+      this.canHold = false;
+      this.msg = 'PEÇA GUARDADA'; this.msgT = 0.5;
     },
     collides(m, ox, oy){
       for(let y=0;y<m.length;y++){
@@ -149,18 +168,23 @@ function createTetris(meta){
         if(this.board[y].every(c => !!c)) full.push(y);
       }
       if(full.length){
+        this.combo++;
+        this.bestCombo = Math.max(this.bestCombo, this.combo);
         const table = [0, 100, 300, 500, 800];
-        this.score += (table[full.length] || 800) * this.level;
+        const base = (table[full.length] || 800) * this.level;
+        const bonus = this.combo > 1 ? (this.combo-1)*60 : 0;
+        this.score += base + bonus;
         this.lines += full.length;
         this.level = 1 + Math.floor(this.lines/8);
-        this.msg = full.length === 4 ? 'TETRIS! +' + (800*this.level) : 'LINHA! +' + (table[full.length]*this.level);
-        this.msgT = 1.1; this.flash = 0.25;
+        this.msg = (full.length === 4 ? 'TETRIS!' : 'LINHA!') + ' +' + (base + bonus) + (this.combo > 1 ? ' · COMBO x' + this.combo : '');
+        this.msgT = 1.2; this.flash = 0.25;
         full.sort((a,b) => b-a);
         for(const y of full){
           this.board.splice(y, 1);
           this.board.unshift(new Array(COLS).fill(''));
         }
       } else {
+        this.combo = 0;
         this.score += 2;
       }
       this.piece = null;
@@ -208,28 +232,57 @@ function createTetris(meta){
       ctx.fillText('PONTOS', 62, 232);
       ctx.fillStyle = '#ffd166'; ctx.font = 'bold 20px Segoe UI, Arial';
       ctx.fillText(String(Math.floor(this.score)), 62, 258);
+      if(this.combo > 0){
+        ctx.fillStyle = '#b6ff3d'; ctx.font = 'bold 13px Segoe UI, Arial';
+        ctx.fillText('COMBO x' + this.combo, 62, 288);
+      }
 
-      // painel direito: próxima peça
+      // painel direito: segurar + próximas peças
       ctx.fillStyle = 'rgba(16,24,48,.92)';
-      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(468, 84, 118, 122, 14); ctx.fill(); }
-      else ctx.fillRect(468, 84, 118, 122);
+      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(468, 84, 118, 76, 12); ctx.fill(); }
+      else ctx.fillRect(468, 84, 118, 76);
       ctx.strokeStyle = 'rgba(120,160,255,.28)'; ctx.lineWidth = 1.5;
-      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(468, 84, 118, 122, 14); ctx.stroke(); }
-      else ctx.strokeRect(468, 84, 118, 122);
+      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(468, 84, 118, 76, 12); ctx.stroke(); }
+      else ctx.strokeRect(468, 84, 118, 76);
       ctx.fillStyle = '#8ea0cc'; ctx.font = 'bold 10px Segoe UI, Arial';
-      ctx.fillText('PRÓXIMA', 488, 106);
-      const nm = SHAPES[this.next], col = COLORS[this.next], cs = 16;
-      const nw = nm[0].length*cs, nh = nm.length*cs;
-      const nox = 468 + (118-nw)/2, noy = 118 + (70-nh)/2;
-      for(let y=0;y<nm.length;y++){
-        for(let x=0;x<nm[y].length;x++){
-          if(nm[y][x]) block(nox+x*cs, noy+y*cs, cs, col, false);
+      ctx.fillText('SEGURAR (C)', 480, 104);
+      if(this.hold){
+        const hm = SHAPES[this.hold], hcs = 13;
+        const hw = hm[0].length*hcs, hh = hm.length*hcs;
+        const hx = 468 + (118-hw)/2, hy = 112 + (40-hh)/2;
+        for(let y=0;y<hm.length;y++){
+          for(let x=0;x<hm[y].length;x++) if(hm[y][x]) block(hx+x*hcs, hy+y*hcs, hcs, COLORS[this.hold], false);
+        }
+      } else {
+        ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.font = 'bold 9px Segoe UI, Arial';
+        ctx.textAlign = 'center'; ctx.fillText('VAZIO', 527, 140); ctx.textAlign = 'left';
+      }
+
+      ctx.fillStyle = 'rgba(16,24,48,.92)';
+      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(468, 168, 118, 142, 12); ctx.fill(); }
+      else ctx.fillRect(468, 168, 118, 142);
+      ctx.strokeStyle = 'rgba(120,160,255,.28)'; ctx.lineWidth = 1.5;
+      if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(468, 168, 118, 142, 12); ctx.stroke(); }
+      else ctx.strokeRect(468, 168, 118, 142);
+      ctx.fillStyle = '#8ea0cc'; ctx.font = 'bold 10px Segoe UI, Arial';
+      ctx.fillText('PRÓXIMAS', 484, 188);
+      for(let i=0;i<3;i++){
+        const t = this.nextQueue[i];
+        if(!t) continue;
+        const nm = SHAPES[t], cs = i === 0 ? 13 : 11;
+        const nw = nm[0].length*cs, nh = nm.length*cs;
+        const nx = 468 + (118-nw)/2;
+        const ny = 200 + i*34 + (26-nh)/2;
+        for(let y=0;y<nm.length;y++){
+          for(let x=0;x<nm[y].length;x++){
+            if(nm[y][x]) block(nx+x*cs, ny+y*cs, cs, COLORS[t], false);
+          }
         }
       }
       // comandos
-      ctx.fillStyle = '#6f7fa8'; ctx.font = 'bold 10px Segoe UI, Arial';
-      ctx.fillText('ESPAÇO = SOLTAR', 468, 238);
-      ctx.fillText('↑ GIRAR', 468, 256);
+      ctx.fillStyle = '#6f7fa8'; ctx.font = 'bold 9px Segoe UI, Arial';
+      ctx.fillText('ESPAÇO = SOLTAR', 468, 330);
+      ctx.fillText('↑ GIRAR · C SEGURAR', 468, 346);
 
       // tabuleiro
       ctx.fillStyle = 'rgba(5,8,18,.9)';
@@ -290,6 +343,7 @@ function createTetris(meta){
       if(code === 'ArrowRight' || code === 'KeyD'){ this.move(1); return true; }
       if(code === 'ArrowDown' || code === 'KeyS'){ this.stepDown(true); this.dropT = 0; return true; }
       if(code === 'ArrowUp' || code === 'KeyW'){ this.rotate(); return true; }
+      if(code === 'KeyC' || code === 'ShiftLeft' || code === 'ShiftRight'){ this.holdPiece(); return true; }
       if(code === 'Space'){
         if(!this.piece) return true;
         let guards = 0;

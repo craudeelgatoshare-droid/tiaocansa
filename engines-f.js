@@ -27,7 +27,7 @@ function createJump(meta){
       this.starBonus = 0;
       this.starCount = 0;
       this.bestY = this.startY;
-      this.dir = 0; this.dirT = 0;
+      this.dir = 0; this.dirT = 0; this.moveDir = 0;
       this.targetX = null; this.pointerT = 0;
       this.flash = 0; this.shake = 0; this.msg = ''; this.msgT = 0;
       this.puff = [];
@@ -65,7 +65,8 @@ function createJump(meta){
 
       const p = this.p;
       let ax = 0;
-      if(this.dirT > 0) ax = this.dir * 330;
+      if(this.moveDir && this.dirT > 0) ax = this.moveDir * 360;
+      else if(this.dirT > 0) ax = this.dir * 330;
       else if(this.pointerT > 0 && this.targetX !== null){
         this.pointerT -= dt;
         const dx = this.targetX - p.x;
@@ -350,10 +351,25 @@ function createJump(meta){
       this.pointerT = 0.55;
     },
     key(code){
-      if(code === 'ArrowLeft' || code === 'KeyA'){ this.dir = -1; this.dirT = 0.22; this.pointerT = 0; return true; }
-      if(code === 'ArrowRight' || code === 'KeyD'){ this.dir = 1; this.dirT = 0.22; this.pointerT = 0; return true; }
+      if(code === 'ArrowLeft' || code === 'KeyA'){
+        this.dir = -1; this.dirT = 0.6; this.moveDir = -1; this.pointerT = 0; this.targetX = null;
+        this.p.vx = Math.min(this.p.vx, -210);
+        return true;
+      }
+      if(code === 'ArrowRight' || code === 'KeyD'){
+        this.dir = 1; this.dirT = 0.6; this.moveDir = 1; this.pointerT = 0; this.targetX = null;
+        this.p.vx = Math.max(this.p.vx, 210);
+        return true;
+      }
       if(code === 'Space' || code === 'ArrowUp' || code === 'KeyW'){ this.tryJump(); return true; }
       if(code === 'ArrowDown' || code === 'KeyS'){ this.p.vy += 340; return true; }
+      return false;
+    },
+    keyUp(code){
+      if(code === 'ArrowLeft' || code === 'KeyA' || code === 'ArrowRight' || code === 'KeyD'){
+        this.moveDir = 0; this.dirT = 0;
+        return true;
+      }
       return false;
     },
     overText(){

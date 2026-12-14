@@ -836,4 +836,59 @@ GAME_ART[25] = artSVG(25, '#060a20', '#180a1e', '#7c5cff', `
   <text x="196" y="127" font-family="Segoe UI, Arial" font-size="9" font-weight="700" fill="#b6ff3d" opacity=".9">ESPAÇO</text>
 `);
 
+/* 26 — Braço de Ferro */
+GAME_ART[26] = artSVG(26, '#2a0a04', '#120406', '#ff9f3b', `
+  <g opacity=".25" fill="#ffe9a8">
+    <rect x="30" y="0" width="18" height="150"/>
+    <rect x="140" y="0" width="20" height="150"/>
+    <rect x="250" y="0" width="16" height="150"/>
+  </g>
+  <g stroke="#180808" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M54 124 L120 96 L150 100 L150 124 Z" fill="#6b4a22"/>
+    <rect x="54" y="120" width="214" height="10" rx="4" fill="#8a5a2b"/>
+  </g>
+  <g stroke-linecap="round">
+    <path d="M88 108 Q120 82 156 84" fill="none" stroke="#d99962" stroke-width="20"/>
+    <path d="M88 108 Q120 82 156 84" fill="none" stroke="#f0bd85" stroke-width="14"/>
+    <path d="M226 108 Q196 80 162 84" fill="none" stroke="#b07a4a" stroke-width="20"/>
+    <path d="M226 108 Q196 80 162 84" fill="none" stroke="#d99962" stroke-width="14"/>
+  </g>
+  <circle cx="158" cy="84" r="15" fill="#f0bd85" stroke="#2a140c" stroke-width="2"/>
+  <circle cx="158" cy="84" r="9" fill="#d99962"/>
+  <g stroke="#1a0e08" stroke-width="2">
+    <path d="M226 108 L250 118 L252 78 L232 66Z" fill="#6b3a24"/>
+    <rect x="234" y="46" width="18" height="22" rx="5" fill="#8a4a2e"/>
+    <rect x="238" y="52" width="4" height="3" fill="#ffb000"/>
+    <rect x="246" y="52" width="4" height="3" fill="#ffb000"/>
+  </g>
+  ${artMascot(70, 30, 1.15, {})}
+  <g fill="#ffd166" stroke="#6b4a00" stroke-width="1.4">
+    <path d="M262 20 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4Z"/>
+  </g>
+  <text x="238" y="142" font-family="Segoe UI, Arial" font-size="10" font-weight="700" fill="#ffd166">CAMPEÃO</text>
+`);
+
+/* 27 — Downhill do Tião */
+GAME_ART[27] = artSVG(27, '#2b1055', '#f2994a', '#ffd166', `
+  <circle cx="252" cy="38" r="26" fill="#ffe9a8" opacity=".75"/>
+  <path d="M-10 118 Q60 76 130 104 T250 92 T330 112 L330 150 L-10 150Z" fill="#3a2050" opacity=".8"/>
+  <path d="M-10 132 Q70 104 150 126 T330 118 L330 150 L-10 150Z" fill="#20142c"/>
+  <path d="M-10 132 Q70 104 150 126 T330 118" fill="none" stroke="#c98a54" stroke-width="4"/>
+  <g stroke="#0a0c14" stroke-width="2.4" stroke-linejoin="round">
+    <circle cx="176" cy="122" r="16" fill="none"/>
+    <circle cx="218" cy="122" r="16" fill="none"/>
+    <path d="M176 122 L190 96 L218 122 M190 96 L204 104 L218 122 M204 104 L198 90" fill="none" stroke="#ff7b00" stroke-width="3"/>
+    <path d="M198 90 L214 86" fill="none" stroke="#c9d4e8" stroke-width="2.4"/>
+  </g>
+  ${artMascot(186, 34, 1.05, {})}
+  <g fill="#ffd166" stroke="#6b4a00" stroke-width="1.2">
+    <circle cx="58" cy="108" r="6"/><circle cx="96" cy="120" r="5"/><circle cx="284" cy="108" r="6"/>
+  </g>
+  <g fill="#6b7280" stroke="#141420" stroke-width="2">
+    <path d="M64 128 l8 -18 l12 4 l8 14Z"/>
+    <path d="M268 130 l6 -14 l12 3 l6 11Z"/>
+  </g>
+  <text x="24" y="34" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#ffe9a8">DOWNHILL</text>
+`);
+
 window.GAME_ART = GAME_ART;

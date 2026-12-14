@@ -40,7 +40,7 @@ function createMaze(meta){
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 70; this.level = 1; this.gems = 0; this.flash = 0;
+      this.time = 150; this.level = 1; this.gems = 0; this.flash = 0;
       this.msg = ''; this.msgT = 0; this.path = null; this.moveCd = 0; this.hurtT = 0;
       this.newMaze();
     },
@@ -63,8 +63,9 @@ function createMaze(meta){
     },
     cellKey(r,c){ return r*cols + c; },
     markVisited(){
-      for(let dr=-1; dr<=1; dr++){
-        for(let dc=-1; dc<=1; dc++){
+      for(let dr=-2; dr<=2; dr++){
+        for(let dc=-2; dc<=2; dc++){
+          if(Math.abs(dr) + Math.abs(dc) > 2) continue;
           const r = this.pr+dr, c = this.pc+dc;
           if(r >= 0 && r < rows && c >= 0 && c < cols) this.visited.add(this.cellKey(r,c));
         }
@@ -109,9 +110,9 @@ function createMaze(meta){
       if(gem){
         gem.taken = true;
         this.gems++;
-        this.time = Math.min(99, this.time + 2);
+        this.time = Math.min(150, this.time + 4);
         this.score += 3;
-        this.msg = 'GEMA +3 · +2s'; this.msgT = 0.9;
+        this.msg = 'GEMA +3 · +4s'; this.msgT = 0.9;
       }
     },
     move(dr, dc, fromPath){
@@ -128,9 +129,9 @@ function createMaze(meta){
       if(this.pc === exitC && this.pr === exitR){
         this.score += 10;
         this.level++;
-        this.time = Math.min(99, this.time + 8);
+        this.time = Math.min(150, this.time + 20);
         this.flash = 0.8;
-        this.msg = 'SAÍDA ENCONTRADA! +10 · +8s'; this.msgT = 1.2;
+        this.msg = 'SAÍDA ENCONTRADA! +10 · +20s'; this.msgT = 1.4;
         this.newMaze();
       } else if(this.shadow && this.shadow.r === this.pr && this.shadow.c === this.pc){
         this.penalize();
@@ -138,9 +139,9 @@ function createMaze(meta){
       hudUpdate();
     },
     penalize(){
-      this.time -= 6;
+      this.time -= 4;
       this.hurtT = 0.5;
-      this.msg = 'A SOMBRA TE PEGOU! -6s'; this.msgT = 1.4;
+      this.msg = 'A SOMBRA TE PEGOU! -4s'; this.msgT = 1.4;
       // sombra recua para a saída
       this.shadow.r = exitR; this.shadow.c = exitC; this.shadow.moveT = 1.2;
       if(this.time <= 0) finishGame();
@@ -169,7 +170,7 @@ function createMaze(meta){
         s.dr = pick[0]; s.dc = pick[1];
         s.r += pick[0]; s.c += pick[1];
       }
-      s.moveT = 0.52 + Math.random()*0.18;
+      s.moveT = 0.95 + Math.random()*0.3;
       if(s.r === this.pr && s.c === this.pc){ this.penalize(); }
     },
     update(dt){
@@ -326,7 +327,7 @@ function createMaze(meta){
       // tempo e nível
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(220, 8, 200, 8);
       ctx.fillStyle = this.time < 10 ? '#ff3d3d' : '#ffd166';
-      ctx.fillRect(220, 8, 200 * Math.max(0,this.time)/70, 8);
+      ctx.fillRect(220, 8, 200 * Math.min(1, Math.max(0,this.time)/150), 8);
       ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 12px Segoe UI, Arial';
       ctx.textAlign = 'center';
       ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · NÍVEL ' + this.level, 320, 34);
