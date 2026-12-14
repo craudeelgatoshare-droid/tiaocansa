@@ -355,7 +355,7 @@ function populateRankSelect(){
 
 function rankingScores(){
   try{
-    if(window.Cloud && Cloud.enabled && Cloud.enabled()) return Cloud.mergedScores();
+    if(window.Cloud && Cloud.online) return Cloud.mergedScores();
   }catch(e){}
   return Auth.scores();
 }
@@ -436,7 +436,7 @@ function renderRanking(gameId){
   }
 
   if(rankNote){
-    const global = !!(window.Cloud && Cloud.enabled && Cloud.enabled());
+    const global = !!(window.Cloud && Cloud.online);
     const who = me ? 'Jogando como ' + me.name + '.' : (Auth.isGuest() ? 'Jogando como convidado.' : 'Entre na sua conta para salvar com seu nome.');
     rankNote.textContent = (global ? 'Ranking global (todos os jogadores). ' : 'Ranking local deste navegador. ') + periodLabel(period) + ' ' + who;
   }

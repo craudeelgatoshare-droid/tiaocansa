@@ -1,7 +1,8 @@
 # Tião Games — contas e ranking global
 
 O site funciona **sem banco** (ranking e contas locais neste navegador).
-Para o ranking ser **global entre todos os jogadores**, ative o banco em 3 passos.
+Para o ranking ser **global entre todos os jogadores**, falta apenas rodar o SQL
+no projeto Supabase já configurado.
 
 ## 1. Crie as tabelas
 
@@ -13,28 +14,29 @@ O arquivo `supabase-schema.sql` já está pronto. Ele cria:
 - Funções RPC: `tiao_register`, `tiao_login`, `tiao_submit`,
   `tiao_submit_guest`, `tiao_profile`, `tiao_save_profile`.
 
-Se usar **Supabase**: crie o projeto, abra o **SQL Editor**, cole o conteúdo de
-`supabase-schema.sql` e clique em **Run**.
+**Projeto já configurado:** `ztxoperimfnudpslyqrq.supabase.co`
 
-Se usar **Vercel Postgres/Neon**: rode o mesmo SQL no console do banco.
-Depois será preciso expor as funções por uma API (o navegador não deve receber a
-senha do banco). Me avise que eu monto essa API.
+1. Abra o SQL Editor:
+   https://supabase.com/dashboard/project/ztxoperimfnudpslyqrq/sql/new
+2. Cole todo o conteúdo de `supabase-schema.sql`.
+3. Clique em **Run**.
 
-## 2. Preencha `db-config.js`
+Enquanto o SQL não for executado, o site avisa “Ranking local” e continua
+jogável no modo local.
+
+## 2. Configuração do cliente
+
+O arquivo `db-config.js` já está preenchido com a **Project URL** e a chave
+**publishable/anon** do projeto:
 
 ```js
 window.TIAO_DB = {
-  url: 'https://SEU-PROJETO.supabase.co',
-  key: 'SUA-CHAVE-ANON-PUBLICA'
+  url: 'https://ztxoperimfnudpslyqrq.supabase.co',
+  key: 'sb_publishable_...'
 };
 ```
 
-No Supabase, pegue os dois valores em **Project Settings > API**:
-
-- `url` = **Project URL**
-- `key` = chave **anon public**
-
-Nunca use a chave `service_role` no site.
+Nunca use a chave `service_role` ou `secret` no site.
 
 ## 3. Publique
 

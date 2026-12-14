@@ -9,6 +9,7 @@
 
   const Cloud = {
     cfg: window.TIAO_DB || {},
+    online: false,
     enabled(){
       return !!(this.cfg && this.cfg.url && this.cfg.key);
     },
@@ -82,6 +83,7 @@
       try{
         const out = await this.rpc('tiao_profile', { p_token:s.token });
         if(!out || !out.ok) return out;
+        this.online = true;
         const local = this.localProfile(out.name);
         const remoteEmpty = (!out.skins || !Object.keys(out.skins).length) && !Number(out.coins);
         if(remoteEmpty && local.hasData){
@@ -117,9 +119,11 @@
     },
     guestSubmit(gameId, score, title){
       if(!this.enabled()) return Promise.resolve(null);
+      const self = this;
       return this.rpc('tiao_submit_guest', {
         p_game:String(gameId), p_score:Math.max(0, Math.floor(score || 0)), p_title:title || ''
-      }).catch(function(){ return null; });
+      }).then(function(out){ self.online = true; self.refresh(); return out; })
+        .catch(function(){ return null; });
     },
     async submit(gameId, score, title){
       if(!this.enabled()) return null;
@@ -132,6 +136,7 @@
           p_score: Math.max(0, Math.floor(score || 0)),
           p_title: title || ''
         });
+        this.online = true;
         this.refresh();
         return out;
       }catch(e){
@@ -142,20 +147,24 @@
       if(!this.enabled()) return { ok:true, skipped:true };
       try{
         const out = await this.rpc('tiao_register', { p_name:name, p_pass:pass });
-        if(out && out.ok){ this.setSession(out.name, out.token); await this.pullProfile(); }
+        if(out && out.ok){ this.setSession(out.name, out.token); this.online = true; await this.pullProfile(); }
         return out || { ok:false, msg:'Resposta inválida do servidor.' };
       }catch(e){
-        return { ok:false, offline:true, msg:'Banco indisponível: ' + e.message };
+        const msg = String(e && e.message || e);
+        const offline = /could not find|schema cache|failed to fetch|networkerror|load failed/i.test(msg);
+        return { ok:false, offline, msg: offline ? 'Banco ainda não configurado. Jogando no modo local.' : ('Banco indisponível: ' + msg) };
       }
     },
     async login(name, pass){
       if(!this.enabled()) return { ok:true, skipped:true };
       try{
         const out = await this.rpc('tiao_login', { p_name:name, p_pass:pass });
-        if(out && out.ok){ this.setSession(out.name, out.token); await this.pullProfile(); }
+        if(out && out.ok){ this.setSession(out.name, out.token); this.online = true; await this.pullProfile(); }
         return out || { ok:false, msg:'Resposta inválida do servidor.' };
       }catch(e){
-        return { ok:false, offline:true, msg:'Banco indisponível: ' + e.message };
+        const msg = String(e && e.message || e);
+        const offline = /could not find|schema cache|failed to fetch|networkerror|load failed/i.test(msg);
+        return { ok:false, offline, msg: offline ? 'Banco ainda não configurado. Jogando no modo local.' : ('Banco indisponível: ' + msg) };
       }
     },
     scores(){
@@ -180,9 +189,12 @@
           date: r.created_at ? Date.parse(r.created_at) : Date.now()
         })) : [];
         localStorage.setItem(KEY_CLOUD_SCORES, JSON.stringify(list));
+        this.online = true;
         if(window.renderRanking) renderRanking();
         return list;
       }catch(e){
+        this.online = false;
+        if(window.renderRanking) renderRanking();
         return null;
       }
     },
@@ -207,9 +219,15 @@
   window.Cloud = Cloud;
   window.KEY_CLOUD_SCORES = KEY_CLOUD_SCORES;
 
+  function boot(){
+    setTimeout(function(){
+      Cloud.refresh();
+      if(Cloud.session()) Cloud.pullProfile();
+    }, 600);
+  }
   if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded', function(){ setTimeout(function(){ Cloud.refresh(); }, 600); });
+    document.addEventListener('DOMContentLoaded', boot);
   } else {
-    setTimeout(function(){ Cloud.refresh(); }, 600);
+    boot();
   }
 })();
