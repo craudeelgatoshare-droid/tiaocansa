@@ -64,7 +64,7 @@ const GAMES = [
    opts:{hudUnit:"pousos", desc:"Pouse devagar, colete combustível e estrelas, desvie de asteroides e descubra plataformas secretas. 3 vidas.", over:"💥 A nave explodiu!"}},
 
   {id:21, title:"Guardião do Castelo", cat:"Estratégia", emoji:"🏰", g:"linear-gradient(135deg,#0b2138,#ffd166)", players:"—", rating:5, tag:"NOVO", engine:"castle",
-   opts:{hudUnit:"pts", desc:"Defenda o portão sem cronômetro. Compre arco, besta, cajado, canhão, metralhadora e cajado do trovão. Cada arma tem um especial devastador (bola de fogo, bola de canhão gigante, rajada e raio em cadeia). A carteira zera a cada partida.", over:"🏰 O castelo foi tomado!"}},
+   opts:{hudUnit:"pts", desc:"Defenda o portão sem cronômetro. Compre arco, besta, cajado, canhão, metralhadora e cajado do trovão. Cada arma tem um especial devastador: bola de fogo, bola de canhão gigante, Fúria de Chumbo e Tempestade do Trovão. A carteira zera a cada partida.", over:"🏰 O castelo foi tomado!"}},
 
   {id:22, title:"Pesca Congelada", cat:"Aventura", emoji:"🎣", g:"linear-gradient(135deg,#4fd8ff,#0a6a8a)", players:"—", rating:5, tag:"NOVO", engine:"fishing",
    opts:{hudUnit:"pts", desc:"Pesque no lago congelado, enfrente tubarões em mini-jogos e tente o azar de fisgar a raríssima Mega Baleia, que libera uma skin exclusiva.", over:"🧊 O lago congelou!"}},

@@ -33,9 +33,9 @@ const CASTLE_ARSENAL = [
   { id:'canhao', name:'Canhão',        cost:140, color:'#ff9f3b', icon:'cannon',
     desc:'Bomba em área. ESPECIAL: BOLA DE CANHÃO GIGANTE que devasta a horda.' },
   { id:'metralha', name:'Metralhadora', cost:200, color:'#ffd166', icon:'gatling',
-    desc:'Nova arma! Rajada contínua de projéteis. Especial: chuva de balas.' },
+    desc:'Rajada pesada de balas perfurantes. Especial: FÚRIA DE CHUMBO, projéteis gigantes e traçantes que atravessam a horda.' },
   { id:'trovao', name:'Cajado do Trovão', cost:260, color:'#7fd8ff', icon:'thunder',
-    desc:'Nova arma! Raios em cadeia. Especial: tempestade que salta entre 6 inimigos.' }
+    desc:'Raios em cadeia que atingem até 4 inimigos. Especial: TEMPESTADE DO TROVÃO, 12 raios caem do céu sobre os inimigos.' }
 ];
 
 function castleWalletKey(){ return 'tiao_castle_coins_v1'; }
@@ -263,7 +263,7 @@ function createCastle(meta){
       this.coins = 0; this.owned = ['arco'];
       this.weapon = 'arco'; this.toolMsg = ''; this.toolMsgT = 0;
       this.wave = 1; this.kills = 0; this.enemies = []; this.arrows = [];
-      this.fx = []; this.bolts = []; this.spawnT = 1.1; this.autoCd = 0.35; this.powerCd = 0;
+      this.fx = []; this.bolts = []; this.storm = null; this.spawnT = 1.1; this.autoCd = 0.35; this.powerCd = 0;
       this.aimX = W-100; this.aimY = 300; this.msg = 'DEFENDA A TORRE!'; this.msgT = 3;
       this.flash = 0; this.shake = 0; this.waveMsgT = 0;
       this.spawnEnemy('goblin');
@@ -328,8 +328,8 @@ function createCastle(meta){
         }
       } else if(w === 'cajado'){
         if(power){
-          // BOLA DE FOGO GIGANTE
-          this.fire(ang, 20, 520, { splash:96, fireball:true, pierce:99, slow:true, radius:16 });
+          // BOLA DE FOGO GIGANTE (dano reduzido para equilibrar)
+          this.fire(ang, 12, 520, { splash:96, fireball:true, pierce:99, slow:true, radius:16 });
           this.fx.push({ x:px+Math.cos(ang)*20, y:py+Math.sin(ang)*20, t:0.5, color:'#ff9f3b', big:true });
           this.shake = Math.max(this.shake, 0.25);
         } else {
@@ -345,18 +345,29 @@ function createCastle(meta){
         }
       } else if(w === 'metralha'){
         if(power){
-          for(let i=0;i<9;i++){
-            const a2 = ang + (Math.random()-0.5)*0.34;
-            this.fire(a2, 3, 900 + Math.random()*140, { bullet:true });
+          // FÚRIA DE CHUMBO: 5 balaços pesados e perfurantes + saraivada de traçantes
+          for(let i=-2;i<=2;i++){
+            this.fire(ang + i*0.045, 9, 1150, { bullet:true, heavy:true, pierce:4 });
           }
+          for(let i=0;i<16;i++){
+            const a2 = ang + (Math.random()-0.5)*0.62;
+            this.fire(a2, 3.5, 1000 + Math.random()*120, { bullet:true, tracer:true, pierce:2 });
+          }
+          this.fx.push({ x:px+Math.cos(ang)*22, y:py+Math.sin(ang)*22, t:0.4, color:'#ffd166' });
+          this.shake = Math.max(this.shake, 0.22);
         } else {
-          for(let i=0;i<3;i++){
-            const a2 = ang + (Math.random()-0.5)*0.14;
-            this.fire(a2, 1.8, 940, { bullet:true });
+          for(let i=0;i<4;i++){
+            const a2 = ang + (Math.random()-0.5)*0.10;
+            this.fire(a2, 2.5, 980, { bullet:true, pierce:1 });
           }
         }
       } else if(w === 'trovao'){
-        this.chainLightning(x, y, power ? 9 : 4, power ? 6 : 3);
+        if(power){
+          // TEMPESTADE DO TROVÃO: só começa se não houver uma tempestade ativa
+          if(!this.storm) this.castThunderStorm(x, y);
+        } else {
+          this.chainLightning(x, y, 7, 4);
+        }
       } else if(power){
         for(let i=-2;i<=2;i++) this.fire(ang + i*0.11, 4, 860);
       } else this.fire(ang, 2, 780);
@@ -368,7 +379,7 @@ function createCastle(meta){
       const hitList = [];
       const pool = this.enemies.slice();
       for(let i=0;i<jumps;i++){
-        let best = null, bd = i === 0 ? 250 : 160;
+        let best = null, bd = i === 0 ? 260 : 175;
         for(const e of pool){
           if(hitList.indexOf(e) >= 0) continue;
           const d = Math.hypot(e.x - fromX, e.y - fromY);
@@ -377,13 +388,46 @@ function createCastle(meta){
         if(!best) break;
         hitList.push(best);
         this.bolts.push({ x1:fromX, y1:fromY, x2:best.x, y2:best.y, t:0.22, seed:Math.random()*9 });
-        best.hp -= dmg; best.hit = 0.18;
-        best.slowT = Math.max(best.slowT || 0, 1.2);
+        best.hp -= dmg; best.hit = 0.2;
+        best.slowT = Math.max(best.slowT || 0, 1.5);
         this.fx.push({ x:best.x, y:best.y, t:0.25, color:'#7fd8ff' });
         fromX = best.x; fromY = best.y;
       }
       this.shake = Math.max(this.shake, 0.12);
       this.aimX = x; this.aimY = y;
+    },
+    castThunderStorm(x, y){
+      this.storm = { t: 2.0, next: 0.16, count: 1, max: 12 };
+      this.msg = 'TEMPESTADE DO TROVÃO!'; this.msgT = 1.1;
+      this.shake = Math.max(this.shake, 0.3);
+      this.stormStrike(x, y, null);
+    },
+    stormStrike(x, y, chosen){
+      // se não veio um alvo definido, procura o inimigo mais perto do ponto mirado
+      let primary = chosen || null;
+      if(!primary){
+        let bd = 95;
+        for(const e of this.enemies){
+          if(e.hp <= 0) continue;
+          const d = Math.hypot(e.x - x, e.y - y);
+          if(d < bd){ bd = d; primary = e; }
+        }
+      }
+      const tx = primary ? primary.x : x;
+      const ty = primary ? primary.y : Math.max(232, Math.min(372, y));
+      this.bolts.push({ x1:tx + (Math.random()-0.5)*56, y1:-8, x2:tx, y2:ty, t:0.32, seed:Math.random()*9, sky:true });
+      for(const e of this.enemies){
+        if(e.hp <= 0) continue;
+        const d = Math.hypot(e.x - tx, e.y - ty);
+        if(d <= 74 + e.r){
+          e.hp -= e === primary ? 17 : 9;
+          e.hit = 0.2;
+          e.slowT = Math.max(e.slowT || 0, 1.6);
+          if(e !== primary) this.fx.push({ x:e.x, y:e.y, t:0.22, color:'#7fd8ff' });
+        }
+      }
+      this.fx.push({ x:tx, y:ty, t:0.42, color:'#bfeaff' });
+      this.shake = Math.max(this.shake, 0.16);
     },
     update(dt){
       this.t += dt; this.elapsed += dt;
@@ -419,6 +463,25 @@ function createCastle(meta){
         this.spawnT = this.wave === 1 ? 2.2 : Math.max(0.42, 1.25 - this.wave*0.07);
       }
 
+      // tempestade do cajado do trovão
+      if(this.storm){
+        this.storm.t -= dt;
+        this.storm.next -= dt;
+        if(this.storm.next <= 0 && this.storm.count < this.storm.max){
+          let target = null, bestScore = -1e9;
+          for(const e of this.enemies){
+            if(e.hp <= 0) continue;
+            const sc = (W - e.x) * 0.5 + Math.random()*170;
+            if(sc > bestScore){ bestScore = sc; target = e; }
+          }
+          if(target) this.stormStrike(target.x, target.y, target);
+          else this.stormStrike(250 + Math.random()*360, 252 + Math.random()*96, null);
+          this.storm.count++;
+          this.storm.next = 0.15;
+        }
+        if(this.storm.t <= 0 || this.storm.count >= this.storm.max) this.storm = null;
+      }
+
       // tiro automático fraco: o clique é o que segura as hordas
       if(this.autoCd <= 0){
         let target = null, bestX = 1e9;
@@ -430,8 +493,8 @@ function createCastle(meta){
           this.autoCd = this.weapon === 'besta' ? 0.40 :
                         this.weapon === 'canhao' ? 0.85 :
                         this.weapon === 'cajado' ? 0.60 :
-                        this.weapon === 'metralha' ? 0.34 :
-                        this.weapon === 'trovao' ? 0.52 :
+                        this.weapon === 'metralha' ? 0.25 :
+                        this.weapon === 'trovao' ? 0.42 :
                         (this.kills >= 20 ? 0.46 : 0.52);
         } else this.autoCd = 0.3;
       }
@@ -463,7 +526,10 @@ function createCastle(meta){
         if(a.dead) continue;
         for(const e of this.enemies){
           if(e.dead) continue;
-          if(Math.hypot(a.x-e.x, a.y-e.y) < e.r + 8){
+          if(a.hitList && a.hitList.indexOf(e) >= 0) continue;
+          if(Math.hypot(a.x-e.x, a.y-e.y) < e.r + (a.heavy ? 11 : 8)){
+            if(!a.hitList) a.hitList = [];
+            a.hitList.push(e);
             e.hp -= a.dmg; e.hit = 0.14;
             if(a.slow) e.slowT = Math.max(e.slowT || 0, 1.7);
             this.fx.push({ x:a.x, y:a.y, t:0.18, color:a.color || '#ffd166' });
@@ -706,8 +772,22 @@ function createCastle(meta){
           ctx.fillStyle = '#fff3c4';
           ctx.beginPath(); ctx.arc(a.x-sr*0.3, a.y-sr*0.3, sr*0.25, 0, Math.PI*2); ctx.fill();
         } else if(a.bullet){
-          ctx.fillStyle = '#ffe9a8';
-          ctx.fillRect(a.x-2, a.y-2, 4, 4);
+          const bl = a.heavy ? 22 : (a.tracer ? 13 : 10);
+          const bw = a.heavy ? 5 : (a.tracer ? 3 : 2.4);
+          ctx.shadowColor = a.heavy ? '#ff9f3b' : '#ffd166';
+          ctx.shadowBlur = a.heavy ? 16 : 8;
+          ctx.strokeStyle = a.heavy ? '#fff3c4' : '#ffe9a8';
+          ctx.lineWidth = bw; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(a.x - Math.cos(ang)*bl, a.y - Math.sin(ang)*bl);
+          ctx.lineTo(a.x, a.y);
+          ctx.stroke();
+          if(a.heavy){
+            ctx.fillStyle = '#ff9f3b';
+            ctx.beginPath(); ctx.arc(a.x, a.y, 4, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#fff8dc';
+            ctx.beginPath(); ctx.arc(a.x, a.y, 2, 0, Math.PI*2); ctx.fill();
+          }
         } else {
           ctx.strokeStyle = a.type === 'besta' ? '#dff7ff' : '#ffe6a6';
           ctx.lineWidth = a.type === 'besta' ? 3.4 : 2.4;
@@ -722,24 +802,29 @@ function createCastle(meta){
         ctx.restore();
       }
 
-      // raios do cajado do trovão
+      // raios do cajado do trovão (corrente e tempestade vinda do céu)
       for(const b of this.bolts){
         ctx.save();
-        ctx.globalAlpha = Math.min(1, b.t*6);
-        ctx.shadowColor = '#7fd8ff'; ctx.shadowBlur = 16;
-        ctx.strokeStyle = 'rgba(0,224,255,.55)'; ctx.lineWidth = 5;
+        ctx.globalAlpha = Math.min(1, b.t*(b.sky ? 4 : 6));
+        const segs = b.sky ? 9 : 7;
+        const amp = b.sky ? 13 : 8;
+        ctx.shadowColor = '#7fd8ff'; ctx.shadowBlur = b.sky ? 26 : 16;
+        if(b.sky){
+          ctx.strokeStyle = 'rgba(120,225,255,.45)'; ctx.lineWidth = 9;
+        } else {
+          ctx.strokeStyle = 'rgba(0,224,255,.55)'; ctx.lineWidth = 5;
+        }
         ctx.beginPath();
-        const segs = 7;
         for(let i=0;i<=segs;i++){
           const k = i/segs;
-          const jx = (Math.sin(b.seed + i*4.7) * 8) * (i === 0 || i === segs ? 0 : 1);
-          const jy = (Math.cos(b.seed + i*3.1) * 8) * (i === 0 || i === segs ? 0 : 1);
+          const jx = (Math.sin(b.seed + i*4.7) * amp) * (i === 0 || i === segs ? 0 : 1);
+          const jy = (Math.cos(b.seed + i*3.1) * amp * 0.6) * (i === 0 || i === segs ? 0 : 1);
           const x = b.x1 + (b.x2-b.x1)*k + jx;
           const y = b.y1 + (b.y2-b.y1)*k + jy;
           if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
-        ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = b.sky ? 3 : 2.2;
         ctx.stroke();
         ctx.restore();
       }
