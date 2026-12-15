@@ -5,6 +5,8 @@
 -- diário/semanal/geral e as funções que o site usa.
 -- =========================================================
 
+-- No Supabase o pgcrypto fica no schema "extensions"; por isso as funções
+-- abaixo usam "search_path = public, extensions" (necessário para crypt/gen_salt).
 create extension if not exists pgcrypto;
 
 -- ---------- CONTAS ----------
@@ -52,7 +54,7 @@ create or replace function public.tiao_register(p_name text, p_pass text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_name text := btrim(coalesce(p_name, ''));
@@ -89,7 +91,7 @@ create or replace function public.tiao_login(p_name text, p_pass text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_key text := lower(btrim(coalesce(p_name, '')));
@@ -113,7 +115,7 @@ create or replace function public.tiao_submit(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_name text;
@@ -135,7 +137,7 @@ create or replace function public.tiao_submit_guest(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   insert into public.tiao_scores (player, game_id, score, title)
@@ -149,7 +151,7 @@ create or replace function public.tiao_profile(p_token uuid)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_row public.tiao_players%rowtype;
@@ -166,7 +168,7 @@ create or replace function public.tiao_save_profile(p_token uuid, p_coins intege
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_name text;
