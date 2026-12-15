@@ -85,7 +85,7 @@ const GAMES = [
    opts:{hudUnit:"m", desc:"Desça a montanha de bicicleta: acelere, pule pedras e troncos, colete moedas e faça manobras no ar. Corrida em side-scroll, bem diferente da Corrida Neon.", over:"🚵 O Tião capotou na descida!"}},
 
   {id:28, title:"Torre do Tião", cat:"Estratégia", emoji:"🏰", g:"linear-gradient(135deg,#123d2a,#b6ff3d)", players:"—", rating:5, tag:"NOVO", engine:"pixeltd",
-   opts:{hudUnit:"pts", desc:"Tower defense em pixel art: construa arqueiros, canhões, torres de gelo e tesla ao lado do caminho, melhore cada torre e segure 20 ondas de zumbis. Clique direito vende a torre.", over:"🧟 Os zumbis tomaram o reino!"}}
+   opts:{hudUnit:"pts", desc:"Tower defense em pixel art com hub antes da partida: escolha até 8 entre 42 torres (ataque, fazendas de ouro e suportes). Defenda 5 mapas com caminhos diferentes: são 100 ondas e o mapa muda a cada 20. Chefes a cada 5 ondas, inimigos cada vez mais fortes, botões de 2x e auto-ondas, e clique direito vende a torre.", over:"🧟 Os zumbis tomaram o reino!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */

@@ -43,7 +43,7 @@
     shooter:  { primary:'ATIRAR',  note:'Mire nos guardiões' },
     castle:   { primary:'ATIRAR',  note:'Mire e defenda o castelo' },
     invaders: { primary:'TIRO', special1:'CANHÃO', special2:'MÍSSIL', secondary:'PODER', note:'Naves novas a cada 10 ondas' },
-    pixeltd:  { primary:'AÇÃO', secondary:'VENDER', special1:'ONDA', special2:'MELHORAR', note:'Toque no mapa para construir torres' },
+    pixeltd:  { primary:'AÇÃO', secondary:'VENDER', special1:'ONDA', special2:'MELHORAR', note:'Toque para construir; no topo: 2x e AUTO' },
     fishing:  { primary:'PUXAR',   note:'Pesque no gelo' },
     catch:    { primary:'AÇÃO',    note:'Monte a jangada' },
     mines:    { primary:'ABRIR',   secondary:'BANDEIRA', note:'Sem tempo: pense e marque' },
