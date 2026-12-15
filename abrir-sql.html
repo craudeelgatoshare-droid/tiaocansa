@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abrir SQL do Tião Games no Supabase</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0e1b;color:#eaf0ff;font-family:Segoe UI,Arial,sans-serif}
+  .box{max-width:560px;padding:30px;border-radius:20px;background:linear-gradient(160deg,#151a30,#0b0e1b);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
+  h1{margin:0 0 10px;font-size:22px}
+  p{margin:0 0 20px;color:#9fb0d8;font-size:14px;line-height:1.5}
+  button{padding:14px 22px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffd166,#ff9f3d);color:#1a1200;font-weight:900;font-size:15px;cursor:pointer}
+  button:active{transform:scale(.98)}
+  code{color:#b6ff3d}
+</style>
+</head>
+<body>
+  <div class="box">
+    <h1>Configurar o banco do Tião Games</h1>
+    <p>Este botão abre o <b>SQL Editor</b> do projeto Supabase já com o schema preenchido. Depois é só entrar na sua conta e clicar em <b>Run</b>.</p>
+    <button id="go" type="button">Abrir SQL Editor com o schema</button>
+    <p style="margin-top:18px;font-size:12px">Projeto: <code>ztxoperimfnudpslyqrq</code></p>
+  </div>
+<script>
+  const PROJECT = 'ztxoperimfnudpslyqrq';
+  const TARGET = 'https://supabase.com/dashboard/project/' + PROJECT + '/sql/new';
+  document.getElementById('go').addEventListener('click', async function(){
+    const btn = this;
+    btn.disabled = true;
+    btn.textContent = 'Carregando SQL...';
+    try{
+      const res = await fetch('supabase-schema.sql?cb=' + Date.now());
+      const sql = await res.text();
+      if(!sql || sql.length < 100) throw new Error('SQL vazio');
+      location.href = TARGET + '?content=' + encodeURIComponent(sql);
+    }catch(e){
+      btn.disabled = false;
+      btn.textContent = 'Erro ao carregar. Tente de novo';
+      alert('Não foi possível carregar supabase-schema.sql: ' + e.message);
+    }
+  });
+</script>
+</body>
+</html>

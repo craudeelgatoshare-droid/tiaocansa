@@ -42,7 +42,8 @@
     whack:    { primary:'BATER',   note:'Toque nos zumbis' },
     shooter:  { primary:'ATIRAR',  note:'Mire nos guardiões' },
     castle:   { primary:'ATIRAR',  secondary:'REMOVER', note:'Mire e defenda o castelo' },
-    invaders: { primary:'TIRO',    special1:'CANHÃO', special2:'MÍSSIL', note:'Use as habilidades especiais' },
+    invaders: { primary:'TIRO', special1:'CANHÃO', special2:'MÍSSIL', secondary:'PODER', note:'Naves novas a cada 10 ondas' },
+    pixeltd:  { primary:'AÇÃO', secondary:'VENDER', special1:'ONDA', special2:'MELHORAR', note:'Toque no mapa para construir torres' },
     fishing:  { primary:'PUXAR',   note:'Pesque no gelo' },
     catch:    { primary:'AÇÃO',    note:'Monte a jangada' },
     mines:    { primary:'ABRIR',   secondary:'BANDEIRA', note:'Sem tempo: pense e marque' },
@@ -181,6 +182,12 @@
       if(!g || !g.running) return;
       if(g.toggleFlagMode){ g.toggleFlagMode(); return; }
       if(g.engine === 'bmx' && g.key){ g.key('ArrowDown'); return; }
+      if(g.engine === 'invaders' && g.key){
+        if(g.shipTier >= 4) g.key('KeyV');
+        else if(g.shipTier >= 3) g.key('KeyF');
+        else g.key('KeyR');
+        return;
+      }
       if(g.engine === 'castle' && g.key){ g.key('KeyF'); return; }
       if(g.key && g.key('KeyF')) return;
       if(g.rightClick) g.rightClick(lastX, lastY);

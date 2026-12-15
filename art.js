@@ -891,4 +891,56 @@ GAME_ART[27] = artSVG(27, '#2b1055', '#f2994a', '#ffd166', `
   <text x="24" y="34" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#ffe9a8">DOWNHILL</text>
 `);
 
+GAME_ART[28] = artSVG(28, '#0d2a18', '#04100a', '#b6ff3d', `
+  <g opacity=".55">
+    <path d="M-10 62 H150 V96 H-10Z" fill="#2f6b34"/>
+    <path d="M150 62 H270 V96 H150Z" fill="#3a7d3c"/>
+    <path d="M-10 96 H88 V130 H-10Z" fill="#3a7d3c"/>
+    <path d="M88 96 H210 V130 H88Z" fill="#2f6b34"/>
+    <path d="M210 96 H330 V130 H210Z" fill="#3a7d3c"/>
+  </g>
+  <path d="M-10 112 H120 V96 H210 V112 H330 V128 H210 V112 H120 V128 H-10Z" fill="#6b4d2e" opacity=".9"/>
+  <path d="M-10 112 H120 V96 H210 V112 H330" fill="none" stroke="#c98a54" stroke-width="2.5" opacity=".7"/>
+  <g fill="#8f9ab5" stroke="#141420" stroke-width="2">
+    <rect x="46" y="44" width="24" height="20"/>
+    <rect x="42" y="40" width="32" height="6"/>
+    <rect x="40" y="60" width="36" height="8"/>
+    <rect x="112" y="30" width="22" height="26"/>
+    <rect x="108" y="26" width="30" height="6"/>
+    <rect x="108" y="52" width="30" height="8"/>
+    <rect x="238" y="36" width="24" height="22"/>
+    <rect x="234" y="32" width="32" height="6"/>
+    <rect x="234" y="54" width="32" height="8"/>
+  </g>
+  <g stroke="#141420" stroke-width="2">
+    <rect x="52" y="50" width="12" height="8" fill="#b6ff3d"/>
+    <rect x="118" y="36" width="10" height="10" fill="#7fd8ff"/>
+    <rect x="244" y="42" width="12" height="8" fill="#ff4f8b"/>
+  </g>
+  <g stroke="#0a1208" stroke-width="2">
+    <rect x="146" y="78" width="14" height="16" fill="#7fdc4f"/>
+    <rect x="142" y="74" width="22" height="6" fill="#4f9e2e"/>
+    <rect x="190" y="84" width="12" height="12" fill="#d9a05b"/>
+    <rect x="186" y="80" width="20" height="6" fill="#8a5a22"/>
+    <rect x="284" y="76" width="18" height="20" fill="#8a2a3a"/>
+    <rect x="280" y="72" width="26" height="6" fill="#c92a3a"/>
+  </g>
+  <g fill="#ff4f5e">
+    <rect x="149" y="83" width="3" height="3"/><rect x="154" y="83" width="3" height="3"/>
+    <rect x="193" y="88" width="3" height="3"/>
+    <rect x="289" y="82" width="4" height="4"/><rect x="295" y="82" width="4" height="4"/>
+  </g>
+  <g fill="#ffd166" stroke="#6b4a00" stroke-width="1.2">
+    <circle cx="80" cy="88" r="4"/><circle cx="222" cy="74" r="4"/><circle cx="176" cy="60" r="3"/>
+  </g>
+  <g transform="translate(258 66)" stroke="#141420" stroke-width="2">
+    <rect x="-12" y="0" width="24" height="16" fill="#59627f"/>
+    <rect x="-8" y="-8" width="6" height="8" fill="#8f9ab5"/>
+    <rect x="2" y="-8" width="6" height="8" fill="#8f9ab5"/>
+    <rect x="-3" y="6" width="6" height="10" fill="#2f3750"/>
+    <rect x="5" y="-18" width="2" height="10" fill="#ff4f5e"/>
+  </g>
+  <text x="24" y="34" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#e8ffc0">TORRE DO TIÃO</text>
+`);
+
 window.GAME_ART = GAME_ART;

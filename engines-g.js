@@ -232,11 +232,11 @@ function createInvaders(meta){
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'ABATES', hudUnit: o.hudUnit || 'abates',
     desc: o.desc,
-    ctrl: '<span class="key">mouse</span> / <span class="key">←</span> <span class="key">→</span> mover · a nave atira sozinha · <span class="key">clique</span> rajada · <span class="key">Q</span> canhão · <span class="key">E</span> míssil',
+    ctrl: '<span class="key">mouse</span> / <span class="key">←</span> <span class="key">→</span> mover · tiro automático · <span class="key">Q</span> canhão · <span class="key">E</span> míssil · <span class="key">R</span> EMP · <span class="key">F</span> chuva · <span class="key">V</span> nova · nave nova a cada 10 ondas',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.lives = 3; this.shield = 0;
+      this.lives = 5; this.maxLives = 8; this.shield = 1;
       this.weaponLvl = 1; this.rapidT = 0; this.slowT = 0;
       this.drones = 0; this.droneCd = 0;
       this.invuln = 0; this.fireCd = 0;
@@ -249,6 +249,9 @@ function createInvaders(meta){
       this.flash = 0; this.shake = 0; this.msg = ''; this.msgT = 0;
       this.shipTier = 1; this.maxWeapon = 4; this.titanUnlocked = false;
       this.cannonCd = 0; this.missileCd = 0; this.cannonMax = 11; this.missileMax = 7;
+      this.pulseCd = 0; this.rainCd = 0; this.novaCd = 0;
+      this.pulseMax = 9; this.rainMax = 12; this.novaMax = 20;
+      this.reviveUsed = false; this.shipName = 'INTERCEPTADOR';
       this.buildWave();
     },
     buildWave(){
@@ -260,19 +263,10 @@ function createInvaders(meta){
       this.alienShootT = 1.25;
       this.nextWaveT = 0;
       this.waveMsgT = 1.5;
-      this.shipTier = 1 + Math.min(3, Math.floor((this.wave-1)/3));
-      // evolução da nave: a cada 3 ondas ganha um módulo visual
-      if(this.wave >= 10 && !this.titanUnlocked){
-        this.titanUnlocked = true;
-        this.maxWeapon = 6;
-        this.weaponLvl = Math.min(6, this.weaponLvl + 2);
-        this.shield = Math.min(3, this.shield + 1);
-        this.drones = Math.min(3, this.drones + 1);
-        this.score += 50;
-        this.msg = 'NAVE TITAN DESBLOQUEADA! NOVOS UPGRADES!'; this.msgT = 2.8;
-        this.flash = 0.45; this.shake = 0.4;
+      // nave nova a cada 10 ondas
+      if(this.wave % 10 === 0 && this.shipTier < 4){
+        this.upgradeShip();
       }
-      if(this.titanUnlocked) this.shipTier = Math.max(this.shipTier, 3);
       if(this.wave % 4 === 0){ this.spawnBoss(); return; }
 
       const rows = Math.min(5, 2 + Math.ceil(this.wave/2));
@@ -290,6 +284,34 @@ function createInvaders(meta){
           this.addAlien(key, ox + c*gapX, oy + r*gapY);
         }
       }
+    },
+    upgradeShip(){
+      this.shipTier++;
+      this.flash = 0.5; this.shake = 0.45;
+      this.score += 80;
+      if(this.shipTier === 2){
+        this.shipName = 'TITÃ';
+        this.maxWeapon = 5; this.weaponLvl = Math.min(5, this.weaponLvl + 1);
+        this.shield = Math.min(3, this.shield + 2);
+        this.drones = Math.min(3, this.drones + 1);
+        this.maxLives = 8; this.lives = Math.min(this.maxLives, this.lives + 1);
+        this.msg = 'NOVA NAVE: TITÃ · R = PULSO EMP!'; this.msgT = 3.2;
+      } else if(this.shipTier === 3){
+        this.shipName = 'FÊNIX';
+        this.maxWeapon = 6; this.weaponLvl = 5;
+        this.drones = Math.min(3, this.drones + 1);
+        this.shield = Math.min(3, this.shield + 1);
+        this.lives = Math.min(this.maxLives, this.lives + 1);
+        this.reviveUsed = false;
+        this.msg = 'NOVA NAVE: FÊNIX · F = CHUVA DE MÍSSEIS · RENASCE 1x'; this.msgT = 3.4;
+      } else {
+        this.shipName = 'SIGMA';
+        this.maxWeapon = 6; this.weaponLvl = 6;
+        this.drones = 3; this.shield = 3;
+        this.maxLives = 9; this.lives = Math.min(this.maxLives, this.lives + 2);
+        this.msg = 'NAVE SIGMA · V = NOVA DESTRUIDORA!'; this.msgT = 3.4;
+      }
+      this.fx.push({ x:this.px, y:shipY-20, t:0.9, color:'#ffd166' });
     },
     addAlien(key, x, y){
       const base = alienTypes[key];
@@ -348,30 +370,40 @@ function createInvaders(meta){
       if(this.invuln > 0 || !this.running) return;
       if(this.shield > 0){
         this.shield--;
-        this.invuln = 0.9; this.flash = 0.28;
-        this.msg = 'ESCUDO QUEBROU!'; this.msgT = 0.8;
+        this.invuln = 1.1; this.flash = 0.28;
+        this.msg = 'ESCUDO ABSORVEU!'; this.msgT = 0.8;
         return;
       }
       this.lives--;
-      this.invuln = 1.6; this.flash = 0.45; this.shake = 0.35;
-      this.msg = 'ATINGIDO!'; this.msgT = 0.9;
+      this.invuln = 2.1; this.flash = 0.45; this.shake = 0.35;
+      if(this.lives <= 0 && this.shipTier >= 3 && !this.reviveUsed){
+        this.reviveUsed = true;
+        this.lives = 3;
+        this.shield = 2;
+        this.ebullets = [];
+        this.flash = 0.7; this.shake = 0.6;
+        this.msg = 'FÊNIX RENASCEU! VIDAS RESTAURADAS'; this.msgT = 2.2;
+        return;
+      }
+      this.msg = this.lives > 0 ? 'ATINGIDO! RESTAM ' + this.lives : 'NAVE DESTRUÍDA!';
+      this.msgT = 1.0;
       if(this.lives <= 0) finishGame();
     },
     applyDrop(type){
       if(type === 'gun'){
-        if(this.weaponLvl < 4){ this.weaponLvl++; this.msg = 'ARMA NÍVEL ' + this.weaponLvl + '!'; }
+        if(this.weaponLvl < this.maxWeapon){ this.weaponLvl++; this.msg = 'ARMA NÍVEL ' + this.weaponLvl + '!'; }
         else { this.score += 8; this.msg = 'ARMA NO MÁXIMO +8'; }
       } else if(type === 'shield'){
-        this.shield = Math.min(2, this.shield + 1);
+        this.shield = Math.min(3, this.shield + 1);
         this.msg = 'ESCUDO +1';
       } else if(type === 'rapid'){
-        this.rapidT = Math.max(this.rapidT, 9);
-        this.msg = 'TIRO RÁPIDO 9s';
+        this.rapidT = Math.max(this.rapidT, 12);
+        this.msg = 'TIRO RÁPIDO 12s';
       } else if(type === 'heal'){
-        if(this.lives < 5){ this.lives++; this.msg = 'VIDA +1'; }
+        if(this.lives < this.maxLives){ this.lives++; this.msg = 'VIDA +1'; }
         else { this.score += 8; this.msg = 'VIDA CHEIA +8'; }
       } else if(type === 'drone'){
-        if(this.drones < 2){ this.drones++; this.msg = 'DRONE ALIADO +1'; }
+        if(this.drones < 3){ this.drones++; this.msg = 'DRONE ALIADO +1'; }
         else { this.score += 10; this.msg = 'DRONE EXTRA +10'; }
       } else if(type === 'slow'){
         this.slowT = Math.max(this.slowT, 6);
@@ -395,6 +427,9 @@ function createInvaders(meta){
       if(this.fireCd > 0) this.fireCd -= dt;
       if(this.cannonCd > 0) this.cannonCd -= dt;
       if(this.missileCd > 0) this.missileCd -= dt;
+      if(this.pulseCd > 0) this.pulseCd -= dt;
+      if(this.rainCd > 0) this.rainCd -= dt;
+      if(this.novaCd > 0) this.novaCd -= dt;
       if(this.rapidT > 0) this.rapidT -= dt;
       if(this.slowT > 0) this.slowT -= dt;
       if(this.flash > 0) this.flash -= dt;
@@ -406,7 +441,7 @@ function createInvaders(meta){
       this.px = Math.max(34, Math.min(W-34, this.px));
 
       // upgrades automáticos conforme as ondas avançam
-      const autoLvl = Math.min(4, 1 + Math.floor((this.wave-1)/3));
+      const autoLvl = Math.min(this.maxWeapon, 1 + Math.floor((this.wave-1)/3));
       if(autoLvl > this.weaponLvl){
         this.weaponLvl = autoLvl;
         this.msg = 'NAVE EVOLUIU · NÍVEL ' + autoLvl; this.msgT = 1.2;
@@ -610,6 +645,8 @@ function createInvaders(meta){
       }
       this.specials = this.specials.filter(s => s.t < s.max + 0.3);
 
+      if(this.boss && this.boss.hp <= 0) this.killBoss();
+
       this.aliens = this.aliens.filter(a => !a.dead);
 
       if(!this.aliens.length && !this.boss){
@@ -740,6 +777,25 @@ function createInvaders(meta){
             ctx.beginPath(); ctx.arc(s.tx, s.ty, 12 + e*54, 0, Math.PI*2); ctx.stroke();
             ctx.restore();
           }
+        } else if(s.kind === 'emp'){
+          const k = Math.min(1, s.t / s.max);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - k);
+          ctx.strokeStyle = '#00e0ff'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(s.x, s.y, 30 + k*300, 0, Math.PI*2); ctx.stroke();
+          ctx.strokeStyle = '#b6ff3d'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(s.x, s.y, 14 + k*220, 0, Math.PI*2); ctx.stroke();
+          ctx.restore();
+        } else if(s.kind === 'nova'){
+          const k = Math.min(1, s.t / s.max);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - k);
+          const ng = ctx.createRadialGradient(s.x, s.y, 5, s.x, s.y, 60 + k*340);
+          ng.addColorStop(0,'#fff8d0'); ng.addColorStop(.35,'#ffd166');
+          ng.addColorStop(.7,'#ff6a00'); ng.addColorStop(1,'rgba(120,20,0,0)');
+          ctx.fillStyle = ng;
+          ctx.beginPath(); ctx.arc(s.x, s.y, 60 + k*340, 0, Math.PI*2); ctx.fill();
+          ctx.restore();
         }
       }
 
@@ -906,6 +962,34 @@ function createInvaders(meta){
         ctx.fillText('TIRO RÁPIDO ' + Math.ceil(this.rapidT) + 's', 315, 82);
       }
 
+      // nave atual + poderes desbloqueados
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffd166'; ctx.font = 'bold 11px Segoe UI, Arial';
+      ctx.fillText('NAVE ' + this.shipName, 20, 124);
+      ctx.font = 'bold 9px Segoe UI, Arial';
+      let px = 20;
+      const chips = [['Q CANHÃO', this.cannonCd, this.cannonMax, '#00e0ff', true]];
+      if(this.shipTier >= 2) chips.push(['R EMP', this.pulseCd, this.pulseMax, '#b6ff3d', true]);
+      chips.push(['E MÍSSIL', this.missileCd, this.missileMax, '#ff9f3b', true]);
+      if(this.shipTier >= 3) chips.push(['F CHUVA', this.rainCd, this.rainMax, '#ff4f8b', true]);
+      if(this.shipTier >= 4) chips.push(['V NOVA', this.novaCd, this.novaMax, '#ffd166', true]);
+      for(const c of chips){
+        const ready = c[1] <= 0;
+        ctx.fillStyle = ready ? c[3] : 'rgba(160,170,200,.55)';
+        ctx.fillText(c[0], px, 138);
+        if(!ready){
+          ctx.fillStyle = 'rgba(255,255,255,.18)';
+          ctx.fillRect(px, 141, 44, 2);
+          ctx.fillStyle = c[3];
+          ctx.fillRect(px, 141, 44 * (1 - c[1]/c[2]), 2);
+        }
+        px += ctx.measureText(c[0]).width + 12;
+      }
+      if(this.shipTier < 4){
+        ctx.fillStyle = 'rgba(200,210,255,.5)';
+        ctx.fillText('PRÓXIMA NAVE NA ONDA ' + (Math.floor(this.wave/10)+1)*10, W-190, 124);
+      }
+
       if(this.waveMsgT > 0){
         const a = Math.min(1, this.waveMsgT*2);
         ctx.globalAlpha = a;
@@ -981,6 +1065,70 @@ function createInvaders(meta){
         this.boss.hp -= 15; this.boss.hit = 0.3; this.score += 8;
       }
     },
+    pulseEMP(){
+      if(!this.running || this.shipTier < 2 || this.pulseCd > 0) return;
+      this.pulseCd = this.pulseMax;
+      this.flash = 0.55; this.shake = 0.5;
+      this.ebullets = [];
+      this.msg = 'PULSO EMP · TIROS INIMIGOS APAGADOS!'; this.msgT = 1.6;
+      this.specials.push({ kind:'emp', x:this.px, y:shipY-20, t:0, max:0.7 });
+      this.damageAll(2, 7);
+    },
+    missileRain(){
+      if(!this.running || this.shipTier < 3 || this.rainCd > 0) return;
+      this.rainCd = this.rainMax;
+      this.flash = 0.4; this.shake = 0.45;
+      this.msg = 'CHUVA DE MÍSSEIS!'; this.msgT = 1.5;
+      const targets = this.aliens.slice(0, 8);
+      if(this.boss) targets.push(this.boss);
+      for(const tg of targets){
+        this.specials.push({
+          kind:'missile', x:this.px, y:shipY-8, sx:this.px, sy:shipY-8,
+          tx: tg.x, ty: tg.y, t:0, max:0.45, done:false
+        });
+      }
+      if(!targets.length){
+        this.specials.push({
+          kind:'missile', x:this.px, y:shipY-8, sx:this.px, sy:shipY-8,
+          tx:this.px, ty:140, t:0, max:0.45, done:false
+        });
+      }
+    },
+    novaBlast(){
+      if(!this.running || this.shipTier < 4 || this.novaCd > 0) return;
+      this.novaCd = this.novaMax;
+      this.flash = 0.7; this.shake = 0.65;
+      this.ebullets = [];
+      this.msg = 'NOVA DESTRUIDORA!'; this.msgT = 1.8;
+      this.specials.push({ kind:'nova', x:this.px, y:shipY-40, t:0, max:1.0 });
+      this.damageAll(12, 32);
+      if(this.lives < this.maxLives) this.lives++;
+    },
+    damageAll(dmg, bossDmg){
+      for(const a of this.aliens){
+        a.hp -= dmg; a.hit = 0.3;
+        this.fx.push({ x:a.x, y:a.y, t:0.5, color:'#ffd166' });
+        if(a.hp <= 0){
+          a.dead = true; this.kills++; this.score += a.score;
+          if(Math.random() < 0.12) this.addDrop(a.x, a.y);
+        }
+      }
+      if(this.boss){
+        this.boss.hp -= bossDmg; this.boss.hit = 0.4;
+        this.score += bossDmg;
+      }
+    },
+    killBoss(){
+      const boss = this.boss;
+      if(!boss) return;
+      this.score += 25 + this.wave*3;
+      this.fx.push({ x:boss.x, y:boss.y, t:0.9, color:'#ffd166' });
+      this.flash = 0.5; this.shake = 0.5;
+      this.addDrop(boss.x-28, boss.y, 'gun');
+      this.addDrop(boss.x+28, boss.y, 'heal');
+      this.boss = null;
+      this.msg = 'CHEFE DESTRUÍDO!'; this.msgT = 1.4;
+    },
     click(x){
       this.targetX = Math.max(34, Math.min(W-34, x));
       this.shoot();
@@ -991,7 +1139,10 @@ function createInvaders(meta){
       if(code === 'ArrowRight' || code === 'KeyD'){ this.targetX = Math.min(W-34, this.targetX+46); return true; }
       if(code === 'Space' || code === 'ArrowUp'){ this.shoot(); return true; }
       if(code === 'KeyQ' || code === 'Digit1'){ this.fireCannon(); return true; }
-      if(code === 'KeyE' || code === 'Digit2' || code === 'KeyF'){ this.fireMissile(); return true; }
+      if(code === 'KeyE' || code === 'Digit2'){ this.fireMissile(); return true; }
+      if(code === 'KeyR' || code === 'Digit3'){ this.pulseEMP(); return true; }
+      if(code === 'KeyF' || code === 'KeyT' || code === 'Digit4'){ this.missileRain(); return true; }
+      if(code === 'KeyV' || code === 'Digit5'){ this.novaBlast(); return true; }
       return false;
     },
     overText(){

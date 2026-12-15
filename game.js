@@ -7,7 +7,7 @@ const GAMES = [
    opts:{theme:"lava", hudUnit:"m", desc:"Corra e pule os blocos de lava, colete brasas para ganhar metros. A velocidade aumenta sem parar.", over:"💥 Você caiu na lava!", obs:["#ffd166","#ff7b00","#b30000"]}},
 
   {id:2, title:"Mansão Sombria", cat:"Horror", emoji:"👻", g:"linear-gradient(135deg,#3a1c71,#0f0c29)", players:"96 mil", rating:5, tag:"JOGÁVEL", engine:"shooter",
-   opts:{emoji:"👻", hudUnit:"abates", desc:"Mova o caçador pela mansão, ilumine os cantos e atire nos fantasmas antes que eles te alcancem. 3 vidas.", over:"👻 A mansão te pegou!"}},
+   opts:{emoji:"👻", hudUnit:"abates", desc:"Mova o caçador, ilumine a mansão e elimine fantasmas. A lanterna recarrega a cada abate, a bússola aponta o objetivo e a estrela dá tiro triplo. 5 vidas.", over:"👻 A mansão te pegou!"}},
 
   {id:3, title:"Corrida Neon", cat:"Corrida", emoji:"🏎️", g:"linear-gradient(135deg,#00c6ff,#0072ff)", players:"84 mil", rating:4, tag:"JOGÁVEL", engine:"race",
    opts:{sky:"#071019", road:"#0d2033", border:"#00e0ff", car:"#2f7df6", hudUnit:"pts", desc:"Desvie dos carros, colete cristais para encher o nitro e acelere. Você tem 3 vidas.", over:"💥 Batida!"}},
@@ -34,7 +34,7 @@ const GAMES = [
    opts:{hudUnit:"comidas", desc:"Coma os núcleos neon e cresça. Não bata nas paredes nem na própria cauda. 3 vidas.", over:"💥 A serpente se enrolou!"}},
 
   {id:11, title:"Invasão Alien", cat:"Arcade", emoji:"🛸", g:"linear-gradient(135deg,#141e30,#243b55)", players:"28 mil", rating:4, tag:"JOGÁVEL", engine:"invaders",
-   opts:{hudUnit:"abates", desc:"Sobreviva às ondas sem cronômetro: cada nível traz aliens mais fortes. Evolua a nave, colete melhorias e use a sua skin de nave.", over:"🛸 A Terra foi invadida!"}},
+   opts:{hudUnit:"abates", desc:"Sobreviva às ondas: 5 vidas, escudo inicial e tiro automático. A cada 10 ondas você ganha uma nave nova (Titã, Fênix e Sigma) com poderes próprios: R pulso EMP, F chuva de mísseis e V nova.", over:"🛸 A Terra foi invadida!"}},
 
   {id:12, title:"Torre Infinita", cat:"Arcade", emoji:"🗼", g:"linear-gradient(135deg,#ff6a00,#ee0979)", players:"21 mil", rating:4, tag:"JOGÁVEL", engine:"tower",
    opts:{hudUnit:"andares", desc:"Solte cada bloco no lugar certo e suba a torre. Acertos perfeitos valem bônus. 3 vidas.", over:"🏚️ A torre desabou!"}},
@@ -64,7 +64,7 @@ const GAMES = [
    opts:{hudUnit:"pousos", desc:"Pouse devagar, colete combustível e estrelas, desvie de asteroides e descubra plataformas secretas. 3 vidas.", over:"💥 A nave explodiu!"}},
 
   {id:21, title:"Guardião do Castelo", cat:"Estratégia", emoji:"🏰", g:"linear-gradient(135deg,#0b2138,#ffd166)", players:"—", rating:5, tag:"NOVO", engine:"castle",
-   opts:{hudUnit:"pts", desc:"Defenda o portão do castelo sem cronômetro. Cada abate rende moedas do castelo: compre arco, besta, cajado de mago e canhão. Sobreviva às hordas e aos chefes.", over:"🏰 O castelo foi tomado!"}},
+   opts:{hudUnit:"pts", desc:"Defenda o portão sem cronômetro. Compre arco, besta, cajado, canhão, metralhadora e cajado do trovão. Cada arma tem um especial devastador (bola de fogo, bola de canhão gigante, rajada e raio em cadeia). A carteira zera a cada partida.", over:"🏰 O castelo foi tomado!"}},
 
   {id:22, title:"Pesca Congelada", cat:"Aventura", emoji:"🎣", g:"linear-gradient(135deg,#4fd8ff,#0a6a8a)", players:"—", rating:5, tag:"NOVO", engine:"fishing",
    opts:{hudUnit:"pts", desc:"Pesque no lago congelado, enfrente tubarões em mini-jogos e tente o azar de fisgar a raríssima Mega Baleia, que libera uma skin exclusiva.", over:"🧊 O lago congelou!"}},
@@ -79,10 +79,13 @@ const GAMES = [
    opts:{hudUnit:"m", desc:"Pilote o foguete do Tião por uma caverna neon. Toque ESPAÇO para dar impulso, desvie das minas e colete estrelas. 3 vidas e 75 segundos.", over:"🚀 O foguete explodiu!"}},
 
   {id:26, title:"Braço de Ferro", cat:"Ação", emoji:"💪", g:"linear-gradient(135deg,#ff512f,#ffd166)", players:"—", rating:5, tag:"NOVO", engine:"arm",
-   opts:{hudUnit:"vitórias", desc:"Dispute a queda de braço contra o Rival. Aperte ESPAÇO ou toque sem parar: se você parar, ele empurra de volta e você perde a rodada. Vença 3 rounds para ganhar o cinturão.", over:"💪 O rival venceu a queda de braço!"}},
+   opts:{hudUnit:"vitórias", desc:"Dispute a queda de braço contra o Rival. Aperte ESPAÇO ou toque sem parar: se você parar, ele empurra de volta. Você tem 5 vidas, cada toque vale mais e o rival empurra menos: segure a barra no seu lado o máximo que puder.", over:"💪 O rival venceu a queda de braço!"}},
 
   {id:27, title:"Downhill do Tião", cat:"Corrida", emoji:"🚵", g:"linear-gradient(135deg,#f2994a,#2f80ed)", players:"—", rating:5, tag:"NOVO", engine:"bmx",
-   opts:{hudUnit:"m", desc:"Desça a montanha de bicicleta: acelere, pule pedras e troncos, colete moedas e faça manobras no ar. Corrida em side-scroll, bem diferente da Corrida Neon.", over:"🚵 O Tião capotou na descida!"}}
+   opts:{hudUnit:"m", desc:"Desça a montanha de bicicleta: acelere, pule pedras e troncos, colete moedas e faça manobras no ar. Corrida em side-scroll, bem diferente da Corrida Neon.", over:"🚵 O Tião capotou na descida!"}},
+
+  {id:28, title:"Torre do Tião", cat:"Estratégia", emoji:"🏰", g:"linear-gradient(135deg,#123d2a,#b6ff3d)", players:"—", rating:5, tag:"NOVO", engine:"pixeltd",
+   opts:{hudUnit:"pts", desc:"Tower defense em pixel art: construa arqueiros, canhões, torres de gelo e tesla ao lado do caminho, melhore cada torre e segure 20 ondas de zumbis. Clique direito vende a torre.", over:"🧟 Os zumbis tomaram o reino!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */
@@ -152,7 +155,7 @@ const COIN_MUL = {
   9:2.00, 10:2.20, 11:1.45, 12:2.40, 13:2.40, 14:2.20, 15:1.60,
   16:1.35, 17:1.80, 18:2.40, 19:1.40, 20:1.40,
   21:1.55, 22:1.65, 23:1.50, 24:2.10, 25:0.42,
-  26:1.35, 27:0.48
+  26:1.35, 27:0.48, 28:1.45
 };
 
 function calculateCoins(game){

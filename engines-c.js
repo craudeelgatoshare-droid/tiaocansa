@@ -20,16 +20,17 @@ function createShooter(meta){
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.time = 95; this.lives = 3; this.invuln = 0; this.shootCd = 0;
+      this.time = 180; this.timeMax = 180; this.lives = 5; this.maxLives = 6;
+      this.invuln = 0; this.shootCd = 0; this.spreadT = 0;
       this.player = { x: W/2, y: H-96, r: 15 };
       this.targetX = W/2; this.targetY = H-96; this.aimX = W/2; this.aimY = 100;
       this.ghosts = []; this.bullets = []; this.fx = []; this.drops = [];
       this.spawnT = 0.55; this.wave = 1; this.kills = 0;
       this.combo = 0; this.bestCombo = 0; this.comboT = 0;
       this.keys = []; this.keysGot = 0; this.keysNeed = 3;
-      this.guardianT = 5; this.portal = null; this.escaped = false;
+      this.guardianT = 4.5; this.portal = null; this.escaped = false;
       this.baseOver = o.over; this.overTitle = o.over;
-      this.flash = 0; this.shake = 0; this.msg = 'ACHE AS 3 CHAVES!'; this.msgT = 2.4;
+      this.flash = 0; this.shake = 0; this.msg = 'ACHE AS 3 CHAVES DOS GUARDIÕES!'; this.msgT = 3;
       this.holding = false; this.autoT = 0.2;
       this.spawnGhost(); this.spawnGhost();
     },
@@ -71,7 +72,7 @@ function createShooter(meta){
     shootAt(x, y){
       if(!this.running || this.shootCd > 0) return;
       // assistência de mira: encaixa no fantasma mais próximo do clique
-      let best = null, bd = 48;
+      let best = null, bd = 64;
       for(const g of this.ghosts){
         const d = Math.hypot(x-g.x, y-g.y);
         if(d < bd){ bd = d; best = g; }
@@ -80,23 +81,34 @@ function createShooter(meta){
       const p = this.player;
       let dx = x - p.x, dy = y - p.y;
       const d = Math.hypot(dx, dy) || 1;
-      this.bullets.push({ x:p.x, y:p.y-4, vx:dx/d*720, vy:dy/d*720, life:1.2 });
-      this.shootCd = 0.15;
+      const baseAng = Math.atan2(dy, dx);
+      if(this.spreadT > 0){
+        for(const off of [-0.16, 0, 0.16]){
+          const a = baseAng + off;
+          this.bullets.push({ x:p.x, y:p.y-4, vx:Math.cos(a)*720, vy:Math.sin(a)*720, life:1.2 });
+        }
+      } else {
+        this.bullets.push({ x:p.x, y:p.y-4, vx:dx/d*720, vy:dy/d*720, life:1.2 });
+      }
+      this.shootCd = this.spreadT > 0 ? 0.13 : 0.15;
       this.aimX = x; this.aimY = y;
     },
     hurt(){
       if(this.invuln > 0 || !this.running) return;
       this.lives--;
-      this.invuln = 1.4;
+      this.invuln = 2.4;
       this.flash = 0.45; this.shake = 0.4;
+      this.msg = this.lives > 0 ? 'CUIDADO! RESTAM ' + this.lives + ' VIDAS' : 'A MANSÃO TE PEGOU!';
+      this.msgT = 1.2;
       this.player.x = W/2; this.player.y = H-96;
       this.targetX = this.player.x; this.targetY = this.player.y;
-      this.ghosts = this.ghosts.filter(g => Math.hypot(g.x-this.player.x, g.y-this.player.y) > 120);
+      this.ghosts = this.ghosts.filter(g => Math.hypot(g.x-this.player.x, g.y-this.player.y) > 150);
       if(this.lives <= 0) finishGame();
     },
     update(dt){
-      this.t += dt; this.time -= dt;
-      if(this.time <= 0){ finishGame(); return; }
+      this.t += dt;
+      this.time = Math.max(0, this.time - dt*1.2);
+      if(this.spreadT > 0) this.spreadT -= dt;
       if(this.shootCd > 0) this.shootCd -= dt;
       if(this.invuln > 0) this.invuln -= dt;
       if(this.flash > 0) this.flash -= dt;
@@ -127,7 +139,7 @@ function createShooter(meta){
       this.spawnT -= dt;
       if(this.spawnT <= 0){
         this.spawnGhost();
-        this.spawnT = Math.max(0.24, 0.92 - (95-this.time)*0.010 - this.wave*0.022);
+        this.spawnT = Math.max(0.26, 0.95 - this.t*0.006 - this.wave*0.03);
       }
       // guardião com chave
       if(this.keysGot < this.keysNeed && !this.portal){
@@ -178,6 +190,7 @@ function createShooter(meta){
               this.bestCombo = Math.max(this.bestCombo, this.combo);
               this.comboT = 1.3;
               this.score += g.score + Math.floor(this.combo/4);
+              this.time = Math.min(this.timeMax, this.time + 4);
               this.fx.push({ x:g.x, y:g.y, t:0.5, color:'#ffd166' });
               if(g.guardian){
                 this.keys.push({ x:g.x, y:g.y, ph:Math.random()*7, t:0 });
@@ -196,11 +209,13 @@ function createShooter(meta){
         if(Math.hypot(d.x-p.x, d.y-p.y) < 34){
           d.dead = true;
           if(d.type === 'heart'){
-            if(this.lives < 3){ this.lives++; this.msg = '+1 VIDA'; }
+            if(this.lives < this.maxLives){ this.lives++; this.msg = '+1 VIDA'; }
             else this.score += 8;
           } else {
             this.score += 12;
-            this.msg = 'ESTRELA +12';
+            this.spreadT = Math.max(this.spreadT, 6);
+            this.time = Math.min(this.timeMax, this.time + 30);
+            this.msg = 'ESTRELA: TIRO TRIPLO 6s';
           }
           this.msgT = 0.8;
           this.fx.push({ x:d.x, y:d.y, t:0.5, color:'#b6ff3d' });
@@ -233,7 +248,7 @@ function createShooter(meta){
         this.portal.ph += dt;
         if(Math.hypot(this.portal.x-p.x, this.portal.y-p.y) < this.portal.r + 16){
           this.escaped = true;
-          this.score += 120;
+          this.score += 120 + Math.round(this.time*2);
           this.overTitle = '🏰 VOCÊ ESCAPOU DA MANSÃO SOMBRIA!';
           finishGame(); return;
         }
@@ -289,13 +304,30 @@ function createShooter(meta){
       ctx.beginPath(); ctx.arc(52, 246, 5, 0, Math.PI*2); ctx.fill();
       ctx.beginPath(); ctx.arc(W-56, 246, 5, 0, Math.PI*2); ctx.fill();
 
-      // escuridão com lanterna
+      // escuridão com lanterna (raio depende da bateria)
       const p = this.player;
-      const light = ctx.createRadialGradient(p.x, p.y, 38, p.x, p.y, 235);
+      const batteryK = 0.55 + 0.45 * (this.time / this.timeMax);
+      const lightR = 190 + 100 * batteryK;
+      const flicker = 1 + Math.sin(this.t*17)*0.012 + Math.sin(this.t*7.3)*0.02;
+      const light = ctx.createRadialGradient(p.x, p.y, 30, p.x, p.y, lightR*flicker);
       light.addColorStop(0, 'rgba(0,0,0,0)');
-      light.addColorStop(.62, 'rgba(3,4,10,.28)');
-      light.addColorStop(1, 'rgba(3,4,10,.72)');
+      light.addColorStop(.55, 'rgba(3,4,10,.22)');
+      light.addColorStop(1, 'rgba(3,4,10,.78)');
       ctx.fillStyle = light; ctx.fillRect(0, 0, W, H);
+
+      // feixe da lanterna na direção da mira
+      const beamAng = Math.atan2(this.aimY-p.y, this.aimX-p.x);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(beamAng);
+      const beam = ctx.createLinearGradient(0, 0, 260, 0);
+      beam.addColorStop(0, 'rgba(255,240,190,.16)');
+      beam.addColorStop(1, 'rgba(255,240,190,0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(0, -10); ctx.lineTo(260, -74); ctx.lineTo(260, 74); ctx.lineTo(0, 10); ctx.closePath();
+      ctx.fill();
+      ctx.restore();
 
       // portal de fuga
       if(this.portal){
@@ -522,6 +554,37 @@ function createShooter(meta){
       ctx.beginPath(); ctx.arc(ax, ay, 1.8, 0, Math.PI*2); ctx.fill();
       ctx.restore();
 
+      // bússola: aponta para o objetivo atual
+      let obj = null;
+      if(this.portal) obj = this.portal;
+      else if(this.keys.length) obj = this.keys[0];
+      else {
+        let bd = 1e9;
+        for(const g of this.ghosts){
+          if(!g.guardian) continue;
+          const d = Math.hypot(g.x-p.x, g.y-p.y);
+          if(d < bd){ bd = d; obj = g; }
+        }
+      }
+      if(obj){
+        const ang = Math.atan2(obj.y-p.y, obj.x-p.x);
+        const dist = Math.round(Math.hypot(obj.x-p.x, obj.y-p.y));
+        ctx.save();
+        ctx.translate(p.x, p.y - 56);
+        ctx.rotate(ang);
+        ctx.fillStyle = this.portal ? '#b6ff3d' : '#ffd166';
+        ctx.shadowColor = this.portal ? '#b6ff3d' : '#ffd166';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(11, 0); ctx.lineTo(-6, -6); ctx.lineTo(-3, 0); ctx.lineTo(-6, 6);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = this.portal ? '#b6ff3d' : '#ffd166';
+        ctx.font = 'bold 8px Segoe UI, Arial'; ctx.textAlign = 'center';
+        ctx.fillText((this.portal ? 'PORTAL ' : obj.guardian ? 'GUARDIÃO ' : 'CHAVE ') + dist + 'm', p.x, p.y - 64);
+        ctx.textAlign = 'left';
+      }
+
       // efeitos
       for(const fx of this.fx){
         const k = 1 - fx.t / 0.5;
@@ -533,16 +596,20 @@ function createShooter(meta){
 
       // HUD
       ctx.font = '16px Segoe UI, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#ff4f7e';
-      for(let i=0;i<3;i++){
+      for(let i=0;i<this.maxLives;i++){
         drawHeartIcon(26 + i*22, 66, 8, '#ff4f7e', i < this.lives ? 1 : 0.22);
       }
+      const timeK = Math.max(0, this.time / this.timeMax);
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(200, 22, 220, 10);
-      ctx.fillStyle = this.time < 10 ? '#ff3d3d' : this.portal ? '#b6ff3d' : '#00e0ff';
-      ctx.fillRect(200, 22, 220 * Math.max(0,this.time)/95, 10);
+      ctx.fillStyle = timeK < 0.25 ? '#ff9f3b' : this.portal ? '#b6ff3d' : '#ffd166';
+      ctx.fillRect(200, 22, 220 * timeK, 10);
       ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 13px Segoe UI, Arial';
       ctx.textAlign = 'center';
-      ctx.fillText(Math.ceil(Math.max(0,this.time)) + 's · ONDA ' + this.wave, 310, 52);
+      ctx.fillText('LANTERNA ' + Math.ceil(this.time) + ' · ONDA ' + this.wave, 310, 52);
+      if(this.spreadT > 0){
+        ctx.fillStyle = '#b6ff3d'; ctx.font = 'bold 10px Segoe UI, Arial';
+        ctx.fillText('TIRO TRIPLO ' + Math.ceil(this.spreadT) + 's', 310, 68);
+      }
       // objetivo: chaves
       ctx.fillStyle = '#ffd166'; ctx.font = 'bold 12px Segoe UI, Arial';
       ctx.fillText(this.portal ? 'VÁ ATÉ O PORTAL!' : 'CHAVES ' + this.keysGot + '/' + this.keysNeed, W-116, 84);

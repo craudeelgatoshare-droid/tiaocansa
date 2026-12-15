@@ -24,18 +24,18 @@ function rrect(x, y, w, h, r){
 
 /* ---------------- GUARDIÃO DO CASTELO ---------------- */
 const CASTLE_ARSENAL = [
-  { id:'arco',   name:'Arco',        cost:0,   color:'#b6ff3d', icon:'bow',
-    desc:'Flecha tripla no clique. O arco de sempre do Tião.' },
-  { id:'besta',  name:'Besta Dupla', cost:40,  color:'#00e0ff', icon:'crossbow',
-    desc:'Dois virote(s) pesados que atravessam 1 inimigo.' },
-  { id:'cajado', name:'Cajado Mago', cost:90,  color:'#b48cff', icon:'staff',
-    desc:'Orbe mágico que perfura e CONGELA os bichos.' },
-  { id:'canhao', name:'Canhão',      cost:150, color:'#ff9f3b', icon:'cannon',
-    desc:'Bomba pesada com dano em área. Melhorado: mais dano, alcance e explosão.' },
-  { id:'muro',   name:'Muro',        cost:70,  color:'#c9d4e8', icon:'wall',
-    desc:'Clique para erguer uma barreira que segura os inimigos. Custa 20 moedas.' },
-  { id:'deposito', name:'Depósito',  cost:120, color:'#ffd166', icon:'deposit',
-    desc:'Clique para construir um depósito que farma moedas do castelo. Custa 30 moedas.' }
+  { id:'arco',   name:'Arco',          cost:0,   color:'#b6ff3d', icon:'bow',
+    desc:'Flecha tripla no clique especial. O arco de sempre do Tião.' },
+  { id:'besta',  name:'Besta Dupla',   cost:35,  color:'#00e0ff', icon:'crossbow',
+    desc:'Virotes pesados que atravessam inimigos. Especial: rajada de 3 virotes.' },
+  { id:'cajado', name:'Cajado Mago',   cost:80,  color:'#b48cff', icon:'staff',
+    desc:'Orbe que congela. ESPECIAL: BOLA DE FOGO GIGANTE com explosão em área.' },
+  { id:'canhao', name:'Canhão',        cost:140, color:'#ff9f3b', icon:'cannon',
+    desc:'Bomba em área. ESPECIAL: BOLA DE CANHÃO GIGANTE que devasta a horda.' },
+  { id:'metralha', name:'Metralhadora', cost:200, color:'#ffd166', icon:'gatling',
+    desc:'Nova arma! Rajada contínua de projéteis. Especial: chuva de balas.' },
+  { id:'trovao', name:'Cajado do Trovão', cost:260, color:'#7fd8ff', icon:'thunder',
+    desc:'Nova arma! Raios em cadeia. Especial: tempestade que salta entre 6 inimigos.' }
 ];
 
 function castleWalletKey(){ return 'tiao_castle_coins_v1'; }
@@ -176,46 +176,67 @@ function createCastle(meta){
     ctx.translate(x, y);
     ctx.scale(scale || 1, scale || 1);
     ctx.strokeStyle = color; ctx.fillStyle = color;
-    ctx.lineWidth = 2.4; ctx.lineCap = 'round';
-    if(id === 'arco'){
+    ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if(id === 'bow'){
       ctx.beginPath(); ctx.arc(-2, 0, 12, -1.1, 1.1); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(3, -10.6); ctx.lineTo(3, 10.6); ctx.stroke();
       ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(14, 0); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(9, -3); ctx.lineTo(9, 3); ctx.closePath(); ctx.fill();
-    } else if(id === 'besta'){
-      ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(8, 0); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-4, -10); ctx.quadraticCurveTo(-14, 0, -4, 10); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-4, -10); ctx.lineTo(-4, 10); ctx.stroke();
-      ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(14, 0); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(9, -3); ctx.lineTo(9, 3); ctx.closePath(); ctx.fill();
-    } else if(id === 'cajado'){
+    } else if(id === 'crossbow'){
+      // corpo da besta
       ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(-8, 13); ctx.lineTo(6, -8); ctx.stroke();
-      ctx.beginPath(); ctx.arc(8, -11, 6, 0, Math.PI*2);
+      ctx.beginPath(); ctx.moveTo(-13, 3); ctx.lineTo(9, 3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-13, 3); ctx.lineTo(-6, 9); ctx.stroke();
+      // arco curvado
+      ctx.beginPath(); ctx.moveTo(2, -12); ctx.quadraticCurveTo(-8, 2, 2, 14); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(2, -12); ctx.lineTo(2, 14); ctx.stroke();
+      // virote
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(-9, -2); ctx.lineTo(15, -2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(15, -2); ctx.lineTo(10, -5); ctx.lineTo(10, 1); ctx.closePath(); ctx.fill();
+    } else if(id === 'staff'){
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-9, 14); ctx.lineTo(5, -6); ctx.stroke();
+      ctx.beginPath(); ctx.arc(8, -10, 6, 0, Math.PI*2);
       ctx.fillStyle = 'rgba(180,140,255,.35)'; ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#f0e6ff';
-      ctx.beginPath(); ctx.arc(8, -11, 2.2, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(8, -10, 2.2, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = color;
-      for(const p of [[-3,-15],[16,-4],[15,-18]]) { ctx.fillRect(p[0], p[1], 2, 2); }
-    } else if(id === 'wall'){
-      for(let i=0;i<3;i++){
-        ctx.fillStyle = i%2 ? '#8f9ab5' : color;
-        ctx.fillRect(-13, -12 + i*8, 26, 7);
-        ctx.strokeStyle = 'rgba(10,14,24,.55)'; ctx.lineWidth = 1;
-        ctx.strokeRect(-13, -12 + i*8, 26, 7);
-      }
-      ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(-10, -10, 3, 21);
-    } else if(id === 'deposit'){
-      ctx.fillStyle = '#3a2410'; ctx.fillRect(-13, 4, 26, 10);
-      ctx.fillStyle = color; ctx.fillRect(-15, -4, 30, 9);
-      ctx.fillStyle = '#c9a26a'; ctx.fillRect(-11, -14, 22, 9);
+      for(const p of [[-3,-14],[16,-3],[15,-17]]) { ctx.fillRect(p[0], p[1], 2, 2); }
+    } else if(id === 'cannon'){
+      // cano grosso
+      ctx.fillStyle = '#4a5470'; ctx.fillRect(-14, -6, 26, 12);
+      ctx.fillStyle = color; ctx.fillRect(6, -8, 9, 16);
+      ctx.fillStyle = '#1a1200'; ctx.beginPath(); ctx.arc(15, 0, 4, 0, Math.PI*2); ctx.fill();
+      // rodas
+      ctx.fillStyle = '#6b4a22';
+      ctx.beginPath(); ctx.arc(-10, 9, 5, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 9, 5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#2a1a08';
+      ctx.beginPath(); ctx.arc(-10, 9, 2, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 9, 2, 0, Math.PI*2); ctx.fill();
+    } else if(id === 'gatling'){
+      // metralhadora de 3 canos
+      ctx.fillStyle = '#3a4258'; ctx.fillRect(-14, -3, 20, 7);
       ctx.fillStyle = color;
-      ctx.beginPath(); ctx.arc(0, -6, 5, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#8a5a00'; ctx.font = 'bold 6px Segoe UI, Arial'; ctx.textAlign = 'center';
-      ctx.fillText('$', 0, -4);
+      ctx.fillRect(4, -9, 11, 3);
+      ctx.fillRect(4, -1.5, 12, 3);
+      ctx.fillRect(4, 6, 11, 3);
+      ctx.fillStyle = '#1a1200'; ctx.fillRect(-6, -8, 6, 16);
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath(); ctx.arc(-11, 8, 3.4, 0, Math.PI*2); ctx.fill();
+    } else if(id === 'thunder'){
+      // cajado com raio
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-9, 14); ctx.lineTo(3, -4); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(8, -17); ctx.lineTo(-2, 0); ctx.lineTo(5, 0); ctx.lineTo(0, 14);
+      ctx.lineTo(13, -4); ctx.lineTo(6, -4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f4fdff';
+      ctx.beginPath(); ctx.arc(5, -2, 2, 0, Math.PI*2); ctx.fill();
     } else {
       ctx.fillRect(-12, -6, 22, 12);
       ctx.fillStyle = 'rgba(0,0,0,.35)';
@@ -233,16 +254,16 @@ function createCastle(meta){
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'PONTOS', hudUnit: o.hudUnit || 'invasores',
     desc: o.desc,
-    ctrl: '<span class="key">mouse</span> mirar · <span class="key">clique</span> tiro especial · <span class="key">1</span>–<span class="key">6</span> comprar/equipar · clique na arma equipada remove · <span class="key">F</span> remove',
+    ctrl: '<span class="key">mouse</span> mirar · <span class="key">clique</span> ataque especial · <span class="key">1</span>–<span class="key">6</span> comprar/equipar · clique na arma equipada remove · <span class="key">F</span> remove',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
       this.elapsed = 0; this.gateHp = 16; this.maxGate = 16;
-      this.coins = castleCoinsLoad(); this.owned = castleGearLoad();
+      // carteira só desta partida: zera ao começar e ao perder
+      this.coins = 0; this.owned = ['arco'];
       this.weapon = 'arco'; this.toolMsg = ''; this.toolMsgT = 0;
       this.wave = 1; this.kills = 0; this.enemies = []; this.arrows = [];
-      this.walls = []; this.deposits = []; this.supportCd = 0;
-      this.fx = []; this.spawnT = 1.1; this.autoCd = 0.35; this.powerCd = 0;
+      this.fx = []; this.bolts = []; this.spawnT = 1.1; this.autoCd = 0.35; this.powerCd = 0;
       this.aimX = W-100; this.aimY = 300; this.msg = 'DEFENDA A TORRE!'; this.msgT = 3;
       this.flash = 0; this.shake = 0; this.waveMsgT = 0;
       this.spawnEnemy('goblin');
@@ -256,8 +277,6 @@ function createCastle(meta){
       const refund = Math.floor(def.cost*0.5);
       this.owned = this.owned.filter(w => w !== id);
       this.coins += refund;
-      castleCoinsSave(this.coins);
-      castleGearSave(this.owned);
       this.weapon = 'arco';
       this.toolMsg = def.name.toUpperCase() + ' REMOVIDA · +' + refund + ' MOEDAS';
       this.toolMsgT = 1.5;
@@ -274,8 +293,6 @@ function createCastle(meta){
         }
         this.coins -= def.cost;
         this.owned.push(id);
-        castleCoinsSave(this.coins);
-        castleGearSave(this.owned);
         this.toolMsg = def.name.toUpperCase() + ' COMPRADA!';
         this.toolMsgT = 1.4;
       }
@@ -314,44 +331,69 @@ function createCastle(meta){
       }
       const ang = Math.atan2(ty-py, tx-px);
       const w = this.weapon;
-      if(w === 'muro' || w === 'deposito'){
-        this.placeSupport(w, x, y, power);
-        return;
-      }
       if(w === 'besta'){
-        if(power){ this.fire(ang-0.10, 5, 980, { pierce:2 }); this.fire(ang, 5, 980, { pierce:2 }); this.fire(ang+0.10, 5, 980, { pierce:2 }); }
-        else this.fire(ang, 2, 900, { pierce:1 });
-      } else if(w === 'cajado'){
-        this.fire(ang, power ? 6 : 2.5, power ? 680 : 540, { pierce: power ? 6 : 2, slow:true, orb:true });
         if(power){
-          for(let i=-1;i<=1;i+=2) this.fire(ang + i*0.16, 3, 560, { slow:true, orb:true });
+          for(let i=-1;i<=1;i++) this.fire(ang + i*0.12, 7, 1000, { pierce:3 });
+        } else {
+          this.fire(ang, 3, 940, { pierce:2 });
+        }
+      } else if(w === 'cajado'){
+        if(power){
+          // BOLA DE FOGO GIGANTE
+          this.fire(ang, 20, 520, { splash:96, fireball:true, pierce:99, slow:true, radius:16 });
+          this.fx.push({ x:px+Math.cos(ang)*20, y:py+Math.sin(ang)*20, t:0.5, color:'#ff9f3b', big:true });
+          this.shake = Math.max(this.shake, 0.25);
+        } else {
+          this.fire(ang, 4, 560, { pierce:2, slow:true, orb:true });
         }
       } else if(w === 'canhao'){
-        this.fire(ang, power ? 14 : 5, power ? 760 : 640, { splash: power ? 86 : 60, shell:true });
+        if(power){
+          // BOLA DE CANHÃO GIGANTE
+          this.fire(ang, 30, 620, { splash:140, shell:true, giant:true, radius:14 });
+          this.shake = Math.max(this.shake, 0.35);
+        } else {
+          this.fire(ang, 8, 640, { splash:62, shell:true });
+        }
+      } else if(w === 'metralha'){
+        if(power){
+          for(let i=0;i<9;i++){
+            const a2 = ang + (Math.random()-0.5)*0.34;
+            this.fire(a2, 3, 900 + Math.random()*140, { bullet:true });
+          }
+        } else {
+          for(let i=0;i<3;i++){
+            const a2 = ang + (Math.random()-0.5)*0.14;
+            this.fire(a2, 1.8, 940, { bullet:true });
+          }
+        }
+      } else if(w === 'trovao'){
+        this.chainLightning(x, y, power ? 9 : 4, power ? 6 : 3);
       } else if(power){
-        for(let i=-2;i<=2;i++) this.fire(ang + i*0.11, 3, 820);
-      } else this.fire(ang, 1.4, 740);
+        for(let i=-2;i<=2;i++) this.fire(ang + i*0.11, 4, 860);
+      } else this.fire(ang, 2, 780);
       this.aimX = x; this.aimY = y;
     },
-    placeSupport(kind, x, y, power){
-      if(this.powerCd > 0) return;
-      const cost = kind === 'muro' ? 20 : 30;
-      if(kind === 'muro' && this.walls.length >= 3){ this.toolMsg = 'MÁXIMO DE 3 MUROS'; this.toolMsgT = 1; return; }
-      if(kind === 'deposito' && this.deposits.length >= 3){ this.toolMsg = 'MÁXIMO DE 3 DEPÓSITOS'; this.toolMsgT = 1; return; }
-      if(this.coins < cost){ this.toolMsg = 'FALTAM ' + (cost-this.coins) + ' MOEDAS'; this.toolMsgT = 1; return; }
-      this.coins -= cost;
-      castleCoinsSave(this.coins);
-      const px = Math.max(240, Math.min(560, x));
-      if(kind === 'muro'){
-        const hp = Math.round(70 + this.wave*14);
-        this.walls.push({ x:px, y:Math.max(252, Math.min(350, y)), hp:hp, maxHp:hp, hit:0 });
-        this.toolMsg = 'MURO ERGUIDO! -' + cost + ' MOEDAS'; this.toolMsgT = 1.1;
-      } else {
-        this.deposits.push({ x:px, y:Math.max(254, Math.min(350, y)), t:0, ph:Math.random()*7 });
-        this.toolMsg = 'DEPÓSITO CONSTRUÍDO! -' + cost + ' MOEDAS'; this.toolMsgT = 1.1;
+    chainLightning(x, y, dmg, jumps){
+      const px = charX, py = charFeet-52;
+      let fromX = px, fromY = py;
+      const hitList = [];
+      const pool = this.enemies.slice();
+      for(let i=0;i<jumps;i++){
+        let best = null, bd = i === 0 ? 250 : 160;
+        for(const e of pool){
+          if(hitList.indexOf(e) >= 0) continue;
+          const d = Math.hypot(e.x - fromX, e.y - fromY);
+          if(d < bd){ bd = d; best = e; }
+        }
+        if(!best) break;
+        hitList.push(best);
+        this.bolts.push({ x1:fromX, y1:fromY, x2:best.x, y2:best.y, t:0.22, seed:Math.random()*9 });
+        best.hp -= dmg; best.hit = 0.18;
+        best.slowT = Math.max(best.slowT || 0, 1.2);
+        this.fx.push({ x:best.x, y:best.y, t:0.25, color:'#7fd8ff' });
+        fromX = best.x; fromY = best.y;
       }
-      this.powerCd = power ? 0.5 : 0.35;
-      this.fx.push({ x:px, y:y, t:0.5, color: kind === 'muro' ? '#c9d4e8' : '#ffd166' });
+      this.shake = Math.max(this.shake, 0.12);
       this.aimX = x; this.aimY = y;
     },
     update(dt){
@@ -370,6 +412,7 @@ function createCastle(meta){
         if(typeof recordMilestone === 'function') recordMilestone('castleWave', this.wave);
         this.waveMsgT = 1.5;
         this.score += 5;
+        this.coins += 8 + this.wave*2;
         if(this.wave % 3 === 0){
           this.spawnEnemy('boss');
           this.msg = 'CHEFE ORC NA MURALHA!'; this.msgT = 1.4;
@@ -388,65 +431,41 @@ function createCastle(meta){
       }
 
       // tiro automático fraco: o clique é o que segura as hordas
-      if(this.autoCd <= 0 && this.weapon !== 'muro' && this.weapon !== 'deposito'){
+      if(this.autoCd <= 0){
         let target = null, bestX = 1e9;
         for(const e of this.enemies){
           if(e.x < bestX){ bestX = e.x; target = e; }
         }
         if(target){
           this.shootAt(target.x, target.y, false, target);
-          this.autoCd = this.weapon === 'besta' ? 0.42 :
-                        this.weapon === 'canhao' ? 0.9 :
-                        this.weapon === 'cajado' ? 0.66 :
-                        (this.kills >= 20 ? 0.5 : 0.55);
+          this.autoCd = this.weapon === 'besta' ? 0.40 :
+                        this.weapon === 'canhao' ? 0.85 :
+                        this.weapon === 'cajado' ? 0.60 :
+                        this.weapon === 'metralha' ? 0.34 :
+                        this.weapon === 'trovao' ? 0.52 :
+                        (this.kills >= 20 ? 0.46 : 0.52);
         } else this.autoCd = 0.3;
       }
 
-      // depósitos farmam moedas
-      for(const d of this.deposits){
-        d.t += dt;
-        if(d.t >= 2.4){
-          d.t = 0;
-          this.coins++;
-          castleCoinsSave(this.coins);
-          this.fx.push({ x:d.x, y:d.y-14, t:0.4, color:'#ffd166' });
-        }
-      }
-
-      // inimigos (muros barram a horda)
+      // inimigos
       for(const e of this.enemies){
         if(e.hit > 0) e.hit -= dt;
         if(e.slowT > 0) e.slowT -= dt;
         const spdMul = e.slowT > 0 ? 0.42 : 1;
-        let stopX = gateX + 6, wall = null;
-        for(const w of this.walls){
-          if(w.hp > 0 && w.x < e.x && w.x > stopX){ stopX = w.x; wall = w; }
-        }
+        const stopX = gateX + 6;
         if(e.x > stopX) e.x -= e.speed*spdMul*dt;
         else {
           e.atkT -= dt;
           if(e.atkT <= 0){
             e.atkT = e.type === 'boss' ? 1.1 : 1.6;
-            if(wall){
-              wall.hp -= e.dmg;
-              wall.hit = 0.25;
-              this.fx.push({ x:wall.x-10, y:e.y, t:0.35, color:'#c9d4e8' });
-              if(wall.hp <= 0){
-                this.fx.push({ x:wall.x, y:wall.y, t:0.7, color:'#ffd166' });
-                this.msg = 'MURO DESTRUÍDO!'; this.msgT = 1;
-                this.walls = this.walls.filter(w => w !== wall);
-              }
-            } else {
-              this.gateHp -= e.dmg;
-              this.flash = 0.4; this.shake = 0.3;
-              this.fx.push({ x:gateX-12, y:e.y, t:0.4, color:'#ff4f3b' });
-              if(this.gateHp <= 0){ finishGame(); return; }
-            }
+            this.gateHp -= e.dmg;
+            this.flash = 0.4; this.shake = 0.3;
+            this.fx.push({ x:gateX-12, y:e.y, t:0.4, color:'#ff4f3b' });
+            if(this.gateHp <= 0){ finishGame(); return; }
           }
         }
         e.y += Math.sin(this.t*1.4 + e.wob)*0.12;
       }
-      for(const w of this.walls){ if(w.hit > 0) w.hit -= dt; }
 
       // flechas / projéteis
       for(const a of this.arrows){
@@ -475,7 +494,6 @@ function createCastle(meta){
               this.kills++;
               this.score += e.score;
               this.coins += e.coin || 2;
-              castleCoinsSave(this.coins);
               this.fx.push({ x:e.x, y:e.y, t:0.55, color:'#ffd166' });
               if(e.type === 'boss'){
                 this.msg = 'CHEFE DERROTADO! +' + (e.coin || 18) + ' MOEDAS'; this.msgT = 1.3;
@@ -497,7 +515,6 @@ function createCastle(meta){
           this.kills++;
           this.score += e.score;
           this.coins += e.coin || 2;
-          castleCoinsSave(this.coins);
           this.fx.push({ x:e.x, y:e.y, t:0.55, color:'#ffd166' });
           if(e.type === 'boss'){
             this.msg = 'CHEFE DERROTADO! +' + (e.coin || 18) + ' MOEDAS'; this.msgT = 1.3;
@@ -508,6 +525,8 @@ function createCastle(meta){
       this.enemies = this.enemies.filter(e => !e.dead);
       for(const f of this.fx) f.t -= dt;
       this.fx = this.fx.filter(f => f.t > 0);
+      for(const b of this.bolts) b.t -= dt;
+      this.bolts = this.bolts.filter(b => b.t > 0);
       hudUpdate();
     },
     draw(){
@@ -619,49 +638,6 @@ function createCastle(meta){
       ctx.beginPath(); ctx.ellipse(charX+22, 234, 5, 8+tf*3, 0, 0, Math.PI*2); ctx.fill();
       ctx.restore();
 
-      // muros e depósitos construídos
-      for(const w of this.walls){
-        ctx.save();
-        ctx.translate(w.x, w.y);
-        ctx.fillStyle = '#59627f';
-        for(let i=0;i<3;i++){
-          ctx.fillStyle = i%2 ? '#4a5470' : '#66718f';
-          ctx.fillRect(-12, -26 + i*18, 24, 17);
-          ctx.strokeStyle = 'rgba(10,14,24,.55)'; ctx.lineWidth = 1;
-          ctx.strokeRect(-12, -26 + i*18, 24, 17);
-        }
-        ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(-14, 28, 28, 5);
-        ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(-10, -24, 4, 48);
-        ctx.restore();
-        // vida do muro
-        const frac = Math.max(0, w.hp/w.maxHp);
-        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(w.x-15, w.y-38, 30, 5);
-        ctx.fillStyle = frac > 0.5 ? '#b6ff3d' : '#ff7b00';
-        ctx.fillRect(w.x-15, w.y-38, 30*frac, 5);
-        if(w.hit > 0){
-          ctx.fillStyle = 'rgba(255,255,255,' + (w.hit*2) + ')';
-          ctx.fillRect(w.x-16, w.y-28, 32, 58);
-        }
-      }
-      for(const d of this.deposits){
-        ctx.save();
-        ctx.translate(d.x, d.y);
-        ctx.fillStyle = '#3a2410'; ctx.fillRect(-18, 4, 36, 14);
-        ctx.fillStyle = '#8a5a22'; ctx.fillRect(-20, -6, 40, 12);
-        ctx.fillStyle = '#c9a26a'; ctx.fillRect(-16, -18, 32, 12);
-        ctx.strokeStyle = '#6b4a22'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-16, -6); ctx.lineTo(-16, -18); ctx.moveTo(16, -6); ctx.lineTo(16, -18); ctx.stroke();
-        ctx.save();
-        ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 12;
-        ctx.fillStyle = '#ffd166';
-        ctx.beginPath(); ctx.arc(0, -30 + Math.sin(this.t*3 + d.ph)*2, 7, 0, Math.PI*2); ctx.fill();
-        ctx.restore();
-        ctx.fillStyle = '#8a5a00'; ctx.font = 'bold 8px Segoe UI, Arial'; ctx.textAlign = 'center';
-        ctx.fillText('$', 0, -27 + Math.sin(this.t*3 + d.ph)*2);
-        ctx.textAlign = 'left';
-        ctx.restore();
-      }
-
       // arqueiro
       const px = charX, py = charFeet-52;
       drawChar(charX-18, charFeet-46, 36, 46, { t:this.t, run:false });
@@ -722,12 +698,27 @@ function createCastle(meta){
           ctx.beginPath(); ctx.arc(a.x, a.y, 9, 0, Math.PI*2); ctx.fill();
           ctx.fillStyle = '#f0e6ff';
           ctx.beginPath(); ctx.arc(a.x, a.y, 4, 0, Math.PI*2); ctx.fill();
+        } else if(a.fireball){
+          ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 26;
+          const fr = a.radius || 16;
+          const fg = ctx.createRadialGradient(a.x, a.y, 2, a.x, a.y, fr);
+          fg.addColorStop(0,'#fff8d0'); fg.addColorStop(.45,'#ffb000'); fg.addColorStop(.8,'#ff4f2b'); fg.addColorStop(1,'rgba(120,20,0,0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.arc(a.x, a.y, fr + Math.sin(this.t*18)*2, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,220,120,.9)';
+          ctx.beginPath(); ctx.arc(a.x - Math.cos(ang)*10, a.y - Math.sin(ang)*10, fr*0.45, 0, Math.PI*2); ctx.fill();
         } else if(a.shell){
-          ctx.shadowColor = a.color; ctx.shadowBlur = 12;
+          const sr = a.giant ? 13 : 6;
+          ctx.shadowColor = a.color; ctx.shadowBlur = a.giant ? 24 : 12;
+          ctx.fillStyle = '#1a1200';
+          ctx.beginPath(); ctx.arc(a.x, a.y, sr, 0, Math.PI*2); ctx.fill();
           ctx.fillStyle = a.color;
-          ctx.beginPath(); ctx.arc(a.x, a.y, 6, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(a.x-sr*0.25, a.y-sr*0.25, sr*0.62, 0, Math.PI*2); ctx.fill();
           ctx.fillStyle = '#fff3c4';
-          ctx.beginPath(); ctx.arc(a.x, a.y, 2.5, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(a.x-sr*0.3, a.y-sr*0.3, sr*0.25, 0, Math.PI*2); ctx.fill();
+        } else if(a.bullet){
+          ctx.fillStyle = '#ffe9a8';
+          ctx.fillRect(a.x-2, a.y-2, 4, 4);
         } else {
           ctx.strokeStyle = a.type === 'besta' ? '#dff7ff' : '#ffe6a6';
           ctx.lineWidth = a.type === 'besta' ? 3.4 : 2.4;
@@ -739,6 +730,28 @@ function createCastle(meta){
           ctx.fillStyle = '#fff';
           ctx.beginPath(); ctx.arc(a.x, a.y, 2, 0, Math.PI*2); ctx.fill();
         }
+        ctx.restore();
+      }
+
+      // raios do cajado do trovão
+      for(const b of this.bolts){
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, b.t*6);
+        ctx.shadowColor = '#7fd8ff'; ctx.shadowBlur = 16;
+        ctx.strokeStyle = 'rgba(0,224,255,.55)'; ctx.lineWidth = 5;
+        ctx.beginPath();
+        const segs = 7;
+        for(let i=0;i<=segs;i++){
+          const k = i/segs;
+          const jx = (Math.sin(b.seed + i*4.7) * 8) * (i === 0 || i === segs ? 0 : 1);
+          const jy = (Math.cos(b.seed + i*3.1) * 8) * (i === 0 || i === segs ? 0 : 1);
+          const x = b.x1 + (b.x2-b.x1)*k + jx;
+          const y = b.y1 + (b.y2-b.y1)*k + jy;
+          if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = '#e8fbff'; ctx.lineWidth = 2.2;
+        ctx.stroke();
         ctx.restore();
       }
 

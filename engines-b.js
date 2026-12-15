@@ -8,13 +8,15 @@ function createWhack(meta){
   const lanes = [150, 214, 278, 342];
   const cols = [150, 232, 314, 396, 478, 560];
   const barricadeX = 74;
-  const cardY = 8, cardH = 50, cardW = 112, cardGap = 5, cardX = 8;
+  const cardY = 6, cardH = 48, cardW = 86, cardGap = 4, cardX = 6;
   const unitTypes = [
     { key:'rifle',  name:'Atirador', cost:20,  dmg:1, cd:0.72, range:275, color:'#00e0ff', speed:560 },
     { key:'mg',     name:'Metralha', cost:45,  dmg:1, cd:0.18, range:210, color:'#b6ff3d', speed:620 },
     { key:'cannon', name:'Canhão',   cost:70,  dmg:5, cd:1.80, range:360, color:'#ff9f3b', speed:470, splash:46 },
     { key:'flame',  name:'Lança',    cost:90,  dmg:2, cd:0.14, range:140, color:'#ff6a00', speed:520 },
-    { key:'laser',  name:'Laser',    cost:130, dmg:2, cd:0.85, range:350, color:'#ff3d8b', speed:940, pierce:2 }
+    { key:'laser',  name:'Laser',    cost:130, dmg:2, cd:0.85, range:350, color:'#ff3d8b', speed:940, pierce:2 },
+    { key:'wall',   name:'Muro',     cost:30,  dmg:0, cd:1.00, range:0,   color:'#c9d4e8', wall:true },
+    { key:'deposit',name:'Depósito', cost:55,  dmg:0, cd:2.60, range:0,   color:'#ffd166', income:7 }
   ];
   const zombieTypes = {
     walker: { hp:3,  hpScale:1.0, speed:28, spdScale:2.2, score:1,  scrap:4,  size:34, glow:'#8fce6b' },
@@ -59,6 +61,28 @@ function createWhack(meta){
       ctx.fillStyle = '#ffb000'; ctx.fillRect(20, -6, 6, 12);
       ctx.fillStyle = '#ff4f2b'; ctx.fillRect(26, -4, 4, 8);
       ctx.fillStyle = '#fff3c4'; ctx.fillRect(22, -2, 4, 4);
+    } else if(t.key === 'wall'){
+      // barricada de tijolos
+      for(let i=0;i<4;i++){
+        ctx.fillStyle = i%2 ? '#66718f' : '#8f9ab5';
+        ctx.fillRect(-14, -18 + i*9, 28, 8);
+        ctx.strokeStyle = 'rgba(10,14,24,.6)'; ctx.lineWidth = 1;
+        ctx.strokeRect(-14, -18 + i*9, 28, 8);
+        if(i%2===0) ctx.fillRect(-1, -18 + i*9, 2, 8);
+      }
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-11, -16, 3, 32);
+    } else if(t.key === 'deposit'){
+      // caixote de sucata com moeda
+      ctx.fillStyle = '#3a2410'; ctx.fillRect(-18, 4, 36, 14);
+      ctx.fillStyle = t.color; ctx.fillRect(-20, -6, 40, 12);
+      ctx.fillStyle = '#c9a26a'; ctx.fillRect(-16, -19, 32, 12);
+      ctx.strokeStyle = '#6b4a22'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-16,-6); ctx.lineTo(-16,-19); ctx.moveTo(16,-6); ctx.lineTo(16,-19); ctx.stroke();
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath(); ctx.arc(0, -29, 6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#8a5a00'; ctx.font = 'bold 8px Segoe UI, Arial'; ctx.textAlign = 'center';
+      ctx.fillText('$', 0, -26);
+      ctx.textAlign = 'left';
     } else {
       ctx.fillRect(-2, -6, 26, 12);
       ctx.fillStyle = '#fff'; ctx.fillRect(22, -4, 5, 8);
@@ -139,7 +163,7 @@ function createWhack(meta){
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'ABATES', hudUnit: o.hudUnit || 'abates',
     desc: o.desc,
-    ctrl: '<span class="key">1</span> <span class="key">2</span> <span class="key">3</span> <span class="key">4</span> <span class="key">5</span> escolher arma · <span class="key">clique</span> no slot para construir',
+    ctrl: '<span class="key">1</span>–<span class="key">7</span> escolher arma/muro/depósito · <span class="key">clique</span> no slot para construir · clique numa arma construída remove (50% de volta)',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
@@ -169,15 +193,33 @@ function createWhack(meta){
     },
     place(index){
       if(index < 0) return;
-      if(this.board[index]){ this.msg = 'Slot ocupado'; this.msgT = 0.6; return; }
+      const existing = this.board[index];
+      if(existing){
+        const refund = Math.floor(existing.type.cost * 0.5);
+        this.board[index] = null;
+        this.scrap = Math.min(400, this.scrap + refund);
+        this.scrapFlash = 0.25;
+        this.msg = existing.type.name.toUpperCase() + ' REMOVIDA · +' + refund + ' SUCATA';
+        this.msgT = 0.9;
+        return;
+      }
       const type = unitTypes[this.selected];
+      if(type.wall && this.board.filter(u => u && u.type.key === 'wall').length >= 6){
+        this.msg = 'Máximo de 6 muros'; this.msgT = 0.7; return;
+      }
+      if(type.deposit && this.board.filter(u => u && u.type.key === 'deposit').length >= 4){
+        this.msg = 'Máximo de 4 depósitos'; this.msgT = 0.7; return;
+      }
       if(this.scrap < type.cost){ this.msg = 'Sucata insuficiente'; this.msgT = 0.7; return; }
       this.scrap -= type.cost;
       const lane = Math.floor(index / cols.length);
       const col = index % cols.length;
-      this.board[index] = {
-        type, x:cols[col], y:lanes[lane], cd:0.25, recoil:0
-      };
+      const unit = { type, x:cols[col], y:lanes[lane], cd:0.25, recoil:0, t:0, atkT:1 };
+      if(type.wall){
+        unit.hp = 80 + this.wave*22;
+        unit.maxHp = unit.hp;
+      }
+      this.board[index] = unit;
       this.scrapFlash = 0.25;
       this.msg = type.name + ' posicionado!';
       this.msgT = 0.7;
@@ -201,14 +243,14 @@ function createWhack(meta){
         hp, maxHp: hp,
         speed: base.speed + wave*base.spdScale + Math.random()*8,
         type: key, size: base.size, glow: base.glow, boss: !!boss,
-        wob: Math.random()*7, hit: 0
+        wob: Math.random()*7, hit: 0, atkT: 1.1
       });
       if(!boss) this.waveSpawned++;
       this.spawnT = Math.max(0.26, 1.18 - wave*0.07);
     },
     endWave(){
       this.waveBonus = 18 + this.wave*7;
-      this.scrap = Math.min(300, this.scrap + this.waveBonus);
+      this.scrap = Math.min(400, this.scrap + this.waveBonus);
       this.score += 8 + this.wave*2;
       this.scrapFlash = 0.4;
       if(typeof recordMilestone === 'function') recordMilestone('zumbiWave', this.wave);
@@ -245,7 +287,7 @@ function createWhack(meta){
 
       this.scrapT -= dt;
       if(this.scrapT <= 0){
-        this.scrap = Math.min(300, this.scrap + 8);
+        this.scrap = Math.min(400, this.scrap + 8);
         this.scrapT = 2.4;
       }
 
@@ -261,11 +303,34 @@ function createWhack(meta){
         if(this.waveSpawned >= this.waveTotal && this.zombies.length === 0) this.endWave();
       }
 
-      // zumbis andando para a barricada
+      // zumbis andando para a barricada (muros seguram a horda)
       for(const z of this.zombies){
         if(z.hit > 0) z.hit -= dt;
-        z.x -= z.speed*dt;
-        if(z.x < barricadeX + 14){
+        let wall = null, wi = -1;
+        for(let i=0;i<this.board.length;i++){
+          const u = this.board[i];
+          if(!u || u.type.key !== 'wall') continue;
+          if(Math.abs(u.y - z.y) > 34) continue;
+          if(z.x > u.x + 6 && (!wall || u.x > wall.x)){ wall = u; wi = i; }
+        }
+        const stopX = wall ? wall.x + 26 : barricadeX + 14;
+        if(z.x > stopX){
+          z.x -= z.speed*dt;
+        } else if(wall){
+          wall.t = (wall.t || 0) + dt;
+          z.atkT = (z.atkT || 1.1) - dt;
+          if(z.atkT <= 0){
+            z.atkT = 1.15;
+            wall.hp -= 2 + (z.boss ? 6 : 0);
+            wall.hit = 0.22;
+            this.fx.push({ x:wall.x+10, y:z.y, t:0.22, color:'#c9d4e8' });
+            if(wall.hp <= 0){
+              this.board[wi] = null;
+              this.msg = 'MURO DESTRUÍDO!'; this.msgT = 0.9;
+              this.fx.push({ x:wall.x, y:z.y, t:0.6, color:'#ffd166' });
+            }
+          }
+        } else {
           z.dead = true;
           this.lives--;
           this.flash = 0.4; this.shake = 0.35;
@@ -273,12 +338,22 @@ function createWhack(meta){
         }
       }
 
-      // torres atirando
+      // torres atirando / muros / depósitos
       for(const u of this.board){
         if(!u) continue;
         if(u.recoil > 0) u.recoil -= dt;
+        if(u.hit > 0) u.hit -= dt;
         u.cd -= dt;
         if(u.cd > 0) continue;
+        if(u.type.wall){ u.cd = 0.5; continue; }
+        if(u.type.income){
+          u.cd = u.type.cd;
+          u.t = (u.t || 0) + 1;
+          this.scrap = Math.min(400, this.scrap + u.type.income);
+          this.scrapFlash = 0.2;
+          this.fx.push({ x:u.x, y:u.y-24, t:0.45, color:'#ffd166' });
+          continue;
+        }
         let target = null;
         for(const z of this.zombies){
           if(z.dead) continue;
@@ -438,6 +513,17 @@ function createWhack(meta){
           } else {
             const t = u.type;
             drawTurretShape(t, x, y, u.recoil || 0, 1, false);
+            if(t.wall){
+              const frac = Math.max(0, u.hp / u.maxHp);
+              ctx.fillStyle = 'rgba(0,0,0,.6)';
+              ctx.fillRect(x-16, y-32, 32, 5);
+              ctx.fillStyle = frac > 0.5 ? '#b6ff3d' : frac > 0.25 ? '#ffd166' : '#ff3d5e';
+              ctx.fillRect(x-16, y-32, 32*frac, 5);
+              if(u.hit > 0){
+                ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1,u.hit*3) + ')';
+                ctx.fillRect(x-18, y-22, 36, 44);
+              }
+            }
           }
         }
       }
@@ -522,11 +608,11 @@ function createWhack(meta){
         } else ctx.strokeRect(c.x, c.y, c.w, c.h);
         ctx.font = '20px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
         ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        drawTurretShape(t, c.x+23, c.y+26, 0, 0.60, true);
-        ctx.fillStyle = '#f3f4ff'; ctx.font = 'bold 11px Segoe UI, Arial';
-        ctx.fillText(t.name, c.x+41, c.y+19);
-        ctx.fillStyle = t.color; ctx.font = 'bold 10px Segoe UI, Arial';
-        ctx.fillText(t.cost + ' sucata', c.x+41, c.y+35);
+        drawTurretShape(t, c.x+20, c.y+25, 0, 0.56, true);
+        ctx.fillStyle = '#f3f4ff'; ctx.font = 'bold 9px Segoe UI, Arial';
+        ctx.fillText(t.name, c.x+35, c.y+18);
+        ctx.fillStyle = t.color; ctx.font = 'bold 9px Segoe UI, Arial';
+        ctx.fillText(t.cost + ' sucata', c.x+35, c.y+34);
         ctx.restore();
       }
 
@@ -589,6 +675,8 @@ function createWhack(meta){
       if(code === 'Digit3'){ this.selected = 2; return true; }
       if(code === 'Digit4'){ this.selected = 3; return true; }
       if(code === 'Digit5'){ this.selected = 4; return true; }
+      if(code === 'Digit6'){ this.selected = 5; return true; }
+      if(code === 'Digit7'){ this.selected = 6; return true; }
       return false;
     },
     overText(){
