@@ -346,19 +346,20 @@ function createCastle(meta){
       } else if(w === 'metralha'){
         if(power){
           // FÚRIA DE CHUMBO: 5 balaços pesados e perfurantes + saraivada de traçantes
+          // perfuram até 8 e 5 inimigos respectivamente (mais que antes, sem exagero)
           for(let i=-2;i<=2;i++){
-            this.fire(ang + i*0.045, 9, 1150, { bullet:true, heavy:true, pierce:4 });
+            this.fire(ang + i*0.045, 9, 1150, { bullet:true, heavy:true, pierce:7 });
           }
           for(let i=0;i<16;i++){
             const a2 = ang + (Math.random()-0.5)*0.62;
-            this.fire(a2, 3.5, 1000 + Math.random()*120, { bullet:true, tracer:true, pierce:2 });
+            this.fire(a2, 3.5, 1000 + Math.random()*120, { bullet:true, tracer:true, pierce:4 });
           }
           this.fx.push({ x:px+Math.cos(ang)*22, y:py+Math.sin(ang)*22, t:0.4, color:'#ffd166' });
           this.shake = Math.max(this.shake, 0.22);
         } else {
           for(let i=0;i<4;i++){
             const a2 = ang + (Math.random()-0.5)*0.10;
-            this.fire(a2, 2.5, 980, { bullet:true, pierce:1 });
+            this.fire(a2, 2.5, 980, { bullet:true, pierce:2 });
           }
         }
       } else if(w === 'trovao'){
