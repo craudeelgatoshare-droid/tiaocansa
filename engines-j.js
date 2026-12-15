@@ -254,7 +254,7 @@ function createCastle(meta){
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'PONTOS', hudUnit: o.hudUnit || 'invasores',
     desc: o.desc,
-    ctrl: '<span class="key">mouse</span> mirar · <span class="key">clique</span> ataque especial · <span class="key">1</span>–<span class="key">6</span> comprar/equipar · clique na arma equipada remove · <span class="key">F</span> remove',
+    ctrl: '<span class="key">mouse</span> mirar · <span class="key">clique</span> ataque especial · <span class="key">1</span>–<span class="key">6</span> comprar/equipar arma',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
@@ -270,21 +270,10 @@ function createCastle(meta){
     },
     weaponDef(){ return CASTLE_ARSENAL.find(w => w.id === this.weapon) || CASTLE_ARSENAL[0]; },
     toolRect(i){ return { x: 52 + i*94, y: H-50, w: 88, h: 42 }; },
-    removeWeapon(id){
-      const def = CASTLE_ARSENAL.find(w => w.id === id);
-      if(!def || id === 'arco') return;
-      if(this.owned.indexOf(id) < 0) return;
-      const refund = Math.floor(def.cost*0.5);
-      this.owned = this.owned.filter(w => w !== id);
-      this.coins += refund;
-      this.weapon = 'arco';
-      this.toolMsg = def.name.toUpperCase() + ' REMOVIDA · +' + refund + ' MOEDAS';
-      this.toolMsgT = 1.5;
-    },
     selectWeapon(id){
       const def = CASTLE_ARSENAL.find(w => w.id === id);
       if(!def) return;
-      if(this.weapon === id && this.owned.indexOf(id) >= 0){ this.removeWeapon(id); return; }
+      if(this.weapon === id && this.owned.indexOf(id) >= 0) return;
       if(this.owned.indexOf(id) < 0){
         if(this.coins < def.cost){
           this.toolMsg = 'FALTAM ' + (def.cost - this.coins) + ' MOEDAS';
@@ -817,8 +806,8 @@ function createCastle(meta){
           ctx.fillStyle = this.coins >= wp.cost ? '#ffd166' : '#ff8fa2';
           ctx.fillText(wp.cost + ' moedas', r.x+33, r.y+27);
         } else {
-          ctx.fillStyle = sel ? '#ff8fa2' : '#8fa0c8';
-          ctx.fillText(sel ? 'REMOVER' : 'EQUIPAR', r.x+33, r.y+27);
+          ctx.fillStyle = sel ? '#b6ff3d' : '#8fa0c8';
+          ctx.fillText(sel ? 'EQUIPADA' : 'EQUIPAR', r.x+33, r.y+27);
         }
         ctx.globalAlpha = 1;
       }
@@ -875,7 +864,6 @@ function createCastle(meta){
       if(code === 'Digit4'){ this.selectWeapon(CASTLE_ARSENAL[3].id); return true; }
       if(code === 'Digit5'){ this.selectWeapon(CASTLE_ARSENAL[4].id); return true; }
       if(code === 'Digit6'){ this.selectWeapon(CASTLE_ARSENAL[5].id); return true; }
-      if(code === 'KeyF'){ this.removeWeapon(this.weapon); return true; }
       if(code === 'Space'){ if(this.powerCd > 0) return true; this.shootAt(this.aimX, this.aimY, true); this.powerCd = 0.8; return true; }
       if(code === 'ArrowUp'){ this.aimY = Math.max(236, this.aimY-30); return true; }
       if(code === 'ArrowDown'){ this.aimY = Math.min(H-16, this.aimY+30); return true; }
