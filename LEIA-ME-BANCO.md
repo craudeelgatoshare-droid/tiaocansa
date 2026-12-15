@@ -13,6 +13,13 @@ O arquivo `supabase-schema.sql` já está pronto. Ele cria:
 - `tiao_scores_public` — leitura pública só do necessário para o ranking.
 - Funções RPC: `tiao_register`, `tiao_login`, `tiao_submit`,
   `tiao_submit_guest`, `tiao_profile`, `tiao_save_profile`.
+- Filtro de nomes (`tiao_nome_status`): bloqueia nomes ofensivos (inclusive
+  com acentos, números e letras repetidas) e nomes reservados/imitação
+  (`Admin`, `Convidado` etc.) no cadastro e na limpeza de dados antigos.
+  Contas e placares antigos com nomes ofensivos são limpos ao rodar o SQL
+  (as pontuações viram “Jogador bloqueado” / “Nome reservado”; convidados
+  são preservados). O site também mascara nomes ofensivos no ranking mesmo
+  antes de o SQL ser executado.
 
 **Projeto já configurado:** `ztxoperimfnudpslyqrq.supabase.co`
 
@@ -22,7 +29,9 @@ O arquivo `supabase-schema.sql` já está pronto. Ele cria:
 3. Clique em **Run**.
 
 Enquanto o SQL não for executado, o site avisa “Ranking local” e continua
-jogável no modo local.
+jogável no modo local. Se você já tinha rodado uma versão anterior do SQL,
+rode novamente o arquivo inteiro para ativar o filtro de nomes no servidor e
+limpar nomes ofensivos já gravados (o script não apaga dados válidos).
 
 ## 2. Configuração do cliente
 

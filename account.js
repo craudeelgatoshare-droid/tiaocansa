@@ -28,6 +28,14 @@ function initials(name){
   const p = String(name || '?').trim().split(/\s+/);
   return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase();
 }
+function validarNomeJogador(name){
+  if(window.TiaoNameFilter && typeof window.TiaoNameFilter.check === 'function') return window.TiaoNameFilter.check(name);
+  return { ok:true, code:'ok', msg:'' };
+}
+function nomeSeguro(name){
+  if(window.TiaoNameFilter && typeof window.TiaoNameFilter.display === 'function') return window.TiaoNameFilter.display(name);
+  return name;
+}
 
 const Auth = {
   accounts(){ return readJSON(KEY_ACCOUNTS, {}); },
@@ -43,6 +51,8 @@ const Auth = {
     if(name.length < 3) return { ok:false, msg:'O nome precisa ter pelo menos 3 letras.' };
     if(name.length > 14) return { ok:false, msg:'O nome pode ter no máximo 14 caracteres.' };
     if(!/^[\wÀ-ÿ .-]+$/i.test(name)) return { ok:false, msg:'Use apenas letras, números, espaço, ponto ou hífen.' };
+    const nomeCheck = validarNomeJogador(name);
+    if(!nomeCheck.ok) return { ok:false, msg:nomeCheck.msg };
     if(pass.length < 3) return { ok:false, msg:'A senha precisa ter pelo menos 3 caracteres.' };
     const accounts = this.accounts();
     const key = name.toLowerCase();
@@ -183,9 +193,10 @@ const ICON_USER = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" s
 function updateAccountUI(){
   const u = Auth.current();
   if(u){
-    avatarEl.textContent = initials(u.name);
-    accountNameEl.textContent = u.name;
-    accountBtn.title = 'Abrir perfil de ' + u.name;
+    const shown = nomeSeguro(u.name);
+    avatarEl.textContent = initials(shown);
+    accountNameEl.textContent = shown;
+    accountBtn.title = 'Abrir perfil de ' + shown;
   } else {
     avatarEl.innerHTML = ICON_USER;
     accountNameEl.textContent = Auth.isGuest() ? 'Convidado' : 'Entrar';
@@ -229,8 +240,9 @@ function openProfile(){
   if(!u){ openAuth('login'); return; }
   authView.hidden = true;
   profileView.hidden = false;
-  document.getElementById('profileAvatar').textContent = initials(u.name);
-  document.getElementById('profileName').textContent = u.name;
+  const shown = nomeSeguro(u.name);
+  document.getElementById('profileAvatar').textContent = initials(shown);
+  document.getElementById('profileName').textContent = shown;
   document.getElementById('profileTotal').textContent = Auth.totalPoints(u.name);
   document.getElementById('profileGames').textContent = Auth.gamesPlayed(u.name);
   if(window.SkinStore){
@@ -268,6 +280,10 @@ if(authForm){
     const pass = authPass.value;
     authSubmit.disabled = true;
     try{
+      if(authMode !== 'login'){
+        const nomeCheck = validarNomeJogador(name);
+        if(!nomeCheck.ok){ authMsg.textContent = nomeCheck.msg; return; }
+      }
       let remote = { ok:true, skipped:true };
       if(window.Cloud && Cloud.enabled()){
         remote = authMode === 'login' ? await Cloud.login(name, pass) : await Cloud.register(name, pass);
@@ -419,14 +435,15 @@ function renderRanking(gameId){
     rankBody.innerHTML = rows.map(r => {
       const posCls = r.pos === 1 ? 'gold top1' : r.pos === 2 ? 'silver top2' : r.pos === 3 ? 'bronze top3' : '';
       const mine = me && r.name.toLowerCase() === myKey;
+      const shown = nomeSeguro(r.name);
       const cls = [posCls, mine ? 'me' : ''].filter(Boolean).join(' ');
       const medal = r.pos === 1 ? '🥇' : r.pos === 2 ? '🥈' : r.pos === 3 ? '🥉' : '';
       return `<tr${cls ? ' class="' + cls + '"' : ''}>
         <td class="rank-pos ${posCls}">${medal ? medal + ' ' : ''}${r.pos}º</td>
         <td><div class="rank-user">
-          <div class="rank-avatar">${initials(r.name)}</div>
+          <div class="rank-avatar">${initials(shown)}</div>
           <div style="min-width:0">
-            <div class="rank-name"><span>${esc(r.name)}</span>${mine ? '<span class="rank-you">VOCÊ</span>' : ''}</div>
+            <div class="rank-name"><span>${esc(shown)}</span>${mine ? '<span class="rank-you">VOCÊ</span>' : ''}</div>
             <div class="rank-meta">${esc(r.meta)}</div>
           </div>
         </div></td>
@@ -437,7 +454,7 @@ function renderRanking(gameId){
 
   if(rankNote){
     const global = !!(window.Cloud && Cloud.online);
-    const who = me ? 'Jogando como ' + me.name + '.' : (Auth.isGuest() ? 'Jogando como convidado.' : 'Entre na sua conta para salvar com seu nome.');
+    const who = me ? 'Jogando como ' + nomeSeguro(me.name) + '.' : (Auth.isGuest() ? 'Jogando como convidado.' : 'Entre na sua conta para salvar com seu nome.');
     rankNote.textContent = (global ? 'Ranking global (todos os jogadores). ' : 'Ranking local deste navegador. ') + periodLabel(period) + ' ' + who;
   }
 }

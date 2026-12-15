@@ -144,6 +144,10 @@
       }
     },
     async register(name, pass){
+      if(window.TiaoNameFilter && typeof window.TiaoNameFilter.check === 'function'){
+        const nomeCheck = window.TiaoNameFilter.check(name);
+        if(!nomeCheck.ok) return { ok:false, msg:nomeCheck.msg };
+      }
       if(!this.enabled()) return { ok:true, skipped:true };
       try{
         const out = await this.rpc('tiao_register', { p_name:name, p_pass:pass });
