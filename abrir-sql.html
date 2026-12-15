@@ -3,42 +3,87 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Abrir SQL do Tião Games no Supabase</title>
+<title>Configurar o banco do Tião Games no Supabase</title>
 <style>
-  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0e1b;color:#eaf0ff;font-family:Segoe UI,Arial,sans-serif}
-  .box{max-width:560px;padding:30px;border-radius:20px;background:linear-gradient(160deg,#151a30,#0b0e1b);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
-  h1{margin:0 0 10px;font-size:22px}
-  p{margin:0 0 20px;color:#9fb0d8;font-size:14px;line-height:1.5}
-  button{padding:14px 22px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffd166,#ff9f3d);color:#1a1200;font-weight:900;font-size:15px;cursor:pointer}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0e1b;color:#eaf0ff;font-family:Segoe UI,Arial,sans-serif;padding:20px;box-sizing:border-box}
+  .box{width:100%;max-width:680px;padding:26px;border-radius:20px;background:linear-gradient(160deg,#151a30,#0b0e1b);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  h1{margin:0 0 10px;font-size:22px;text-align:center}
+  p{margin:0 0 16px;color:#9fb0d8;font-size:14px;line-height:1.5}
+  ol{margin:0 0 18px;padding-left:22px;color:#c7d2ee;font-size:14px;line-height:1.6}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+  button{padding:13px 20px;border:0;border-radius:12px;background:linear-gradient(135deg,#ffd166,#ff9f3d);color:#1a1200;font-weight:900;font-size:14px;cursor:pointer}
+  button.alt{background:linear-gradient(135deg,#b6ff3d,#3ddc84);color:#06210f}
   button:active{transform:scale(.98)}
+  button:disabled{opacity:.55;cursor:default;transform:none}
+  #status{min-height:20px;text-align:center;font-size:13px;font-weight:700;color:#b6ff3d;margin-bottom:10px}
+  textarea{width:100%;height:210px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#070a14;color:#9fe8c0;font:12px/1.45 Consolas,"Courier New",monospace;padding:12px;resize:vertical;white-space:pre;overflow:auto}
   code{color:#b6ff3d}
+  .small{font-size:12px;color:#6f7ca0;text-align:center;margin:12px 0 0}
 </style>
 </head>
 <body>
   <div class="box">
     <h1>Configurar o banco do Tião Games</h1>
-    <p>Este botão abre o <b>SQL Editor</b> do projeto Supabase já com o schema preenchido. Depois é só entrar na sua conta e clicar em <b>Run</b>.</p>
-    <button id="go" type="button">Abrir SQL Editor com o schema</button>
-    <p style="margin-top:18px;font-size:12px">Projeto: <code>ztxoperimfnudpslyqrq</code></p>
+    <ol>
+      <li>Clique em <b>Copiar SQL</b> (ou selecione o texto na caixa abaixo com <b>Ctrl+A</b> / <b>Ctrl+C</b>).</li>
+      <li>Clique em <b>Abrir SQL Editor</b> e entre na sua conta Supabase, se pedir.</li>
+      <li>No editor em branco, cole com <b>Ctrl+V</b> e clique em <b>Run</b> (<b>Ctrl+Enter</b>).</li>
+    </ol>
+    <div class="row">
+      <button id="copy" class="alt" type="button" disabled>Copiar SQL</button>
+      <button id="go" type="button">Abrir SQL Editor</button>
+    </div>
+    <div id="status">Carregando SQL...</div>
+    <textarea id="sql" readonly spellcheck="false" aria-label="SQL do banco do Tião Games"></textarea>
+    <p class="small">Projeto: <code>ztxoperimfnudpslyqrq</code> · pode rodar mais de uma vez sem apagar dados.</p>
   </div>
 <script>
   const PROJECT = 'ztxoperimfnudpslyqrq';
-  const TARGET = 'https://supabase.com/dashboard/project/' + PROJECT + '/sql/new';
-  document.getElementById('go').addEventListener('click', async function(){
-    const btn = this;
-    btn.disabled = true;
-    btn.textContent = 'Carregando SQL...';
+  const TARGET = 'https://supabase.com/dashboard/project/ztxoperimfnudpslyqrq/sql/new';
+  const ta = document.getElementById('sql');
+  const status = document.getElementById('status');
+  const copyBtn = document.getElementById('copy');
+
+  function setStatus(txt, color){
+    status.textContent = txt;
+    status.style.color = color || '#b6ff3d';
+  }
+
+  async function loadSql(){
     try{
-      const res = await fetch('supabase-schema.sql?cb=' + Date.now());
+      const res = await fetch('supabase-schema.sql?cb=' + Date.now(), { cache:'no-store' });
       const sql = await res.text();
       if(!sql || sql.length < 100) throw new Error('SQL vazio');
-      location.href = TARGET + '?content=' + encodeURIComponent(sql);
+      ta.value = sql;
+      copyBtn.disabled = false;
+      setStatus('SQL carregado. Copie, cole no SQL Editor e clique em Run.');
     }catch(e){
-      btn.disabled = false;
-      btn.textContent = 'Erro ao carregar. Tente de novo';
-      alert('Não foi possível carregar supabase-schema.sql: ' + e.message);
+      setStatus('Não foi possível carregar o SQL: ' + e.message, '#ff8fa2');
     }
+  }
+
+  copyBtn.addEventListener('click', async function(){
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    let ok = false;
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(ta.value);
+        ok = true;
+      }
+    }catch(e){ ok = false; }
+    if(!ok){
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    }
+    setStatus(ok ? 'Copiado! Agora abra o SQL Editor, cole com Ctrl+V e clique em Run.' : 'Não deu para copiar sozinho: use Ctrl+A e Ctrl+C na caixa abaixo.', ok ? '#b6ff3d' : '#ffd166');
   });
+
+  document.getElementById('go').addEventListener('click', function(){
+    window.open(TARGET, '_blank');
+  });
+
+  loadSql();
 </script>
 </body>
 </html>
