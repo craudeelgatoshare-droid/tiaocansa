@@ -394,6 +394,8 @@ function createLander(meta){
       }
       if(this.leftT > 0){ this.leftT -= dt; s.vx -= 150*dt; }
       if(this.rightT > 0){ this.rightT -= dt; s.vx += 150*dt; }
+      const padLander = window.TiaoPad;
+      if(padLander && padLander.active && padLander.x) s.vx += padLander.x * 190 * dt;
 
       s.vx *= Math.pow(0.55, dt);
       s.vx = Math.max(-125, Math.min(125, s.vx));

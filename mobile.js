@@ -25,6 +25,9 @@
 
   let lastX = cv.width / 2, lastY = cv.height / 2;
 
+  // vetor analógico compartilhado com os jogos (joystick suave)
+  const TP = window.TiaoPad = window.TiaoPad || { x:0, y:0, active:false };
+
   function game(){ return (typeof activeGame !== 'undefined') ? activeGame : null; }
   function isFullscreen(){
     return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
@@ -42,16 +45,16 @@
      show:false esconde os controles (jogos de toque puro) */
   const UI = {
     runner:   { pad:false, primary:{key:'Space', label:'PULAR'}, secondary:{key:'ArrowDown', label:'AGACHAR', hold:true} },
-    race:     { pad:'x', primary:{key:'Space', label:'NITRO'} },
+    race:     { pad:'x', analog:true, primary:{key:'Space', label:'NITRO'} },
     bmx:      { pad:false, primary:{key:'Space', label:'PULAR'}, secondary:{key:'ArrowDown', label:'AGACHAR', hold:true}, s1:{key:'ArrowUp', label:'EMPINAR', hold:true} },
     arm:      { pad:false, primary:{key:'Space', label:'APERTAR', repeat:80} },
     whack:    { show:false },
-    shooter:  { pad:'xy', padRepeat:140, primary:{shoot:true, label:'ATIRAR', repeat:220} },
+    mansion:  { pad:'xy', analog:true, primary:{shoot:true, label:'ATIRAR', repeat:90}, secondary:{key:'ShiftLeft', label:'DASH'} },
     castle:   { show:false },
-    invaders: { pad:'x', padRepeat:140, primary:{key:'Space', label:'TIRO', repeat:150}, secondary:{power:true, label:'PODER'}, s1:{key:'KeyQ', label:'CANHÃO'}, s2:{key:'KeyE', label:'MÍSSIL'} },
+    invaders: { pad:'x', analog:true, primary:{key:'Space', label:'TIRO', repeat:150}, secondary:{power:true, label:'PODER'}, s1:{key:'KeyQ', label:'CANHÃO'}, s2:{key:'KeyE', label:'MÍSSIL'} },
     pixeltd:  { show:false },
-    fishing:  { pad:'x', padRepeat:150, primary:{key:'Space', label:'PUXAR'} },
-    catch:    { pad:'xy', padRepeat:140 },
+    fishing:  { pad:'x', analog:true, primary:{key:'Space', label:'PUXAR'} },
+    catch:    { pad:'xy', analog:true },
     mines:    { show:false },
     tetris:   { pad:'xy', padRepeat:110, primary:{key:'ArrowUp', label:'GIRAR'}, secondary:{key:'KeyC', label:'SEGURAR'}, s1:{key:'Space', label:'SOLTAR'} },
     breakout: { pad:'x', padRepeat:110, primary:{key:'Space', label:'LANÇAR'} },
@@ -60,9 +63,9 @@
     flappy:   { pad:false, primary:{key:'Space', label:'VOAR'} },
     tower:    { pad:false, primary:{key:'Space', label:'SOLTAR'} },
     rocket:   { pad:false, primary:{key:'Space', label:'FOGO', repeat:60} },
-    lander:   { pad:'x', padRepeat:80, primary:{key:'Space', label:'FOGO', repeat:80} },
+    lander:   { pad:'x', analog:true, primary:{key:'Space', label:'FOGO', repeat:80} },
     rhythm:   { show:false },
-    pong:     { pad:'y', padRepeat:110, primary:{key:'Space', label:'SAQUE'} },
+    pong:     { pad:'y', analog:true, primary:{key:'Space', label:'SAQUE'} },
     simon:    { show:false },
     pairs:    { show:false },
     reflex:   { show:false },
@@ -138,6 +141,7 @@
       }
     });
     padPointer = null;
+    TP.x = 0; TP.y = 0; TP.active = false;
     padEl.classList.remove('active');
     stick.style.transform = 'translate(-50%,-50%)';
     [btnPrimary, btnSecondary, btnS1, btnS2].forEach(function(btn){
@@ -153,10 +157,6 @@
     if(!g) return;
     if(!g.running){ startFromOverlay(); return; }
     if(g.key) g.key(code);
-    if(g.engine === 'shooter' && typeof g.targetX === 'number'){
-      lastX = g.targetX;
-      lastY = Math.max(64, g.targetY - 140);
-    }
   }
   function setPadAxis(axis, code){
     if(padCodes[axis] === code) return;
@@ -181,6 +181,21 @@
     }
     stick.style.transform = 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px))';
 
+    // vetor normalizado, com zona morta e curso completo
+    let nx = max ? dx / max : 0;
+    let ny = max ? dy / max : 0;
+    const mag = Math.hypot(nx, ny);
+    const dead = 0.16;
+    if(mag < dead){ nx = 0; ny = 0; }
+    else {
+      const k = ((mag - dead) / (1 - dead)) / mag;
+      nx *= k; ny *= k;
+    }
+    TP.x = nx; TP.y = ny; TP.active = true;
+
+    // jogos com movimento analógico leem TiaoPad; os de grade usam teclas
+    if(cfg.analog) return;
+
     const th = r.width * 0.14;
     const useX = !!(cfg.pad && cfg.pad.indexOf('x') >= 0);
     const useY = !!(cfg.pad && cfg.pad.indexOf('y') >= 0);
@@ -196,6 +211,7 @@
   function startPadRepeat(){
     stopPadRepeat();
     const cfg = currentCfg();
+    if(cfg.analog) return;
     const ms = cfg.padRepeat || 0;
     if(ms <= 0) return;
     padTimer = setInterval(function(){
@@ -205,10 +221,6 @@
         const code = padCodes[axis];
         if(!code) return;
         if(g.key) g.key(code);
-        if(g.engine === 'shooter' && typeof g.targetX === 'number'){
-          lastX = g.targetX;
-          lastY = Math.max(64, g.targetY - 140);
-        }
       });
     }, ms);
   }
@@ -217,6 +229,7 @@
     if(e && e.pointerId !== undefined && e.pointerId !== padPointer) return;
     padPointer = null;
     stopPadRepeat();
+    TP.x = 0; TP.y = 0; TP.active = false;
     setPadAxis('x', null);
     setPadAxis('y', null);
     padEl.classList.remove('active');

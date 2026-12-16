@@ -437,7 +437,13 @@ function createInvaders(meta){
       if(this.msgT > 0) this.msgT -= dt;
       if(this.waveMsgT > 0) this.waveMsgT -= dt;
 
-      this.px += (this.targetX - this.px) * Math.min(1, dt*14);
+      const padShip = window.TiaoPad;
+      if(padShip && padShip.active){
+        this.px += padShip.x * 360 * dt;
+        this.targetX = this.px;
+      } else {
+        this.px += (this.targetX - this.px) * Math.min(1, dt*14);
+      }
       this.px = Math.max(34, Math.min(W-34, this.px));
 
       // upgrades automáticos conforme as ondas avançam

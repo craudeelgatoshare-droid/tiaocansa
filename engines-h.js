@@ -356,6 +356,11 @@ function createPong(meta){
       if(this.msgT > 0) this.msgT -= dt;
 
       this.py += (this.targetY - this.py) * Math.min(1, dt*16);
+      const padPong = window.TiaoPad;
+      if(padPong && padPong.active){
+        this.py += padPong.y * 420 * dt;
+        this.targetY = this.py;
+      }
       this.py = Math.max(top+ph/2, Math.min(H-ph/2, this.py));
 
       // IA segue a bola com limite de velocidade

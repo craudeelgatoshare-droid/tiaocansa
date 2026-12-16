@@ -519,7 +519,8 @@ function createShooter(meta){
       ctx.restore();
 
       // jogador
-      const moving = Math.abs(this.targetX-p.x) > 4 || Math.abs(this.targetY-p.y) > 4;
+      const moving = Math.abs(this.targetX-p.x) > 4 || Math.abs(this.targetY-p.y) > 4 ||
+        !!(window.TiaoPad && window.TiaoPad.active);
       if(this.invuln <= 0 || Math.floor(this.t*14)%2 === 0){
         drawChar(p.x-16, p.y-24, 32, 44, { t:this.t, run:moving, jumping:false });
         // braço/arma apontando para a mira
@@ -862,8 +863,16 @@ function createCatch(meta){
       const a = this.arena();
 
       const p = this.p;
-      p.x += (this.targetX - p.x) * Math.min(1, dt*10);
-      p.y += (this.targetY - p.y) * Math.min(1, dt*10);
+      const padMove = window.TiaoPad;
+      if(padMove && padMove.active){
+        const sp = 250;
+        p.x += padMove.x * sp * dt;
+        p.y += padMove.y * sp * dt;
+        this.targetX = p.x; this.targetY = p.y;
+      } else {
+        p.x += (this.targetX - p.x) * Math.min(1, dt*10);
+        p.y += (this.targetY - p.y) * Math.min(1, dt*10);
+      }
       p.x = Math.max(18, Math.min(W-18, p.x));
       p.y = Math.max(40, Math.min(H-30, p.y));
 

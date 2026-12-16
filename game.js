@@ -6,8 +6,8 @@ const GAMES = [
   {id:1, title:"Escape da Lava", cat:"Ação", emoji:"🌋", g:"linear-gradient(135deg,#ff512f,#dd2476)", players:"128 mil", rating:5, tag:"JOGÁVEL", engine:"runner",
    opts:{theme:"lava", hudUnit:"m", desc:"Corra e pule os blocos de lava, colete brasas para ganhar metros. A velocidade aumenta sem parar.", over:"💥 Você caiu na lava!", obs:["#ffd166","#ff7b00","#b30000"]}},
 
-  {id:2, title:"Mansão Sombria", cat:"Horror", emoji:"👻", g:"linear-gradient(135deg,#3a1c71,#0f0c29)", players:"96 mil", rating:5, tag:"JOGÁVEL", engine:"shooter",
-   opts:{emoji:"👻", hudUnit:"abates", desc:"Mova o caçador, ilumine a mansão e elimine fantasmas. A lanterna recarrega a cada abate, a bússola aponta o objetivo e a estrela dá tiro triplo. 5 vidas.", over:"👻 A mansão te pegou!"}},
+  {id:2, title:"Mansão Sombria", cat:"Horror", emoji:"👻", g:"linear-gradient(135deg,#3a1c71,#0f0c29)", players:"96 mil", rating:5, tag:"JOGÁVEL", engine:"mansion",
+   opts:{emoji:"👻", hudUnit:"pts", desc:"Expedição em salas: explore a mansão, limpe cada sala para destrancar as portas, ache baús de upgrades e derrote os 3 guardiões para pegar as chaves. Lanterna com bateria, minimapa, atalhos secretos e chefes. 5 vidas.", over:"👻 A mansão te pegou!"}},
 
   {id:3, title:"Corrida Neon", cat:"Corrida", emoji:"🏎️", g:"linear-gradient(135deg,#00c6ff,#0072ff)", players:"84 mil", rating:4, tag:"JOGÁVEL", engine:"race",
    opts:{sky:"#071019", road:"#0d2033", border:"#00e0ff", car:"#2f7df6", hudUnit:"pts", desc:"Desvie dos carros, colete cristais para encher o nitro e acelere. Você tem 3 vidas.", over:"💥 Batida!"}},

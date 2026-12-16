@@ -191,8 +191,20 @@ function createRace(meta){
       this.score += dt * 10 * (boosting ? 2 : 1);
       this.speed = (300 + Math.min(340, this.score * 0.32)) * (boosting ? 1.4 : 1);
 
-      const target = lanes[this.lane];
-      this.carX += (target - this.carX) * Math.min(1, dt*16);
+      const padSteer = window.TiaoPad;
+      if(padSteer && padSteer.active){
+        this.carX += padSteer.x * 360 * dt;
+        let bestLane = 0, bestDist = 1e9;
+        for(let i=0; i<lanes.length; i++){
+          const d = Math.abs(lanes[i] - this.carX);
+          if(d < bestDist){ bestDist = d; bestLane = i; }
+        }
+        this.lane = bestLane;
+      } else {
+        const target = lanes[this.lane];
+        this.carX += (target - this.carX) * Math.min(1, dt*16);
+      }
+      this.carX = Math.max(96, Math.min(W - 96, this.carX));
 
       this.spawnT -= dt;
       if(this.spawnT <= 0){
@@ -220,7 +232,7 @@ function createRace(meta){
       this.coins = this.coins.filter(co => co.y < H+40);
 
       for(const ob of this.obs){
-        if(this.invuln <= 0 && ob.lane === this.lane &&
+        if(this.invuln <= 0 && Math.abs(this.carX - lanes[ob.lane]) < 54 &&
            ob.y + ob.h > carY+24 && ob.y < carY + carH - 24){
           this.lives--;
           this.invuln = 1.5;
@@ -230,7 +242,7 @@ function createRace(meta){
         }
       }
       for(const co of this.coins){
-        if(co.lane === this.lane && co.y > carY-20 && co.y < carY + carH){
+        if(Math.abs(this.carX - lanes[co.lane]) < 44 && co.y > carY-20 && co.y < carY + carH){
           co.y = H + 100;
           this.nitro = Math.min(100, this.nitro + 8);
           this.score += 5;

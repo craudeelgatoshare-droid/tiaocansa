@@ -1322,8 +1322,15 @@ function createFishing(meta){
       if(this.flash > 0) this.flash -= dt;
 
       // barco
-      this.boatX += (this.boatTarget - this.boatX) * Math.min(1, dt*6);
-      this.boatX = Math.max(54, Math.min(W-54, this.boatX));
+      const padBoat = window.TiaoPad;
+      if(padBoat && padBoat.active){
+        this.boatX += padBoat.x * 300 * dt;
+        this.boatX = Math.max(54, Math.min(W-54, this.boatX));
+        this.boatTarget = this.boatX;
+      } else {
+        this.boatX += (this.boatTarget - this.boatX) * Math.min(1, dt*6);
+        this.boatX = Math.max(54, Math.min(W-54, this.boatX));
+      }
 
       // anzol / mini-game
       const h = this.hook;
