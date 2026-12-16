@@ -1,30 +1,365 @@
 /* =========================================================
    TIÃO GAMES — controles para celular + tela cheia
-   D-pad, ação principal, ações secundária/especiais e
-   rótulos que mudam conforme o jogo aberto.
+   Joystick estilo Minecraft/Roblox + botões redondos.
+   Cada jogo recebe apenas os controles de que precisa:
+   jogos de toque puro ficam sem controles.
    ========================================================= */
 (function(){
   const controls = document.getElementById('mobileControls');
   const cv = document.getElementById('game');
   const stage = document.querySelector('.stage');
   const fsBtn = document.getElementById('fsBtn');
-  if(!controls || !cv) return;
+  const padEl = document.getElementById('mcPad');
+  const stick = document.getElementById('mcStick');
+  const actionsEl = document.getElementById('mcActions');
+  if(!controls || !cv || !padEl || !stick || !actionsEl) return;
 
   const coarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
                  ('ontouchstart' in window) ||
                  navigator.maxTouchPoints > 0;
 
-  let lastX = 320, lastY = 200;
+  const btnPrimary   = controls.querySelector('[data-act="primary"]');
+  const btnSecondary = controls.querySelector('[data-act="secondary"]');
+  const btnS1        = controls.querySelector('[data-act="special1"]');
+  const btnS2        = controls.querySelector('[data-act="special2"]');
+
+  let lastX = cv.width / 2, lastY = cv.height / 2;
+
   function game(){ return (typeof activeGame !== 'undefined') ? activeGame : null; }
-  function overlayVisible(){
-    const ov = document.getElementById('overlay');
-    return ov && !ov.classList.contains('hide') && ov.style.display !== 'none' && !ov.hidden;
+  function isFullscreen(){
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
   }
   function startFromOverlay(){
     const btn = document.getElementById('ovBtn');
     if(btn){ btn.click(); return true; }
     return false;
   }
+
+  /* ---------- configuração por jogo ----------
+     pad: false | 'x' | 'y' | 'xy'
+     padRepeat: intervalo (ms) para repetir a direção enquanto segura
+     primary/secondary/s1/s2: { key, label, repeat, hold, click, shoot, power }
+     show:false esconde os controles (jogos de toque puro) */
+  const UI = {
+    runner:   { pad:false, primary:{key:'Space', label:'PULAR'}, secondary:{key:'ArrowDown', label:'AGACHAR', hold:true} },
+    race:     { pad:'x', primary:{key:'Space', label:'NITRO'} },
+    bmx:      { pad:false, primary:{key:'Space', label:'PULAR'}, secondary:{key:'ArrowDown', label:'AGACHAR', hold:true}, s1:{key:'ArrowUp', label:'EMPINAR', hold:true} },
+    arm:      { pad:false, primary:{key:'Space', label:'APERTAR', repeat:80} },
+    whack:    { show:false },
+    shooter:  { pad:'xy', padRepeat:140, primary:{shoot:true, label:'ATIRAR', repeat:220} },
+    castle:   { show:false },
+    invaders: { pad:'x', padRepeat:140, primary:{key:'Space', label:'TIRO', repeat:150}, secondary:{power:true, label:'PODER'}, s1:{key:'KeyQ', label:'CANHÃO'}, s2:{key:'KeyE', label:'MÍSSIL'} },
+    pixeltd:  { show:false },
+    fishing:  { pad:'x', padRepeat:150, primary:{key:'Space', label:'PUXAR'} },
+    catch:    { pad:'xy', padRepeat:140 },
+    mines:    { show:false },
+    tetris:   { pad:'xy', padRepeat:110, primary:{key:'ArrowUp', label:'GIRAR'}, secondary:{key:'KeyC', label:'SEGURAR'}, s1:{key:'Space', label:'SOLTAR'} },
+    breakout: { pad:'x', padRepeat:110, primary:{key:'Space', label:'LANÇAR'} },
+    snake:    { pad:'xy', padRepeat:0, padDiag:false },
+    jump:     { pad:'x', padRepeat:0, primary:{key:'Space', label:'PULAR'} },
+    flappy:   { pad:false, primary:{key:'Space', label:'VOAR'} },
+    tower:    { pad:false, primary:{key:'Space', label:'SOLTAR'} },
+    rocket:   { pad:false, primary:{key:'Space', label:'FOGO', repeat:60} },
+    lander:   { pad:'x', padRepeat:80, primary:{key:'Space', label:'FOGO', repeat:80} },
+    rhythm:   { show:false },
+    pong:     { pad:'y', padRepeat:110, primary:{key:'Space', label:'SAQUE'} },
+    simon:    { show:false },
+    pairs:    { show:false },
+    reflex:   { show:false },
+    pizza:    { show:false },
+    gym:      { pad:false, primary:{key:'Space', label:'AÇÃO'} },
+    maze:     { pad:'xy', padRepeat:160, padDiag:false }
+  };
+  const DEFAULT_UI = { pad:'xy', padRepeat:140, primary:{key:'Space', label:'AÇÃO'} };
+
+  function currentCfg(){
+    const g = game();
+    const engine = g && g.engine ? g.engine : null;
+    return (engine && UI[engine]) || DEFAULT_UI;
+  }
+
+  /* ---------- monta/atualiza os controles visíveis ---------- */
+  function applyConfig(){
+    const cfg = currentCfg();
+    const hidden = cfg.show === false;
+    const hasPad = !hidden && !!cfg.pad;
+    const specs = [cfg.primary, cfg.secondary, cfg.s1, cfg.s2];
+    const buttons = [btnPrimary, btnSecondary, btnS1, btnS2];
+
+    padEl.style.display = hasPad ? '' : 'none';
+
+    let visible = 0;
+    buttons.forEach(function(btn, i){
+      if(!btn) return;
+      const spec = specs[i];
+      if(hidden || !spec){
+        btn.style.display = 'none';
+        return;
+      }
+      visible++;
+      btn.style.display = '';
+      const label = spec.label || 'AÇÃO';
+      if(btn.textContent !== label) btn.textContent = label;
+      btn.setAttribute('aria-label', label);
+    });
+
+    actionsEl.style.display = visible ? '' : 'none';
+    actionsEl.classList.toggle('solo', visible === 1);
+    controls.classList.toggle('mc-no-pad', !hasPad);
+    controls.classList.toggle('mc-no-actions', visible === 0);
+    syncVisibility();
+  }
+
+  function syncVisibility(){
+    const cfg = currentCfg();
+    const allow = cfg.show !== false;
+    const show = allow && (coarse || isFullscreen());
+    controls.classList.toggle('show', show);
+  }
+
+  /* ---------- reset de entradas ao trocar de jogo/tela ---------- */
+  const padCodes = { x:null, y:null };
+  let padPointer = null;
+  let padTimer = null;
+
+  function stopPadRepeat(){
+    if(padTimer){ clearInterval(padTimer); padTimer = null; }
+  }
+  function releasePadCode(code){
+    const g = game();
+    if(g && g.keyUp) g.keyUp(code);
+  }
+  function resetInputs(){
+    stopPadRepeat();
+    ['x', 'y'].forEach(function(axis){
+      if(padCodes[axis]){
+        releasePadCode(padCodes[axis]);
+        padCodes[axis] = null;
+      }
+    });
+    padPointer = null;
+    padEl.classList.remove('active');
+    stick.style.transform = 'translate(-50%,-50%)';
+    [btnPrimary, btnSecondary, btnS1, btnS2].forEach(function(btn){
+      if(btn && btn.__mcStop) btn.__mcStop();
+    });
+    lastX = cv.width / 2;
+    lastY = cv.height / 2;
+  }
+
+  /* ---------- joystick ---------- */
+  function pressPadCode(code){
+    const g = game();
+    if(!g) return;
+    if(!g.running){ startFromOverlay(); return; }
+    if(g.key) g.key(code);
+    if(g.engine === 'shooter' && typeof g.targetX === 'number'){
+      lastX = g.targetX;
+      lastY = Math.max(64, g.targetY - 140);
+    }
+  }
+  function setPadAxis(axis, code){
+    if(padCodes[axis] === code) return;
+    if(padCodes[axis]) releasePadCode(padCodes[axis]);
+    padCodes[axis] = code || null;
+    if(code) pressPadCode(code);
+  }
+  function updatePadFromPoint(clientX, clientY){
+    const cfg = currentCfg();
+    const r = padEl.getBoundingClientRect();
+    if(!r.width) return;
+
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const max = r.width * 0.28;
+    const len = Math.hypot(dx, dy);
+    if(len > max && len > 0){
+      dx = dx / len * max;
+      dy = dy / len * max;
+    }
+    stick.style.transform = 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px))';
+
+    const th = r.width * 0.14;
+    const useX = !!(cfg.pad && cfg.pad.indexOf('x') >= 0);
+    const useY = !!(cfg.pad && cfg.pad.indexOf('y') >= 0);
+    let codeX = useX ? (dx <= -th ? 'ArrowLeft' : dx >= th ? 'ArrowRight' : null) : null;
+    let codeY = useY ? (dy <= -th ? 'ArrowUp' : dy >= th ? 'ArrowDown' : null) : null;
+    if(cfg.padDiag === false && codeX && codeY){
+      if(Math.abs(dx) >= Math.abs(dy)) codeY = null;
+      else codeX = null;
+    }
+    setPadAxis('x', codeX);
+    setPadAxis('y', codeY);
+  }
+  function startPadRepeat(){
+    stopPadRepeat();
+    const cfg = currentCfg();
+    const ms = cfg.padRepeat || 0;
+    if(ms <= 0) return;
+    padTimer = setInterval(function(){
+      const g = game();
+      if(!g || !g.running) return;
+      ['x', 'y'].forEach(function(axis){
+        const code = padCodes[axis];
+        if(!code) return;
+        if(g.key) g.key(code);
+        if(g.engine === 'shooter' && typeof g.targetX === 'number'){
+          lastX = g.targetX;
+          lastY = Math.max(64, g.targetY - 140);
+        }
+      });
+    }, ms);
+  }
+  function endPad(e){
+    if(padPointer === null) return;
+    if(e && e.pointerId !== undefined && e.pointerId !== padPointer) return;
+    padPointer = null;
+    stopPadRepeat();
+    setPadAxis('x', null);
+    setPadAxis('y', null);
+    padEl.classList.remove('active');
+    stick.style.transform = 'translate(-50%,-50%)';
+  }
+
+  padEl.addEventListener('pointerdown', function(e){
+    if(!currentCfg().pad) return;
+    if(padPointer !== null) return;
+    e.preventDefault();
+    padPointer = e.pointerId;
+    try{ padEl.setPointerCapture(e.pointerId); }catch(err){}
+    padEl.classList.add('active');
+    updatePadFromPoint(e.clientX, e.clientY);
+    startPadRepeat();
+  });
+  padEl.addEventListener('pointermove', function(e){
+    if(e.pointerId !== padPointer) return;
+    e.preventDefault();
+    updatePadFromPoint(e.clientX, e.clientY);
+  });
+  padEl.addEventListener('pointerup', endPad);
+  padEl.addEventListener('pointercancel', endPad);
+  padEl.addEventListener('lostpointercapture', endPad);
+
+  /* ---------- botões de ação ---------- */
+  function pressPower(g){
+    if(g.engine === 'invaders' && g.key){
+      if(g.shipTier >= 4) g.key('KeyV');
+      else if(g.shipTier >= 3) g.key('KeyF');
+      else g.key('KeyR');
+      return;
+    }
+    if(g.key) g.key('KeyR');
+  }
+  function fireAtAim(){
+    const g = game();
+    if(!g || !g.running) return;
+    if(g.shootAt) g.shootAt(lastX, lastY);
+    else if(g.click) g.click(lastX, lastY);
+    if(g.holding !== undefined) g.holding = true;
+  }
+
+  function bindAction(btn, pick){
+    if(!btn) return;
+    let repeatTimer = null;
+    let pressed = false;
+
+    function clearRepeat(){
+      if(repeatTimer){ clearInterval(repeatTimer); repeatTimer = null; }
+    }
+    function stop(sendRelease){
+      const wasPressed = pressed;
+      pressed = false;
+      clearRepeat();
+      btn.classList.remove('active');
+      if(sendRelease && wasPressed){
+        const g = game();
+        const spec = pick(currentCfg());
+        if(g && g.running && spec){
+          if(spec.click && g.holding !== undefined) g.holding = false;
+          if(spec.key && spec.hold && g.keyUp) g.keyUp(spec.key);
+        }
+      }
+    }
+    function down(e){
+      if(e) e.preventDefault();
+      if(pressed) return;
+      pressed = true;
+      btn.classList.add('active');
+      const g = game();
+      if(!g || !g.running){ startFromOverlay(); return; }
+      const spec = pick(currentCfg());
+      if(!spec) return;
+
+      if(spec.click){
+        fireAtAim();
+        if(spec.repeat){
+          clearRepeat();
+          repeatTimer = setInterval(function(){
+            if(!game() || !game().running){ stop(false); return; }
+            fireAtAim();
+          }, spec.repeat);
+        }
+        return;
+      }
+      if(spec.shoot){
+        if(g.shootAt) g.shootAt(lastX, lastY);
+        if(spec.repeat){
+          clearRepeat();
+          repeatTimer = setInterval(function(){
+            const gg = game();
+            if(!gg || !gg.running){ stop(false); return; }
+            if(gg.shootAt) gg.shootAt(lastX, lastY);
+          }, spec.repeat);
+        }
+        return;
+      }
+      if(spec.power){ pressPower(g); return; }
+      if(spec.key && g.key){
+        g.key(spec.key);
+        if(spec.repeat){
+          clearRepeat();
+          repeatTimer = setInterval(function(){
+            const gg = game();
+            if(!gg || !gg.running){ stop(false); return; }
+            if(gg.key) gg.key(spec.key);
+          }, spec.repeat);
+        }
+      }
+    }
+    function up(e){
+      if(e) e.preventDefault();
+      stop(true);
+    }
+
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', up);
+    btn.__mcStop = function(){ stop(false); };
+  }
+
+  bindAction(btnPrimary, function(cfg){ return cfg.primary; });
+  bindAction(btnSecondary, function(cfg){ return cfg.secondary; });
+  bindAction(btnS1, function(cfg){ return cfg.s1; });
+  bindAction(btnS2, function(cfg){ return cfg.s2; });
+
+  /* ---------- acompanha o jogo aberto ---------- */
+  if(!window.__mcLaunchWrapped && typeof window.launchGame === 'function'){
+    window.__mcLaunchWrapped = true;
+    const original = window.launchGame;
+    window.launchGame = function(){
+      resetInputs();
+      const ret = original.apply(this, arguments);
+      setTimeout(function(){ resetInputs(); applyConfig(); }, 0);
+      return ret;
+    };
+  }
+  applyConfig();
+  setInterval(applyConfig, 900);
+
+  /* ---------- canvas: guarda o último ponto tocado ---------- */
   function mapPoint(e){
     const r = cv.getBoundingClientRect();
     lastX = (e.clientX - r.left) * cv.width / r.width;
@@ -33,216 +368,53 @@
   cv.addEventListener('pointerdown', mapPoint, { passive: true });
   cv.addEventListener('pointermove', mapPoint, { passive: true });
 
-  /* ---------- rótulos por jogo ---------- */
-  const UI = {
-    runner:   { primary:'PULAR',   note:'Pule e agache nos obstáculos' },
-    race:     { primary:'TURBO',   note:'Desvie dos carros' },
-    bmx:      { primary:'PULAR',   secondary:'AGACHAR', note:'Pule, manobre e agache' },
-    arm:      { primary:'APERTAR', note:'Toque sem parar para empurrar' },
-    whack:    { primary:'BATER',   note:'Toque nos zumbis' },
-    shooter:  { primary:'ATIRAR',  note:'Mire nos guardiões' },
-    castle:   { primary:'ATIRAR',  note:'Mire e defenda o castelo' },
-    invaders: { primary:'TIRO', special1:'CANHÃO', special2:'MÍSSIL', secondary:'PODER', note:'Naves novas a cada 10 ondas' },
-    pixeltd:  { primary:'AÇÃO', secondary:'VENDER', special1:'ONDA', special2:'MELHORAR', note:'Toque para construir; no topo: 2x e AUTO' },
-    fishing:  { primary:'PUXAR',   note:'Pesque no gelo' },
-    catch:    { primary:'AÇÃO',    note:'Monte a jangada' },
-    mines:    { primary:'ABRIR',   secondary:'BANDEIRA', note:'Sem tempo: pense e marque' },
-    tetris:   { primary:'GIRAR',   secondary:'SEGURAR', note:'Encaixe as peças' },
-    breakout: { primary:'LANÇAR',  note:'Rebata a bola' },
-    snake:    { primary:'OK',      note:'Use as setas para virar' },
-    jump:     { primary:'PULAR',   note:'Pule entre as plataformas' },
-    flappy:   { primary:'VOAR',    note:'Toque para bater as asas' },
-    tower:    { primary:'SOLTAR',  note:'Empilhe os andares' },
-    rocket:   { primary:'FOGO',    note:'Pouse com cuidado' },
-    lander:   { primary:'FOGO',    note:'Pouse com cuidado' },
-    rhythm:   { primary:'TOQUE',   note:'Siga o ritmo' },
-    pong:     { primary:'SAQUE',   note:'Mova a raquete' },
-    simon:    { primary:'OK',      note:'Repita a sequência' },
-    pairs:    { primary:'VIRAR',   note:'Encontre os pares' },
-    reflex:   { primary:'OK',      note:'Reaja rápido' },
-    pizza:    { primary:'AÇÃO',    note:'Monte as pizzas' },
-    gym:      { primary:'AÇÃO',    note:'Treine no ritmo' },
-    maze:     { primary:'OK',      note:'Encontre a saída' }
-  };
-
-  const btnPrimary = controls.querySelector('[data-act="primary"]');
-  const btnSecondary = controls.querySelector('[data-act="secondary"]');
-  const btnS1 = controls.querySelector('[data-act="special1"]');
-  const btnS2 = controls.querySelector('[data-act="special2"]');
-  const mcNote = document.getElementById('mcNote');
-
-  function applyLabels(){
-    const g = game();
-    const engine = g && g.engine ? g.engine : null;
-    const cfg = UI[engine] || { primary:'AÇÃO', note:'Use o D-pad e os botões' };
-    if(btnPrimary){
-      btnPrimary.textContent = cfg.primary || 'AÇÃO';
-      btnPrimary.setAttribute('aria-label', cfg.primary || 'Ação principal');
-    }
-    if(btnSecondary){
-      btnSecondary.textContent = cfg.secondary || 'B';
-      btnSecondary.setAttribute('aria-label', cfg.secondary || 'Ação secundária');
-      btnSecondary.style.display = cfg.secondary ? '' : 'none';
-    }
-    if(btnS1){
-      btnS1.textContent = cfg.special1 || 'Q';
-      btnS1.style.display = cfg.special1 ? '' : 'none';
-    }
-    if(btnS2){
-      btnS2.textContent = cfg.special2 || 'E';
-      btnS2.style.display = cfg.special2 ? '' : 'none';
-    }
-    if(mcNote) mcNote.textContent = cfg.note || '';
-  }
-
-  // Atualiza os rótulos sempre que um jogo é aberto.
-  if(!window.__mcLaunchWrapped && typeof window.launchGame === 'function'){
-    window.__mcLaunchWrapped = true;
-    const original = window.launchGame;
-    window.launchGame = function(id){
-      original(id);
-      setTimeout(applyLabels, 0);
-    };
-  }
-  applyLabels();
-  setInterval(applyLabels, 900);
-
-  /* ---------- D-pad ---------- */
-  controls.querySelectorAll('[data-mc]').forEach(btn => {
-    const code = btn.dataset.mc;
-    let down = false;
-    function press(){
-      const g = game();
-      if(!g) return;
-      if(!g.running){ startFromOverlay(); return; }
-      if(g.key) g.key(code);
-    }
-    function start(e){
-      if(e) e.preventDefault();
-      if(down) return;
-      down = true;
-      btn.classList.add('active');
-      press();
-    }
-    function stop(e){
-      if(e) e.preventDefault();
-      if(!down) return;
-      down = false;
-      btn.classList.remove('active');
-      const g = game();
-      if(g && g.running && g.keyUp) g.keyUp(code);
-    }
-    btn.addEventListener('pointerdown', start);
-    btn.addEventListener('pointerup', stop);
-    btn.addEventListener('pointercancel', stop);
-    btn.addEventListener('pointerleave', stop);
-  });
-
-  /* ---------- ação principal ---------- */
-  if(btnPrimary){
-    let repeat = null;
-    function primaryDown(e){
-      if(e) e.preventDefault();
-      const g = game();
-      if(!g){ startFromOverlay(); return; }
-      if(!g.running){ startFromOverlay(); return; }
-      if(g.holding !== undefined) g.holding = true;
-      if(g.click) g.click(lastX, lastY);
-      else if(g.key) g.key('Space');
-      // Braço de Ferro: segurar o botão continua apertando.
-      if(g.engine === 'arm' && g.running){
-        clearInterval(repeat);
-        repeat = setInterval(function(){
-          const gg = game();
-          if(!gg || !gg.running){ clearInterval(repeat); repeat = null; return; }
-          if(gg.key) gg.key('Space');
-        }, 85);
-      }
-    }
-    function primaryUp(e){
-      if(e) e.preventDefault();
-      clearInterval(repeat); repeat = null;
-      const g = game();
-      if(g && g.holding !== undefined && (g.engine === 'runner' || g.engine === 'breakout' || g.engine === 'pong')){
-        g.holding = false;
-      }
-      if(g && g.keyUp) g.keyUp('Space');
-    }
-    btnPrimary.addEventListener('pointerdown', primaryDown);
-    btnPrimary.addEventListener('pointerup', primaryUp);
-    btnPrimary.addEventListener('pointercancel', primaryUp);
-    btnPrimary.addEventListener('pointerleave', primaryUp);
-  }
-
-  /* ---------- ação secundária ---------- */
-  if(btnSecondary){
-    btnSecondary.addEventListener('pointerdown', function(e){
-      e.preventDefault();
-      const g = game();
-      if(!g || !g.running) return;
-      if(g.toggleFlagMode){ g.toggleFlagMode(); return; }
-      if(g.engine === 'bmx' && g.key){ g.key('ArrowDown'); return; }
-      if(g.engine === 'invaders' && g.key){
-        if(g.shipTier >= 4) g.key('KeyV');
-        else if(g.shipTier >= 3) g.key('KeyF');
-        else g.key('KeyR');
-        return;
-      }
-      if(g.key && g.key('KeyF')) return;
-      if(g.rightClick) g.rightClick(lastX, lastY);
-      else if(g.key) g.key('Escape');
-    });
-  }
-
-  /* ---------- habilidades especiais ---------- */
-  if(btnS1){
-    btnS1.addEventListener('pointerdown', function(e){
-      e.preventDefault();
-      const g = game();
-      if(g && g.running && g.key) g.key('KeyQ');
-    });
-  }
-  if(btnS2){
-    btnS2.addEventListener('pointerdown', function(e){
-      e.preventDefault();
-      const g = game();
-      if(g && g.running && g.key) g.key('KeyE');
-    });
-  }
-
-  // Só mostra os controles em aparelhos de toque (ou em tela cheia).
-  function syncVisibility(){
-    const fs = document.fullscreenElement === stage;
-    if(coarse || fs) controls.classList.add('show');
-    else controls.classList.remove('show');
-  }
-  syncVisibility();
-  document.addEventListener('fullscreenchange', syncVisibility);
-
   /* ---------- tela cheia ---------- */
+  function updateFsButton(){
+    if(!fsBtn) return;
+    const fs = isFullscreen();
+    fsBtn.textContent = fs ? '⤢' : '⛶';
+    fsBtn.title = fs ? 'Sair da tela cheia' : 'Tela cheia';
+    fsBtn.setAttribute('aria-label', fs ? 'Sair da tela cheia' : 'Entrar em tela cheia');
+  }
+  function onFullscreenChange(){
+    updateFsButton();
+    resetInputs();
+    applyConfig();
+    if(isFullscreen()){
+      try{
+        if(screen.orientation && screen.orientation.lock){
+          screen.orientation.lock('landscape').catch(function(){});
+        }
+      }catch(e){}
+    }
+  }
+
   if(fsBtn && stage){
     fsBtn.addEventListener('click', function(){
-      if(document.fullscreenElement){
-        if(document.exitFullscreen) document.exitFullscreen();
+      if(isFullscreen()){
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if(exit) exit.call(document);
         return;
       }
       const req = stage.requestFullscreen || stage.webkitRequestFullscreen || stage.msRequestFullscreen;
       if(req){
-        const p = req.call(stage, { navigationUI: 'hide' });
-        if(p && p.catch) p.catch(function(){ showToast('Tela cheia não disponível neste navegador.'); });
-      } else {
+        try{
+          const p = req.call(stage, { navigationUI: 'hide' });
+          if(p && p.catch){
+            p.catch(function(){
+              if(typeof showToast === 'function') showToast('Tela cheia não disponível neste navegador.');
+            });
+          }
+        }catch(err){
+          if(typeof showToast === 'function') showToast('Tela cheia não disponível neste navegador.');
+        }
+      } else if(typeof showToast === 'function'){
         showToast('Tela cheia não disponível neste navegador.');
       }
     });
-    document.addEventListener('fullscreenchange', function(){
-      fsBtn.textContent = document.fullscreenElement ? '⤢' : '⛶';
-      fsBtn.title = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
-      // tenta travar em paisagem no celular
-      try{
-        if(document.fullscreenElement && screen.orientation && screen.orientation.lock){
-          screen.orientation.lock('landscape').catch(function(){});
-        }
-      }catch(e){}
-    });
   }
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+  document.addEventListener('msfullscreenchange', onFullscreenChange);
+  updateFsButton();
 })();
