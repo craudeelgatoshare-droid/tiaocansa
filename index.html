@@ -359,6 +359,10 @@
   .stage:fullscreen .mobile-controls{position:absolute;left:0;right:0;bottom:0;width:100%;max-width:none;margin:0;padding:26px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0));border:0;border-radius:0;pointer-events:none;z-index:16}
   .stage:fullscreen .mc-pad,.stage:fullscreen .mc-actions{pointer-events:auto}
   .stage:fullscreen .stage-fs{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right));z-index:18;background:rgba(10,14,28,.55)}
+  .stage:fullscreen::after{content:"↻ Gire o celular para jogar em paisagem";position:absolute;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:none;padding:7px 13px;border-radius:999px;background:rgba(5,6,13,.62);border:1px solid rgba(255,255,255,.12);color:#9fb0d8;font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none}
+  @media(orientation:portrait){
+    .stage:fullscreen::after{display:block}
+  }
   @media(max-width:720px){
     .stage{min-height:0}
     .mc-pad{width:108px;height:108px}
@@ -637,28 +641,28 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="art.js?v=28"></script>
-<script src="game.js?v=28"></script>
-<script src="db-config.js?v=28"></script>
-<script src="filtro-nomes.js?v=28"></script>
-<script src="cloud.js?v=28"></script>
-<script src="account.js?v=28"></script>
-<script src="shop.js?v=28"></script>
-<script src="skin-art.js?v=28"></script>
-<script src="engines-a.js?v=28"></script>
-<script src="engines-b.js?v=28"></script>
-<script src="engines-c.js?v=28"></script>
-<script src="engines-d.js?v=28"></script>
-<script src="engines-e.js?v=28"></script>
-<script src="engines-f.js?v=28"></script>
-<script src="engines-g.js?v=28"></script>
-<script src="engines-h.js?v=28"></script>
-<script src="engines-i.js?v=28"></script>
-<script src="engines-j.js?v=28"></script>
-<script src="engines-k.js?v=28"></script>
-<script src="engines-l.js?v=28"></script>
-<script src="engines-m.js?v=28"></script>
-<script src="mobile.js?v=28"></script>
+<script src="art.js?v=29"></script>
+<script src="game.js?v=29"></script>
+<script src="db-config.js?v=29"></script>
+<script src="filtro-nomes.js?v=29"></script>
+<script src="cloud.js?v=29"></script>
+<script src="account.js?v=29"></script>
+<script src="shop.js?v=29"></script>
+<script src="skin-art.js?v=29"></script>
+<script src="engines-a.js?v=29"></script>
+<script src="engines-b.js?v=29"></script>
+<script src="engines-c.js?v=29"></script>
+<script src="engines-d.js?v=29"></script>
+<script src="engines-e.js?v=29"></script>
+<script src="engines-f.js?v=29"></script>
+<script src="engines-g.js?v=29"></script>
+<script src="engines-h.js?v=29"></script>
+<script src="engines-i.js?v=29"></script>
+<script src="engines-j.js?v=29"></script>
+<script src="engines-k.js?v=29"></script>
+<script src="engines-l.js?v=29"></script>
+<script src="engines-m.js?v=29"></script>
+<script src="mobile.js?v=29"></script>
 </body>
 </html>
 
