@@ -1572,7 +1572,7 @@ function createBmx(meta){
       const best = this.progress.times[r.level];
       let html = '';
       html += 'Tempo: <b>' + fmtTime(r.time) + '</b> ' + stars + (r.isBest ? ' <b>· NOVO RECORDE!</b>' : '') + '<br>';
-      html += 'Manobras: <b>' + r.flips + '</b> (' + r.back + ' mortal' + (r.back === 1 ? '' : 'is') + ', ' + r.front + ' frontflip' + (r.front === 1 ? '' : 's') + ') · Bônus no relógio: <b>−' + (r.flips*FLIP_BONUS).toFixed(1).replace('.', ',') + 's</b><br>';
+      html += 'Manobras: <b>' + r.flips + '</b> (' + r.back + (r.back === 1 ? ' mortal' : ' mortais') + ', ' + r.front + ' frontflip' + (r.front === 1 ? '' : 's') + ') · Bônus no relógio: <b>−' + (r.flips*FLIP_BONUS).toFixed(1).replace('.', ',') + 's</b><br>';
       html += 'Recorde da fase: <b>' + fmtTime(best || r.time) + '</b> · 3★ até ' + fmtTime(this.t3) + ' · 2★ até ' + fmtTime(this.t2) + '<br>';
       html += 'Pontos: <b>' + Math.floor(this.score) + '</b> · Capotes: <b>' + r.crashes + '</b>';
       if(r.level < TOTAL_LEVELS) html += '<br>Fase ' + (r.level + 1) + ' desbloqueada! Toque em <b>Jogar de novo</b> para escolher a próxima fase.';
