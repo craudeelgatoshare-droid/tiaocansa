@@ -82,7 +82,7 @@ const GAMES = [
    opts:{hudUnit:"vitórias", desc:"Dispute a queda de braço contra o Rival. Aperte ESPAÇO ou toque sem parar: se você parar, ele empurra de volta. Você tem 5 vidas, cada toque vale mais e o rival empurra menos: segure a barra no seu lado o máximo que puder.", over:"💪 O rival venceu a queda de braço!"}},
 
   {id:27, title:"Downhill do Tião", cat:"Corrida", emoji:"🚵", g:"linear-gradient(135deg,#f2994a,#2f80ed)", players:"—", rating:5, tag:"NOVO", engine:"bmx",
-   opts:{hudUnit:"m", desc:"Desça a montanha de bicicleta: acelere, pule pedras e troncos, colete moedas e faça manobras no ar. Corrida em side-scroll, bem diferente da Corrida Neon.", over:"🚵 O Tião capotou na descida!"}},
+   opts:{hudUnit:"pts", desc:"Desça a montanha de bicicleta: acelere, pule pedras e troncos, colete moedas e mande manobras no ar. No pulo ou numa rampa, segure ↑ para dar mortal ou ↓ para dar frontflip, solte para alinhar a bike e aterrisse perfeito para ganhar pontos em combo e turbo. Corrida em side-scroll, bem diferente da Corrida Neon.", over:"🚵 O Tião capotou na descida!"}},
 
   {id:28, title:"Torre do Tião", cat:"Estratégia", emoji:"🏰", g:"linear-gradient(135deg,#123d2a,#b6ff3d)", players:"—", rating:5, tag:"NOVO", engine:"pixeltd",
    opts:{hudUnit:"pts", desc:"Tower defense em pixel art com hub antes da partida: escolha até 8 entre 42 torres (ataque, fazendas de ouro e suportes). Defenda 5 mapas com caminhos diferentes: são 100 ondas e o mapa muda a cada 20. Chefes a cada 5 ondas, inimigos cada vez mais fortes, botões de 2x e auto-ondas, e clique direito vende a torre.", over:"🧟 Os zumbis tomaram o reino!"}}

@@ -244,10 +244,27 @@ function createArm(meta){
 /* ---------------- DOWNHILL DO TIÃO (BMX) ---------------- */
 function createBmx(meta){
   const o = meta.opts;
-  const GRAV = 1900;
+  const GRAV = 1750;
+  const JUMP_V = -790;
   const BASE_Y = 306;
   const PLAYER_X = 172;
-  const LANE = 640;
+  const TAU = Math.PI * 2;
+  const MAX_SPIN = 15;
+  const SPIN_TORQUE = 62;
+  const ALIGN_SPRING = 66;
+  const ALIGN_DAMP = 16;
+  const LAND_PERFECT = 0.32;
+  const LAND_OK = 0.85;
+  const LAND_WOBBLE = 1.42;
+  const COMBO_TIME = 6;
+  const BASE_SPEED = 470;
+  const BOOST_SPEED = 590;
+  const BOOST_MAX = 2.2;
+
+  const TRICK_NAMES = {
+    back: ['MORTAL!', 'MORTAL DUPLO!', 'MORTAL TRIPLO!', 'MORTAL QUÁDRUPLO!'],
+    front: ['FRONTFLIP!', 'FRONTFLIP DUPLO!', 'FRONTFLIP TRIPLO!', 'FRONTFLIP QUÁDRUPLO!']
+  };
 
   function groundY(x){
     return BASE_Y
@@ -258,59 +275,74 @@ function createBmx(meta){
   function slopeAt(x){
     return Math.atan((groundY(x+10) - groundY(x-10)) / 20);
   }
+  function wrapAngle(a){
+    a = (a + Math.PI) % TAU;
+    if(a < 0) a += TAU;
+    return a - Math.PI;
+  }
+  function trickPoints(flips, front){
+    const basePer = front ? 60 : 50;
+    return Math.round(basePer * flips * (1 + 0.5*(flips - 1)));
+  }
 
   function drawBike(px, py, ang, t, airborne, duck){
-    ctx.save();
-    ctx.translate(px, py);
-    ctx.rotate(ang);
-    // sombra
     if(!airborne){
       ctx.fillStyle = 'rgba(0,0,0,.28)';
-      ctx.beginPath(); ctx.ellipse(0, 1, 32, 5, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(px, py+1, 32, 5, 0, 0, Math.PI*2); ctx.fill();
     }
+    ctx.save();
+    ctx.translate(px, py - 17);
+    ctx.rotate(ang);
     // rodas
     const wheels = [-19, 19];
     for(const wx of wheels){
-      ctx.strokeStyle = '#0a0c14'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(wx, -12, 12, 0, Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = '#0a0c14'; ctx.lineWidth = 4.4;
+      ctx.beginPath(); ctx.arc(wx, 4, 12, 0, Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = '#ffb000'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(wx, 4, 12, 0.25, 1.15); ctx.stroke();
       ctx.strokeStyle = '#9aa8c8'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(wx, -12, 8.5, 0, Math.PI*2); ctx.stroke();
-      for(let k=0;k<4;k++){
-        const a = k*Math.PI/2 + (wx > 0 ? t*9 : t*7);
+      ctx.beginPath(); ctx.arc(wx, 4, 8.5, 0, Math.PI*2); ctx.stroke();
+      for(let k=0;k<5;k++){
+        const a = k*Math.PI*0.4 - t*(wx > 0 ? 16 : 13);
         ctx.beginPath();
-        ctx.moveTo(wx + Math.cos(a)*2, -12 + Math.sin(a)*2);
-        ctx.lineTo(wx + Math.cos(a)*8, -12 + Math.sin(a)*8);
+        ctx.moveTo(wx + Math.cos(a)*2, 4 + Math.sin(a)*2);
+        ctx.lineTo(wx + Math.cos(a)*8, 4 + Math.sin(a)*8);
         ctx.stroke();
       }
       ctx.fillStyle = '#c9d4e8';
-      ctx.beginPath(); ctx.arc(wx, -12, 2.2, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(wx, 4, 2.3, 0, Math.PI*2); ctx.fill();
     }
     // quadro
-    ctx.strokeStyle = '#ff7b00'; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#ff7b00'; ctx.lineWidth = 3.8; ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-19, -12); ctx.lineTo(-3, -25); ctx.lineTo(19, -12);
-    ctx.moveTo(-3, -25); ctx.lineTo(7, -20); ctx.lineTo(19, -12);
-    ctx.moveTo(7, -20); ctx.lineTo(2, -34);
-    ctx.moveTo(-19, -12); ctx.lineTo(-13, -28); ctx.lineTo(-3, -25);
+    ctx.moveTo(-19, 4); ctx.lineTo(-3, -9); ctx.lineTo(19, 4);
+    ctx.moveTo(-3, -9); ctx.lineTo(7, -4); ctx.lineTo(19, 4);
+    ctx.moveTo(7, -4); ctx.lineTo(2, -18);
+    ctx.moveTo(-19, 4); ctx.lineTo(-13, -12); ctx.lineTo(-3, -9);
     ctx.stroke();
-    // suspensão
-    ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(-3, -25); ctx.lineTo(-8, -31); ctx.stroke();
-    // selim e guidão
+    // suspensão e garfo
+    ctx.strokeStyle = '#c9d4e8'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(-3, -9); ctx.lineTo(-8, -15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(2, -18); ctx.lineTo(19, 4); ctx.stroke();
+    // selim, guidão e pedivela
     ctx.fillStyle = '#1a1a24';
-    ctx.fillRect(-10, -33, 12, 4);
-    ctx.strokeStyle = '#dfe8ff'; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(2, -34); ctx.lineTo(15, -37); ctx.stroke();
+    ctx.fillRect(-11, -17, 13, 4);
+    ctx.strokeStyle = '#dfe8ff'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(2, -18); ctx.lineTo(15, -21); ctx.stroke();
     ctx.fillStyle = '#1a1a24';
-    ctx.fillRect(12, -40, 6, 3);
+    ctx.fillRect(12, -24, 7, 3.4);
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.arc(2, -13, 2.4, 0, Math.PI*2); ctx.fill();
     // ciclista
-    drawChar(-13, -78, 26, 42, { t:t, run:!airborne, jumping:airborne });
+    drawChar(-13, -61, 26, 42, { t:t, run:!airborne, jumping:airborne });
     // braços até o guidão
-    ctx.strokeStyle = '#f0bd85'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(3, -52); ctx.lineTo(14, -38); ctx.stroke();
+    ctx.strokeStyle = '#d99962'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(3, -35); ctx.lineTo(14, -21); ctx.stroke();
+    ctx.strokeStyle = '#f0bd85'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(3, -35); ctx.lineTo(14, -21); ctx.stroke();
     if(duck){
-      ctx.fillStyle = 'rgba(0,0,0,.25)';
-      ctx.fillRect(-14, -78, 28, 4);
+      ctx.fillStyle = 'rgba(0,0,0,.22)';
+      ctx.fillRect(-14, -61, 28, 4);
     }
     ctx.restore();
   }
@@ -330,39 +362,47 @@ function createBmx(meta){
 
   return {
     id: meta.id, title: meta.title, emoji: meta.emoji,
-    unit: 'METROS', hudUnit: o.hudUnit || 'm',
+    unit: 'PONTOS', hudUnit: o.hudUnit || 'pts',
     desc: o.desc,
-    ctrl: '<span class="key">Espaço</span> pular / manobra · <span class="key">↑</span> pedalar · <span class="key">↓</span> frear e agachar',
+    ctrl: '<span class="key">Espaço</span> pular · no ar: <span class="key">↑</span> mortal / <span class="key">↓</span> frontflip · solte para alinhar · <span class="key">↑</span> pedala · <span class="key">↓</span> freia e agacha',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
       this.world = 0; this.speed = 190;
       this.lives = 5; this.invuln = 1.4; this.crashT = 0;
-      this.p = { y: groundY(PLAYER_X), vy: 0, onGround: true, angle: 0, duck: false };
-      this.obstacles = []; this.coins = []; this.particles = [];
+      this.p = { y: groundY(PLAYER_X), vy: 0, onGround: true, angle: slopeAt(PLAYER_X), duck: false, spinV: 0, rot: 0 };
+      this.obstacles = []; this.coins = []; this.particles = []; this.popups = [];
       this.spawnX = W + 320; this.coinX = 420;
       this.bestM = 0; this.coinsGot = 0; this.tricks = 0;
-      this.spin = 0; this.trick = false; this.airT = 0;
-      this.msg = 'BOA DESCIDA!'; this.msgT = 1.8;
+      this.trickScore = 0; this.totalFlips = 0; this.bestCombo = 0;
+      this.bestTrick = ''; this.bestTrickPts = 0;
+      this.combo = 0; this.comboT = 0; this.coinCombo = 0; this.coinBonus = 0;
+      this.boost = 0;
+      this.airT = 0; this.inAir = false;
+      this.msg = 'BOA DESCIDA!'; this.msgSub = ''; this.msgT = 1.8;
       this.flash = 0; this.shake = 0;
-      this.holdUp = false; this.dustT = 0; this.combo = 0;
+      this.holdUp = false; this.holdDown = false; this.dir = 0; this.dustT = 0;
+      this.hintT = 10;
       this.buildWorld();
     },
     buildWorld(){
-      while(this.spawnX < this.world + W + 520){
+      while(this.spawnX < this.world + W + 560){
         const r = Math.random();
         let type = 'rock';
-        if(r < 0.34) type = 'rock';
-        else if(r < 0.60) type = 'log';
-        else if(r < 0.80) type = 'branch';
-        else type = 'hole';
-        const w = type === 'log' ? 46 : type === 'hole' ? 52 : 30;
-        const h = type === 'log' ? 20 : type === 'rock' ? 24 : 14;
+        if(r < 0.26) type = 'rock';
+        else if(r < 0.43) type = 'log';
+        else if(r < 0.58) type = 'branch';
+        else if(r < 0.73) type = 'hole';
+        else type = 'ramp';
+        const w = type === 'log' ? 46 : type === 'hole' ? 52 : type === 'ramp' ? 54 : 30;
+        const h = type === 'log' ? 20 : type === 'rock' ? 24 : type === 'ramp' ? 22 : 14;
         this.obstacles.push({ x:this.spawnX, type:type, w:w, h:h, hit:false, ph:Math.random()*7 });
-        const baseGap = 230 + Math.random()*230;
-        this.spawnX += Math.max(185, baseGap - Math.min(55, this.bestM*0.06));
+        // espaço seguro: o pulo (ou a rampa) sempre termina antes do próximo obstáculo
+        let gap = 700 + Math.random()*200;
+        if(type === 'ramp') gap += 110;
+        this.spawnX += gap;
       }
-      while(this.coinX < this.world + W + 460){
+      while(this.coinX < this.world + W + 480){
         const arc = Math.random() < 0.45 ? 3 : 1;
         const baseY = groundY(this.coinX) - 42 - (arc === 3 ? 24 : 0);
         for(let i=0;i<arc;i++){
@@ -371,17 +411,37 @@ function createBmx(meta){
         this.coinX += 190 + Math.random()*200;
       }
     },
+    beginAir(){
+      const p = this.p;
+      this.airT = 0;
+      p.rot = 0; p.spinV = 0; p.duck = false;
+      // direção do giro: a última tecla de direção segurada (↑ mortal / ↓ frontflip)
+      if(this.holdDown && !this.holdUp) this.dir = 1;
+      else if(this.holdUp && !this.holdDown) this.dir = -1;
+      else if(!this.holdUp && !this.holdDown) this.dir = 0;
+      else if(!this.dir) this.dir = 1;
+      this.inAir = true;
+    },
     jump(){
       const p = this.p;
       if(!this.running || this.crashT > 0) return;
       if(p.onGround){
-        p.vy = -760;
+        p.vy = JUMP_V;
         p.onGround = false;
-        this.airT = 0;
-      } else if(!this.trick && this.airT > 0.08){
-        // manobra no ar
-        this.trick = true;
-        this.spin = 0;
+        this.beginAir();
+        this.particles.push({ x:PLAYER_X-8, y:p.y-2, vx:-40, vy:-20, t:0.35, color:'#c9a26a' });
+      }
+    },
+    launchRamp(ob){
+      const p = this.p;
+      p.vy = -(850 + Math.min(60, this.speed*0.15));
+      p.onGround = false;
+      this.beginAir();
+      this.speed = Math.min(this.speed + 20, BASE_SPEED);
+      ob.hit = true;
+      this.msg = 'RAMPA!'; this.msgSub = 'no ar: ↑ mortal / ↓ frontflip'; this.msgT = 0.9;
+      for(let i=0;i<6;i++){
+        this.particles.push({ x:PLAYER_X-10, y:p.y-6, vx:-40-Math.random()*90, vy:-20-Math.random()*70, t:0.4, color:'#d9a060' });
       }
     },
     crash(msg){
@@ -390,12 +450,86 @@ function createBmx(meta){
       this.crashT = 0.8; this.invuln = 1.9;
       this.speed *= 0.35;
       this.flash = 0.45; this.shake = 0.55;
-      this.msg = msg; this.msgT = 1.1;
-      this.trick = false; this.spin = 0;
+      this.msg = msg; this.msgSub = ''; this.msgT = 1.1;
+      this.combo = 0; this.comboT = 0; this.boost = 0;
+      this.p.spinV = 0; this.p.rot = 0; this.p.duck = false; this.dir = 0;
       for(let i=0;i<8;i++){
         this.particles.push({ x:PLAYER_X, y:this.p.y-24, vx:(Math.random()-0.5)*220, vy:-Math.random()*180, t:0.6, color:'#ffd166' });
       }
       if(this.lives <= 0){ finishGame(); return; }
+    },
+    land(){
+      const p = this.p;
+      const slope = slopeAt(PLAYER_X + this.world);
+      const diff = Math.abs(wrapAngle(p.angle - slope));
+      const rot = p.rot, air = this.airT;
+      const wasInvuln = this.invuln > 0;
+      // encerra o voo
+      this.inAir = false; this.airT = 0;
+      p.spinV = 0; p.rot = 0;
+      p.angle = slope; p.vy = 0; p.onGround = true;
+
+      if(diff > LAND_WOBBLE){
+        p.duck = false;
+        this.speed *= 0.55;
+        this.combo = 0; this.comboT = 0; this.boost = 0;
+        if(!wasInvuln) this.crash(air > 0.12 ? 'CAPOTOU NA ATERRISSAGEM!' : 'CAPOTOU!');
+        return;
+      }
+
+      const wobble = diff > LAND_OK;
+      const perfect = !wobble && diff <= LAND_PERFECT;
+      const flips = Math.floor((Math.abs(rot) + 0.62) / TAU);
+      const front = rot > 0;
+
+      if(flips > 0){
+        const name = (front ? TRICK_NAMES.front : TRICK_NAMES.back)[Math.min(3, flips - 1)];
+        let pts = trickPoints(flips, front);
+        this.totalFlips += flips;
+        this.tricks++;
+        if(wobble){
+          pts = Math.max(1, Math.round(pts * 0.5));
+          this.combo = 0; this.comboT = 0;
+          this.speed *= 0.62;
+          this.msg = 'QUASE CAIU!'; this.msgSub = '+' + pts + ' pts (aterrissagem torta)';
+          this.msgT = 1.2;
+          this.shake = Math.max(this.shake, 0.35);
+        } else {
+          this.combo++;
+          this.comboT = COMBO_TIME;
+          this.bestCombo = Math.max(this.bestCombo, this.combo);
+          const comboMult = Math.min(5, this.combo);
+          const perfMult = perfect ? 1.5 : 1;
+          pts = Math.round(pts * perfMult * comboMult);
+          this.msg = name;
+          this.msgSub = (perfect ? 'PERFEITO! ' : '') +
+            (this.combo >= 2 ? 'COMBO x' + comboMult + ' · ' : '') + '+' + pts + ' pts';
+          this.msgT = 1.35;
+          this.shake = Math.max(this.shake, 0.18);
+          // turbo: manobra limpa enche o boost
+          this.boost = Math.min(BOOST_MAX, this.boost + 0.55 + flips*0.28 + (perfect ? 0.3 : 0));
+          this.speed = Math.min(BOOST_SPEED, this.speed + 26 + flips*22 + (perfect ? 18 : 0));
+          for(let i=0;i<8;i++){
+            this.particles.push({ x:PLAYER_X, y:p.y-18, vx:(Math.random()-0.5)*260, vy:-40-Math.random()*160, t:0.55, color: perfect ? '#ffe9a8' : '#00e0ff' });
+          }
+          if(pts > this.bestTrickPts){
+            this.bestTrickPts = pts;
+            this.bestTrick = name.replace('!','') + ' +' + pts + (perfect ? ' (perfeito)' : '');
+          }
+        }
+        this.popups.push({ x:PLAYER_X+8, y:p.y-86, text:(perfect ? 'PERFEITO! +' : '+') + pts, color:wobble ? '#ff8fa2' : (perfect ? '#ffe9a8' : '#00e0ff'), t:1.0, max:1.0 });
+        this.trickScore += pts;
+      } else if(wobble && air > 0.15){
+        this.combo = 0; this.comboT = 0;
+        this.speed *= 0.7;
+        this.shake = Math.max(this.shake, 0.3);
+        this.msg = 'QUASE CAIU!'; this.msgSub = 'alinhe a bike antes de aterrissar'; this.msgT = 1.1;
+      }
+
+      // poeira da aterrissagem
+      for(let i=0;i<5;i++){
+        this.particles.push({ x:PLAYER_X-8, y:groundY(PLAYER_X + this.world)-2, vx:-30-Math.random()*70, vy:-10-Math.random()*40, t:0.4, color:'#c9a26a' });
+      }
     },
     update(dt){
       this.t += dt;
@@ -404,47 +538,73 @@ function createBmx(meta){
       if(this.msgT > 0) this.msgT -= dt;
       if(this.invuln > 0) this.invuln -= dt;
       if(this.crashT > 0) this.crashT -= dt;
+      if(this.hintT > 0 && this.tricks === 0) this.hintT -= dt;
 
       const p = this.p;
-      const gy = groundY(PLAYER_X + this.world);
 
-      // aceleração
-      this.speed += (this.holdUp ? 210 : 46) * dt;
-      if(p.duck) this.speed = Math.max(110, this.speed - 190*dt);
-      this.speed = Math.min(470, this.speed);
+      // combo de manobras expira se demorar para emendar a próxima
+      if(this.comboT > 0){
+        this.comboT -= dt;
+        if(this.comboT <= 0) this.combo = 0;
+      }
+      const boosting = this.boost > 0;
+      if(this.boost > 0) this.boost = Math.max(0, this.boost - dt);
+
+      // aceleração, pedalada, freio e turbo
+      const maxSpeed = boosting ? BOOST_SPEED : BASE_SPEED;
+      let accel = this.holdUp ? 210 : 46;
+      if(boosting) accel += 300;
+      if(this.crashT > 0) accel = 30;
+      this.speed += accel * dt;
+      if(this.holdDown && p.onGround && this.crashT <= 0) this.speed = Math.max(110, this.speed - 190*dt);
+      if(this.speed > maxSpeed) this.speed = Math.max(maxSpeed, this.speed - 380*dt);
+      this.speed = Math.min(BOOST_SPEED, this.speed);
       this.world += this.speed * dt;
+
       const meters = Math.floor(this.world/9);
       this.bestM = Math.max(this.bestM, meters);
-      this.score = Math.max(this.score, meters + this.coinsGot*6 + this.tricks*18);
+      this.score = Math.max(this.score, meters + this.coinsGot*6 + this.trickScore + this.coinBonus);
 
-      // física
-      p.vy += GRAV*dt;
-      p.y += p.vy*dt;
-      if(p.y >= gy){
-        if(!p.onGround){
-          if(this.trick && this.spin >= Math.PI*1.5){
-            this.tricks++;
-            this.score += 18;
-            this.msg = 'MANOBRA PERFEITA! +18'; this.msgT = 0.9;
-            this.particles.push({ x:PLAYER_X, y:gy, vx:-70, vy:-20, t:0.5, color:'#ffd166' });
-          }
-          this.trick = false; this.spin = 0;
-        }
-        p.y = gy; p.vy = 0; p.onGround = true; this.airT = 0;
-      } else {
-        p.onGround = false;
+      const gy = groundY(PLAYER_X + this.world);
+
+      if(!p.onGround || p.vy < 0){
+        // física no ar
+        p.vy += GRAV * dt;
+        p.y += p.vy * dt;
         this.airT += dt;
-        if(this.trick) this.spin += dt * 11;
-      }
-      if(this.trick) p.angle = this.spin;
-      else p.angle += ((p.onGround ? slopeAt(PLAYER_X + this.world) : 0) - p.angle) * Math.min(1, dt*10);
 
-      // poeira
-      this.dustT -= dt;
-      if(p.onGround && this.speed > 210 && this.dustT <= 0){
-        this.dustT = 0.05;
-        this.particles.push({ x:PLAYER_X-20, y:p.y-2, vx:-40-Math.random()*60, vy:-10-Math.random()*30, t:0.4, color:'#c9a26a' });
+        // rotação: segurar ↑ = mortal (senta para trás) / ↓ = frontflip (gira para frente)
+        let torque = 0;
+        if(this.crashT <= 0){
+          if(this.dir < 0) torque = -SPIN_TORQUE;
+          else if(this.dir > 0) torque = SPIN_TORQUE;
+        }
+        if(torque !== 0){
+          const braking = (torque > 0 && p.spinV < 0) || (torque < 0 && p.spinV > 0);
+          p.spinV += torque * dt * (braking ? 1.6 : 1);
+          p.spinV = Math.max(-MAX_SPIN, Math.min(MAX_SPIN, p.spinV));
+        } else if(!p.onGround){
+          // solto no ar: alinha sozinho com o ângulo mais próximo da pista
+          const slope = slopeAt(PLAYER_X + this.world);
+          const target = Math.round((p.angle - slope) / TAU) * TAU + slope;
+          const diff = target - p.angle;
+          p.spinV += (diff * ALIGN_SPRING - p.spinV * ALIGN_DAMP) * dt;
+        }
+        p.angle += p.spinV * dt;
+        p.rot += p.spinV * dt;
+
+        if(p.y >= gy && p.vy >= 0){
+          p.y = gy;
+          this.land();
+        }
+      } else {
+        // no chão: acompanha a pista
+        p.y = gy; p.vy = 0;
+        const slope = slopeAt(PLAYER_X + this.world);
+        p.angle += (slope - p.angle) * Math.min(1, dt*12);
+        this.inAir = false;
       }
+      p.duck = p.onGround && this.holdDown && this.crashT <= 0;
 
       // obstáculos
       for(const ob of this.obstacles){
@@ -454,7 +614,9 @@ function createBmx(meta){
         if(sx > W + 60) continue;
         if(Math.abs(sx - PLAYER_X) > ob.w/2 + 14) continue;
         const ogy = groundY(ob.x);
-        if(ob.type === 'branch'){
+        if(ob.type === 'ramp'){
+          if(p.onGround && this.crashT <= 0 && Math.abs(sx - PLAYER_X) <= 28) this.launchRamp(ob);
+        } else if(ob.type === 'branch'){
           if(!p.duck && p.y > ogy - 74){
             this.crash('GALHO BAIXO! AGACHE!'); ob.hit = true;
           }
@@ -472,22 +634,35 @@ function createBmx(meta){
         if(c.taken) continue;
         const sx = c.x - this.world;
         if(sx < -50){ c.taken = true; continue; }
-        if(Math.abs(sx - PLAYER_X) < 26 && Math.abs(c.y - (p.y - 26)) < 34){
+        if(Math.abs(sx - PLAYER_X) < 26 && Math.abs(c.y - (p.y - 26)) < 36){
           c.taken = true;
           this.coinsGot++;
-          this.combo++;
-          this.score += 6 + Math.min(10, this.combo);
+          this.coinCombo++;
+          this.coinBonus += Math.min(10, this.coinCombo);
           this.particles.push({ x:PLAYER_X, y:c.y, vx:0, vy:-50, t:0.45, color:'#ffd166' });
         }
       }
       this.coins = this.coins.filter(c => !c.taken && c.x > this.world - 260);
-      if(this.coins.length === 0) this.combo = 0;
+      if(this.coins.length === 0) this.coinCombo = 0;
+
+      // poeira e rastro de turbo
+      this.dustT -= dt;
+      if(p.onGround && this.speed > 210 && this.dustT <= 0){
+        this.dustT = 0.05;
+        this.particles.push({ x:PLAYER_X-20, y:p.y-2, vx:-40-Math.random()*60, vy:-10-Math.random()*30, t:0.4, color:'#c9a26a' });
+      }
+      if(boosting && this.speed > 290 && Math.random() < dt*28){
+        this.particles.push({ x:PLAYER_X-26, y:p.y-16-Math.random()*20, vx:-130-Math.random()*130, vy:(Math.random()-0.5)*60, t:0.3, color:Math.random() < 0.5 ? '#00e0ff' : '#ffd166' });
+      }
 
       for(const pt of this.particles){
         pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.vy += 420*dt; pt.t -= dt;
       }
       this.particles = this.particles.filter(pt => pt.t > 0);
+      for(const pu of this.popups){ pu.y -= 38*dt; pu.t -= dt; }
+      this.popups = this.popups.filter(pu => pu.t > 0);
 
+      this.inAir = !p.onGround;
       this.buildWorld();
       hudUpdate();
     },
@@ -526,7 +701,7 @@ function createBmx(meta){
       ctx.moveTo(pts[0][0], pts[0][1]);
       for(const pt of pts) ctx.lineTo(pt[0], pt[1]);
       ctx.lineTo(W+40, H+40); ctx.lineTo(-40, H+40); ctx.closePath();
-      const dirt = ctx.createLinearGradient(0, 240, 0, H);
+      const dirt = ctx.createLinearGradient(0, 250, 0, H);
       dirt.addColorStop(0,'#8a5424'); dirt.addColorStop(.35,'#5a3216'); dirt.addColorStop(1,'#1a0e08');
       ctx.fillStyle = dirt; ctx.fill();
       ctx.strokeStyle = '#d9a060'; ctx.lineWidth = 3;
@@ -555,7 +730,7 @@ function createBmx(meta){
       // obstáculos
       for(const ob of this.obstacles){
         const ox = ob.x - this.world;
-        if(ox < -80 || ox > W+80) continue;
+        if(ox < -90 || ox > W+90) continue;
         const gy = groundY(ob.x);
         if(ob.type === 'rock'){
           ctx.fillStyle = '#6b7280';
@@ -583,14 +758,31 @@ function createBmx(meta){
           ctx.fillStyle = '#ff5c7a'; ctx.font = 'bold 10px Segoe UI, Arial'; ctx.textAlign = 'center';
           ctx.fillText('AGACHE', ox, gy-96);
           ctx.textAlign = 'left';
-        } else {
-          // buraco
+        } else if(ob.type === 'hole'){
           ctx.fillStyle = '#08050a';
           ctx.beginPath(); ctx.ellipse(ox, gy+2, 28, 11, 0, 0, Math.PI*2); ctx.fill();
           ctx.strokeStyle = '#c98a54'; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.ellipse(ox, gy+1, 28, 11, 0, 0, Math.PI*2); ctx.stroke();
           ctx.fillStyle = 'rgba(255,209,102,.18)';
           ctx.beginPath(); ctx.ellipse(ox-6, gy+1, 12, 4, 0, 0, Math.PI*2); ctx.fill();
+        } else {
+          // rampa de madeira (lança a bike para o alto)
+          ctx.fillStyle = '#4a2c12';
+          ctx.beginPath(); ctx.moveTo(ox-28, gy+1); ctx.lineTo(ox+28, gy-22); ctx.lineTo(ox+28, gy+1); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#a06a32';
+          ctx.beginPath(); ctx.moveTo(ox-28, gy+1); ctx.lineTo(ox+28, gy-22); ctx.lineTo(ox+23, gy-22); ctx.lineTo(ox-28, gy-5); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(40,22,8,.55)'; ctx.lineWidth = 1.4;
+          for(let i=1;i<5;i++){
+            const k = i/5;
+            const tx = ox - 28 + 56*k;
+            const ty = gy + 1 - 23*k;
+            ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, gy+1); ctx.stroke();
+          }
+          ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(ox-26, gy-1); ctx.lineTo(ox+25, gy-21); ctx.stroke();
+          ctx.fillStyle = '#ffd166'; ctx.font = 'bold 9px Segoe UI, Arial'; ctx.textAlign = 'center';
+          ctx.fillText('RAMPA', ox, gy-30);
+          ctx.textAlign = 'left';
         }
       }
 
@@ -618,7 +810,7 @@ function createBmx(meta){
         const a = Math.sin(this.t*20)*0.3 + 1.2;
         ctx.save();
         ctx.globalAlpha = 0.75;
-        drawBike(PLAYER_X, p.y - 8, a, this.t, true, false);
+        drawBike(PLAYER_X, p.y - 6, a, this.t, true, false);
         ctx.restore();
         ctx.fillStyle = '#ffd166'; ctx.font = 'bold 14px Segoe UI, Arial'; ctx.textAlign = 'center';
         ctx.fillText('CAPOTOU!', PLAYER_X, p.y - 96);
@@ -627,7 +819,7 @@ function createBmx(meta){
       // invulnerável piscando
       if(this.invuln > 0 && this.crashT <= 0 && Math.floor(this.t*14)%2 === 0){
         ctx.fillStyle = 'rgba(255,255,255,.10)';
-        ctx.beginPath(); ctx.arc(PLAYER_X, p.y-30, 36, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(PLAYER_X, p.y-30, 34, 48, p.angle, 0, Math.PI*2); ctx.fill();
       }
 
       // partículas
@@ -638,46 +830,101 @@ function createBmx(meta){
       }
       ctx.globalAlpha = 1;
 
+      // números subindo (+pts)
+      for(const pu of this.popups){
+        ctx.globalAlpha = Math.max(0, Math.min(1, pu.t*2.2));
+        ctx.fillStyle = pu.color;
+        ctx.font = 'bold 16px Segoe UI, Arial'; ctx.textAlign = 'center';
+        ctx.fillText(pu.text, pu.x, pu.y);
+      }
+      ctx.globalAlpha = 1; ctx.textAlign = 'left';
+
       // linhas de velocidade
-      if(this.speed > 320){
-        ctx.strokeStyle = 'rgba(255,255,255,' + Math.min(0.28, (this.speed-320)/600) + ')';
+      if(this.speed > 330 || this.boost > 0){
+        const k = this.boost > 0 ? 0.34 : Math.min(0.28, (this.speed-330)/520);
+        ctx.strokeStyle = 'rgba(255,255,255,' + k + ')';
         ctx.lineWidth = 1.5;
-        for(let i=0;i<6;i++){
-          const ly = 150 + (i*53 + this.t*400)%230;
-          const lx = (this.t*900 + i*120)%W;
-          ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx+34, ly); ctx.stroke();
+        for(let i=0;i<7;i++){
+          const ly = 130 + (i*47 + this.t*420)%250;
+          const lx = (this.t*1000 + i*120)%W;
+          ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx+38, ly); ctx.stroke();
         }
       }
 
-      // HUD
+      // HUD (abaixo do HUD do site e à esquerda do botão de tela cheia)
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       for(let i=0;i<5;i++){
         drawHeartIcon(26 + i*22, 66, 8, '#ff4f7e', i < this.lives ? 1 : 0.2);
       }
       ctx.fillStyle = '#ffd166'; ctx.font = 'bold 17px Segoe UI, Arial';
-      ctx.fillText(this.bestM + ' m', 20, 106);
+      ctx.fillText(this.bestM + ' m', 20, 104);
       ctx.fillStyle = '#b6ff3d'; ctx.font = 'bold 12px Segoe UI, Arial';
-      ctx.fillText('🪙 ' + this.coinsGot + ' · ⭐ ' + this.tricks, 20, 124);
-      // velocidade
-      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(W-184, 62, 160, 12);
-      ctx.fillStyle = '#f2994a'; ctx.fillRect(W-184, 62, Math.min(160, this.speed*0.34), 12);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Segoe UI, Arial';
-      ctx.fillText(Math.round(this.speed/3) + ' km/h', W-182, 90);
-      if(this.trick){
-        ctx.fillStyle = '#00e0ff'; ctx.font = 'bold 11px Segoe UI, Arial';
-        ctx.fillText('MANOBRA!', W-184, 106);
+      ctx.fillText('MOEDAS ' + this.coinsGot + ' · MANOBRAS ' + this.tricks + ' · ESTILO ' + this.trickScore, 20, 122);
+
+      if(this.combo >= 2){
+        const mult = Math.min(5, this.combo);
+        ctx.fillStyle = '#ff9f3b'; ctx.font = 'bold 13px Segoe UI, Arial';
+        ctx.fillText('COMBO x' + mult, 20, 142);
+        ctx.fillStyle = 'rgba(255,159,59,.28)'; ctx.fillRect(20, 148, 112, 4);
+        ctx.fillStyle = '#ff9f3b'; ctx.fillRect(20, 148, 112 * Math.max(0, Math.min(1, this.comboT / COMBO_TIME)), 4);
       }
-      if(this.speed > 390){
+
+      const rx = W - 262;
+      // barra de velocidade
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(rx, 62, 160, 11);
+      ctx.fillStyle = '#f2994a'; ctx.fillRect(rx, 62, Math.min(160, this.speed*0.27), 11);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Segoe UI, Arial';
+      ctx.fillText(Math.round(this.speed/3) + ' km/h', rx+2, 87);
+      // barra de turbo
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(rx, 93, 160, 6);
+      ctx.fillStyle = '#00e0ff'; ctx.fillRect(rx, 93, 160 * Math.min(1, this.boost/BOOST_MAX), 6);
+      if(this.boost > 0){
         ctx.fillStyle = '#ff9f3b'; ctx.font = 'bold 11px Segoe UI, Arial';
-        ctx.fillText('TURBO', W-184, 122);
+        ctx.fillText('TURBO', rx+2, 130);
+      }
+      if(this.inAir && this.crashT <= 0){
+        const deg = Math.round(Math.abs(p.rot) * 180 / Math.PI);
+        const dir = p.rot > 0.05 ? '↻' : (p.rot < -0.05 ? '↺' : '•');
+        ctx.fillStyle = '#7fe3ff'; ctx.font = 'bold 12px Segoe UI, Arial';
+        ctx.fillText('GIRO ' + dir + ' ' + deg + '°', rx+2, 114);
       }
 
       if(this.msgT > 0){
-        ctx.fillStyle = this.msg.indexOf('CAPOTOU') >= 0 ? '#ff8fa2' : '#ffd166';
-        ctx.font = 'bold 20px Segoe UI, Arial'; ctx.textAlign = 'center';
-        ctx.fillText(this.msg, W/2, 156);
+        const bad = /CAPOTOU|GALHO|BURACO|TRONCO|PEDRA|QUASE/.test(this.msg);
+        const trick = /MORTAL|FRONTFLIP/.test(this.msg);
+        ctx.textAlign = 'center';
+        ctx.globalAlpha = Math.min(1, this.msgT*3);
+        ctx.fillStyle = bad ? '#ff8fa2' : (trick ? '#ffe9a8' : '#ffd166');
+        ctx.font = 'bold 21px Segoe UI, Arial';
+        ctx.fillText(this.msg, W/2, 150);
+        if(this.msgSub){
+          ctx.fillStyle = '#dffaff'; ctx.font = 'bold 12px Segoe UI, Arial';
+          ctx.fillText(this.msgSub, W/2, 170);
+        }
+        ctx.globalAlpha = 1;
         ctx.textAlign = 'left';
       }
+
+      // dica de manobra para quem está começando
+      if(this.hintT > 0 && this.tricks === 0 && this.crashT <= 0 && this.running){
+        const t1 = 'NO AR: segure ↑ = MORTAL · ↓ = FRONTFLIP · solte para alinhar';
+        const t2 = 'NO CHÃO: ↑ pedala · ↓ freia/agacha · ESPAÇO pula · rampas = mais ar';
+        ctx.font = 'bold 11px Segoe UI, Arial';
+        const tw = Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width);
+        const bw = tw + 26, bx = W/2 - bw/2, by = H - 52;
+        ctx.fillStyle = 'rgba(8,10,22,.66)';
+        if(ctx.roundRect){
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, 40, 12); ctx.fill();
+        } else {
+          ctx.fillRect(bx, by, bw, 40);
+        }
+        ctx.fillStyle = '#dffaff'; ctx.textAlign = 'center';
+        ctx.fillText(t1, W/2, by + 16);
+        ctx.fillStyle = '#ffe9a8';
+        ctx.fillText(t2, W/2, by + 32);
+        ctx.textAlign = 'left';
+      }
+
       if(this.flash > 0){
         ctx.fillStyle = 'rgba(255,70,70,' + (this.flash*0.9) + ')';
         ctx.fillRect(-10,-10,W+20,H+20);
@@ -687,20 +934,36 @@ function createBmx(meta){
     click(){ this.jump(); },
     key(code){
       if(code === 'Space' || code === 'Enter'){ this.jump(); return true; }
-      if(code === 'ArrowUp' || code === 'KeyW'){ this.holdUp = true; return true; }
-      if(code === 'ArrowDown' || code === 'KeyS'){ this.p.duck = true; return true; }
+      if(code === 'ArrowUp' || code === 'KeyW'){
+        if(!this.holdUp){ this.holdUp = true; this.dir = -1; }
+        return true;
+      }
+      if(code === 'ArrowDown' || code === 'KeyS'){
+        if(!this.holdDown){ this.holdDown = true; this.dir = 1; }
+        return true;
+      }
       return false;
     },
     keyUp(code){
-      if(code === 'ArrowUp' || code === 'KeyW'){ this.holdUp = false; return true; }
-      if(code === 'ArrowDown' || code === 'KeyS'){ this.p.duck = false; return true; }
+      if(code === 'ArrowUp' || code === 'KeyW'){
+        this.holdUp = false;
+        if(this.dir < 0) this.dir = 0;
+        return true;
+      }
+      if(code === 'ArrowDown' || code === 'KeyS'){
+        this.holdDown = false;
+        if(this.dir > 0) this.dir = 0;
+        return true;
+      }
       return false;
     },
     overText(){
-      return `Você desceu <b>${this.bestM} m</b>, pegou <b>${this.coinsGot}</b> moedas e fez <b>${this.tricks}</b> manobra(s).<br>Recorde: <b>${bests[this.id] || 0} m</b>`;
+      let html = `Você desceu <b>${this.bestM} m</b>, pegou <b>${this.coinsGot}</b> moeda(s) e fez <b>${this.tricks}</b> manobra(s) (${this.totalFlips} giro(s) completo(s)).`;
+      if(this.bestTrick) html += `<br>Melhor manobra: <b>${this.bestTrick}</b> · Combo máximo: <b>x${Math.max(1, Math.min(5, this.bestCombo))}</b>`;
+      html += `<br>Pontos: <b>${Math.floor(this.score)}</b> · Recorde: <b>${bests[this.id] || 0}</b>`;
+      return html;
     }
   };
 }
 
-ENGINES.arm = createArm;
 ENGINES.bmx = createBmx;
