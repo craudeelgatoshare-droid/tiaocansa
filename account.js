@@ -200,7 +200,7 @@ function updateAccountUI(){
   } else {
     avatarEl.innerHTML = ICON_USER;
     accountNameEl.textContent = Auth.isGuest() ? 'Convidado' : 'Entrar';
-    accountBtn.title = Auth.isGuest() ? 'Jogando como convidado · entre para salvar seu nome' : 'Entrar ou criar conta';
+    accountBtn.title = Auth.isGuest() ? 'Jogando como convidado (fora do ranking) · entre para salvar seu nome' : 'Entrar ou criar conta';
   }
 }
 
@@ -224,7 +224,7 @@ function openAuth(mode){
 function openAuthForPlay(){
   openAuth('login');
   if(authTitle) authTitle.textContent = 'Entre para jogar';
-  if(authMsg) authMsg.textContent = 'Crie uma conta, entre ou escolha “Apenas Convidado”.';
+  if(authMsg) authMsg.textContent = 'Crie uma conta, entre ou escolha "Apenas Convidado" (que fica fora do ranking).';
 }
 window.openAuthForPlay = openAuthForPlay;
 
@@ -318,7 +318,7 @@ if(guestBtn){
   guestBtn.addEventListener('click', function(){
     Auth.enterGuest();
     closeModal();
-    showToast('Jogando como convidado. Entre depois para salvar seu nome.');
+    showToast('Jogando como convidado: as pontuações ficam neste navegador e não entram no ranking.');
     resumePendingLaunch();
   });
 }
@@ -369,11 +369,22 @@ function populateRankSelect(){
     GAMES.map(g => `<option value="${g.id}">${g.emoji} ${esc(g.title)}</option>`).join('');
 }
 
+function isGuestEntry(name){
+  return String(name || '').trim().toLowerCase() === 'convidado' || !String(name || '').trim();
+}
+
 function rankingScores(){
+  let all;
   try{
-    if(window.Cloud && Cloud.online) return Cloud.mergedScores();
-  }catch(e){}
-  return Auth.scores();
+    all = (window.Cloud && Cloud.online) ? Cloud.mergedScores() : Auth.scores();
+  }catch(e){
+    all = Auth.scores();
+  }
+  const out = {};
+  for(const id in all){
+    out[id] = (all[id] || []).filter(e => e && !isGuestEntry(e.name));
+  }
+  return out;
 }
 
 function aggregateAll(since){
@@ -429,7 +440,10 @@ function renderRanking(gameId){
   }
 
   if(!rows.length){
-    rankBody.innerHTML = '<tr><td colspan="3" class="empty-rank">Nenhuma pontuação ainda. Jogue para entrar no ranking!</td></tr>';
+    const guest = Auth.isGuest();
+    rankBody.innerHTML = '<tr><td colspan="3" class="empty-rank">' +
+      (guest ? 'Convidado não entra no ranking. Crie uma conta e jogue para aparecer aqui!' : 'Nenhuma pontuação ainda. Jogue para entrar no ranking!') +
+      '</td></tr>';
   } else {
     const myKey = me ? me.name.toLowerCase() : '';
     rankBody.innerHTML = rows.map(r => {
@@ -454,7 +468,9 @@ function renderRanking(gameId){
 
   if(rankNote){
     const global = !!(window.Cloud && Cloud.online);
-    const who = me ? 'Jogando como ' + nomeSeguro(me.name) + '.' : (Auth.isGuest() ? 'Jogando como convidado.' : 'Entre na sua conta para salvar com seu nome.');
+    const who = me ? 'Jogando como ' + nomeSeguro(me.name) + '.'
+      : (Auth.isGuest() ? 'Convidado não entra no ranking — crie uma conta para aparecer.'
+      : 'Entre na sua conta para aparecer no ranking.');
     rankNote.textContent = (global ? 'Ranking global (todos os jogadores). ' : 'Ranking local deste navegador. ') + periodLabel(period) + ' ' + who;
   }
 }

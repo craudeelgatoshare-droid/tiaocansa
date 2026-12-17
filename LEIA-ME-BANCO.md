@@ -18,8 +18,8 @@ O arquivo `supabase-schema.sql` já está pronto. Ele cria:
   (`Admin`, `Convidado` etc.) no cadastro e na limpeza de dados antigos.
   Contas e placares antigos com nomes ofensivos são limpos ao rodar o SQL
   (as pontuações viram “Jogador bloqueado” / “Nome reservado”; convidados
-  são preservados). O site também mascara nomes ofensivos no ranking mesmo
-  antes de o SQL ser executado.
+  são preservados no banco, mas ficam fora do ranking). O site também mascara
+  nomes ofensivos no ranking mesmo antes de o SQL ser executado.
 
 **Projeto já configurado:** `ztxoperimfnudpslyqrq.supabase.co`
 
@@ -57,6 +57,8 @@ Ao abrir, o cliente busca o ranking global e sincroniza conta, moedas e skins.
 - **Diário**: reinicia à meia-noite de Brasília (UTC-3).
 - **Semanal**: reinicia segunda-feira à meia-noite de Brasília.
 - **Geral**: todos os tempos.
+- **Convidados** (sem conta) não aparecem em nenhum ranking: a pontuação
+  fica salva apenas neste navegador, como recorde pessoal.
 
 Os filtros são feitos pela data de cada pontuação, sem precisar de job de reset.
 

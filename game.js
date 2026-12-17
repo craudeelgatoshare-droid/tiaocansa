@@ -326,9 +326,9 @@ function finishGame(){
     if(window.renderRanking) renderRanking();
     if(window.showToast){
       const coinMsg = gainedCoins > 0 ? ' · 💰 +' + gainedCoins : '';
-      if(s > prev && s > 0) showToast('🏆 Novo recorde: ' + s + '!' + coinMsg);
+      if(s > prev && s > 0) showToast((u ? '🏆 Novo recorde: ' : '🏆 Novo recorde pessoal: ') + s + '!' + coinMsg);
       else if(u) showToast('Pontuação salva no ranking.' + coinMsg);
-      else showToast('Pontuação salva. Entre na conta para usar seu nome!' + coinMsg);
+      else showToast('Pontuação salva neste navegador. Crie uma conta para entrar no ranking!' + coinMsg);
     }
   } else {
     bests[activeGame.id] = Math.max(bests[activeGame.id] || 0, s);

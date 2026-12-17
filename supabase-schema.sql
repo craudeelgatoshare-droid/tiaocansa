@@ -40,11 +40,13 @@ create index if not exists tiao_scores_player_idx
   on public.tiao_scores (lower(player), game_id, score desc);
 
 -- ---------- LEITURA PÚBLICA (sem expor senhas) ----------
+-- Convidados ficam fora do ranking: só contas com nome aparecem.
 create or replace view public.tiao_scores_public as
   select name, game_id, score, title, created_at
   from (
     select player as name, game_id, score, title, created_at
     from public.tiao_scores
+    where lower(btrim(player)) <> 'convidado'
   ) s;
 
 grant select on public.tiao_scores_public to anon, authenticated;
@@ -338,7 +340,7 @@ begin
 end;
 $$;
 
--- ---------- ENVIAR PONTUAÇÃO (convidado) ----------
+-- ---------- ENVIAR PONTUAÇÃO (convidado não entra no ranking) ----------
 create or replace function public.tiao_submit_guest(
   p_game text, p_score integer, p_title text default ''
 )
@@ -348,9 +350,12 @@ security definer
 set search_path = public, extensions
 as $$
 begin
-  insert into public.tiao_scores (player, game_id, score, title)
-  values ('Convidado', btrim(p_game), greatest(0, p_score), coalesce(p_title, ''));
-  return jsonb_build_object('ok', true, 'name', 'Convidado');
+  -- pontuações de convidado ficam só no navegador; não gravam no ranking global
+  return jsonb_build_object(
+    'ok', false,
+    'guest', true,
+    'msg', 'Crie uma conta para entrar no ranking.'
+  );
 end;
 $$;
 

@@ -117,18 +117,11 @@
       const s = this.session();
       return !!(s && s.token);
     },
-    guestSubmit(gameId, score, title){
-      if(!this.enabled()) return Promise.resolve(null);
-      const self = this;
-      return this.rpc('tiao_submit_guest', {
-        p_game:String(gameId), p_score:Math.max(0, Math.floor(score || 0)), p_title:title || ''
-      }).then(function(out){ self.online = true; self.refresh(); return out; })
-        .catch(function(){ return null; });
-    },
     async submit(gameId, score, title){
       if(!this.enabled()) return null;
       const s = this.session();
-      if(!s || !s.token) return this.guestSubmit(gameId, score, title);
+      // convidados não entram no ranking global; a pontuação fica só no navegador
+      if(!s || !s.token) return null;
       try{
         const out = await this.rpc('tiao_submit', {
           p_token: s.token,
