@@ -364,7 +364,7 @@ function createBmx(meta){
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'PONTOS', hudUnit: o.hudUnit || 'pts',
     desc: o.desc,
-    ctrl: '<span class="key">Espaço</span> pular · no ar: <span class="key">↑</span> mortal / <span class="key">↓</span> frontflip · solte para alinhar · <span class="key">↑</span> pedala · <span class="key">↓</span> freia e agacha',
+    ctrl: '<span class="key">Espaço</span> pular · no ar: <span class="key">←</span> mortal / <span class="key">→</span> frontflip · solte para alinhar · <span class="key">↑</span> pedala · <span class="key">↓</span> freia e agacha',
     overTitle: o.over,
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
@@ -381,7 +381,8 @@ function createBmx(meta){
       this.airT = 0; this.inAir = false;
       this.msg = 'BOA DESCIDA!'; this.msgSub = ''; this.msgT = 1.8;
       this.flash = 0; this.shake = 0;
-      this.holdUp = false; this.holdDown = false; this.dir = 0; this.dustT = 0;
+      this.holdUp = false; this.holdDown = false; this.holdLeft = false; this.holdRight = false;
+      this.dir = 0; this.dustT = 0;
       this.hintT = 10;
       this.buildWorld();
     },
@@ -415,11 +416,10 @@ function createBmx(meta){
       const p = this.p;
       this.airT = 0;
       p.rot = 0; p.spinV = 0; p.duck = false;
-      // direção do giro: a última tecla de direção segurada (↑ mortal / ↓ frontflip)
-      if(this.holdDown && !this.holdUp) this.dir = 1;
-      else if(this.holdUp && !this.holdDown) this.dir = -1;
-      else if(!this.holdUp && !this.holdDown) this.dir = 0;
-      else if(!this.dir) this.dir = 1;
+      // direção do giro: ← mortal (para trás) / → frontflip (para frente)
+      if(this.holdRight && !this.holdLeft) this.dir = 1;
+      else if(this.holdLeft && !this.holdRight) this.dir = -1;
+      else if(!this.holdLeft && !this.holdRight) this.dir = 0;
       this.inAir = true;
     },
     jump(){
@@ -439,7 +439,7 @@ function createBmx(meta){
       this.beginAir();
       this.speed = Math.min(this.speed + 20, BASE_SPEED);
       ob.hit = true;
-      this.msg = 'RAMPA!'; this.msgSub = 'no ar: ↑ mortal / ↓ frontflip'; this.msgT = 0.9;
+      this.msg = 'RAMPA!'; this.msgSub = 'no ar: ← mortal / → frontflip'; this.msgT = 0.9;
       for(let i=0;i<6;i++){
         this.particles.push({ x:PLAYER_X-10, y:p.y-6, vx:-40-Math.random()*90, vy:-20-Math.random()*70, t:0.4, color:'#d9a060' });
       }
@@ -573,7 +573,7 @@ function createBmx(meta){
         p.y += p.vy * dt;
         this.airT += dt;
 
-        // rotação: segurar ↑ = mortal (senta para trás) / ↓ = frontflip (gira para frente)
+        // rotação: segurar ← = mortal (gira para trás) / → = frontflip (gira para frente)
         let torque = 0;
         if(this.crashT <= 0){
           if(this.dir < 0) torque = -SPIN_TORQUE;
@@ -907,7 +907,7 @@ function createBmx(meta){
 
       // dica de manobra para quem está começando
       if(this.hintT > 0 && this.tricks === 0 && this.crashT <= 0 && this.running){
-        const t1 = 'NO AR: segure ↑ = MORTAL · ↓ = FRONTFLIP · solte para alinhar';
+        const t1 = 'NO AR: segure ← = MORTAL · → = FRONTFLIP · solte para alinhar';
         const t2 = 'NO CHÃO: ↑ pedala · ↓ freia/agacha · ESPAÇO pula · rampas = mais ar';
         ctx.font = 'bold 11px Segoe UI, Arial';
         const tw = Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width);
@@ -934,24 +934,28 @@ function createBmx(meta){
     click(){ this.jump(); },
     key(code){
       if(code === 'Space' || code === 'Enter'){ this.jump(); return true; }
-      if(code === 'ArrowUp' || code === 'KeyW'){
-        if(!this.holdUp){ this.holdUp = true; this.dir = -1; }
+      if(code === 'ArrowUp' || code === 'KeyW'){ this.holdUp = true; return true; }
+      if(code === 'ArrowDown' || code === 'KeyS'){ this.holdDown = true; return true; }
+      if(code === 'ArrowLeft' || code === 'KeyA'){
+        if(!this.holdLeft){ this.holdLeft = true; this.dir = -1; }
         return true;
       }
-      if(code === 'ArrowDown' || code === 'KeyS'){
-        if(!this.holdDown){ this.holdDown = true; this.dir = 1; }
+      if(code === 'ArrowRight' || code === 'KeyD'){
+        if(!this.holdRight){ this.holdRight = true; this.dir = 1; }
         return true;
       }
       return false;
     },
     keyUp(code){
-      if(code === 'ArrowUp' || code === 'KeyW'){
-        this.holdUp = false;
+      if(code === 'ArrowUp' || code === 'KeyW'){ this.holdUp = false; return true; }
+      if(code === 'ArrowDown' || code === 'KeyS'){ this.holdDown = false; return true; }
+      if(code === 'ArrowLeft' || code === 'KeyA'){
+        this.holdLeft = false;
         if(this.dir < 0) this.dir = 0;
         return true;
       }
-      if(code === 'ArrowDown' || code === 'KeyS'){
-        this.holdDown = false;
+      if(code === 'ArrowRight' || code === 'KeyD'){
+        this.holdRight = false;
         if(this.dir > 0) this.dir = 0;
         return true;
       }

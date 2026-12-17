@@ -46,7 +46,7 @@
   const UI = {
     runner:   { pad:false, primary:{key:'Space', label:'PULAR'}, secondary:{key:'ArrowDown', label:'AGACHAR', hold:true} },
     race:     { pad:'x', analog:true, primary:{key:'Space', label:'NITRO'} },
-    bmx:      { pad:false, primary:{key:'Space', label:'PULAR'}, secondary:{key:'ArrowDown', label:'↓ FRONT', hold:true}, s1:{key:'ArrowUp', label:'↑ MORTAL', hold:true} },
+    bmx:      { pad:false, primary:{key:'Space', label:'PULAR'}, secondary:{key:'ArrowRight', label:'→ FRONT', hold:true}, s1:{key:'ArrowLeft', label:'← MORTAL', hold:true} },
     arm:      { pad:false, primary:{key:'Space', label:'APERTAR', repeat:80} },
     whack:    { show:false },
     mansion:  { pad:'xy', analog:true, primary:{shoot:true, label:'ATIRAR', repeat:90}, secondary:{key:'ShiftLeft', label:'DASH'} },
