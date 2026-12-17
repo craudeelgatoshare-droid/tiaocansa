@@ -256,15 +256,18 @@ function createBmx(meta){
   const AIR_ACC = 36;
   const AIR_MAX = 9.6;
   const AIR_DAMP = 2.1;
-  const LAND_MAX = 0.82;
+  const LAND_MAX = 1.02;       // até ~58° com as rodas: aterrissa; acima disso a moto tomba até o piloto encostar no chão
   const FLIP_BONUS = 0.5;
   const LOOP_G = 360;
   const FALL_Y = 376;
   const TOTAL_LEVELS = 22;
-  const STORE_KEY = 'tiao_moto_v1';
+  const STORE_KEY = 'tiao_moto_v2';
+  const LEGACY_KEY = 'tiao_moto_v1';
   const BASE_Y = 300;
+  // Pontos do piloto (coordenadas locais da moto, origem em px, py-17): cabeça, tronco, quadril
+  const RIDER_PTS = [[0, -55], [0, -45], [-4, -34]];
   // Tempo de referência de cada fase (volta limpa, sem capotes) para calibrar 3★ e 2★
-  const PAR_IDEAL = [0, 8.42, 10.30, 10.58, 11.47, 12.25, 13.22, 13.27, 14.82, 14.97, 16.92, 18.44, 17.77, 19.37, 19.31, 21.06, 21.82, 21.88, 22.37, 24.21, 24.09, 25.89, 27.48];
+  const PAR_IDEAL = [0, 21.23, 22.05, 24.32, 24.04, 25.86, 29.89, 29.07, 31.43, 31.52, 35.57, 40.92, 38.07, 41.72, 38.97, 40.02, 50.07, 44.87, 48.76, 48.76, 57.97, 54.19, 49.61];
   const GRID = { x:70, y:82, cw:76, ch:54, gx:9, gy:7, cols:6, rows:4 };
   const PLAY_BTN = { x:220, y:361, w:200, h:31 };
 
@@ -397,22 +400,34 @@ function createBmx(meta){
   }
 
   function generateTrack(level){
+    // Seed fixa pela fase: o mapa de cada fase é sempre o mesmo para todos os jogadores.
     const rng = mulberry32((0x9e3779b9 ^ Math.imul(level, 2654435761)) >>> 0);
     const T = { level, segs:[], platforms:[], obstacles:[], loops:[], checkpoints:[], pits:[], finishX:0, finishY:0, t3:0, t2:0 };
     const addSeg = function(x0, x1, y0, y1, ramp){
       if(x1 <= x0) return;
       T.segs.push({ x0:x0, x1:x1, y0:y0, y1:y1, ramp:!!ramp });
     };
-    const addCp = function(x, yy){
+    const terrainInfo = function(x){
+      let res = null;
+      for(const s of T.segs){
+        if(x >= s.x0 && x <= s.x1){
+          const k = (x - s.x0) / (s.x1 - s.x0);
+          res = { y:s.y0 + (s.y1 - s.y0)*k, slope:Math.atan2(s.y1 - s.y0, s.x1 - s.x0) };
+        }
+      }
+      return res;
+    };
+    const addCp = function(x){
       const last = T.checkpoints[T.checkpoints.length-1];
       if(last && x - last.x < 50) return;
-      T.checkpoints.push({ x:x, y:yy, slope:0 });
+      const ti = terrainInfo(x);
+      T.checkpoints.push({ x:x, y:ti ? ti.y : BASE_Y, slope:ti ? ti.slope : 0 });
     };
     const addPit = function(x0, x1, yy){
       if(x1 - x0 > 10) T.pits.push({ x0:x0, x1:x1, y:Math.min(374, yy + 72), hazard: level >= 3 });
     };
     const addCrates = function(cx, yy){
-      const cols = rng() < 0.35 ? 2 : 1;
+      const cols = rng() < 0.4 ? 2 : 1;
       for(let c=0;c<cols;c++){
         const bx = cx + (c - (cols-1)/2) * 31;
         const hgt = rng() < 0.35 ? 2 : 1;
@@ -429,25 +444,43 @@ function createBmx(meta){
     const addWreck = function(cx, yy){
       T.obstacles.push({ type:'wreck', x:cx, ay:yy - 238, len:190, amp:0.82, speed:1.9 + rng()*0.4, phase:rng()*TAU, r:17 });
     };
-    T.pendingWreck = level >= 6 ? (level >= 14 ? 2 : 1) : 0;
+    // Terreno ondulado (subidas e descidas suaves): começa em yA e termina em yB, com relevo no meio
+    const addRolling = function(x0, len, yA, yB, amp, cycles){
+      const n = Math.max(4, Math.ceil(len/48));
+      const fy = function(u){
+        return clamp(yA + (yB - yA)*u + amp * Math.sin(Math.PI*u) * Math.sin(TAU*cycles*u), 236, 328);
+      };
+      for(let i=0;i<n;i++){
+        const u0 = i/n, u1 = (i+1)/n;
+        addSeg(x0 + len*u0, x0 + len*u1, fy(u0), fy(u1));
+      }
+    };
+    let pendingWreck = level >= 5 ? (level >= 14 ? 3 : (level >= 9 ? 2 : 1)) : 0;
 
     let cur = 900, y = BASE_Y;
     addSeg(-260, 900, y, y);
-    addCp(150, y);
+    addCp(150);
 
     const diff = Math.min(1, (level-1)/18);
-    const nPieces = 4 + Math.ceil(level*0.55);
+    const nPieces = 10 + Math.round(level*0.6);
     const pieces = new Array(nPieces).fill(null);
     pieces[0] = 'run';
     if(nPieces > 2) pieces[2] = 'run';
-    if(level >= 6 && nPieces > 4) pieces[4] = 'run';
-    if(level >= 12 && nPieces > 6) pieces[6] = 'run';
-    const required = ['rampGap'];
-    if(level >= 1) required.push('kickerTnt');
-    if(level >= 3) required.push('platformGap');
-    if(level >= 4) required.push('kickerSaw');
-    if(level >= 5) required.push('loop');
-    if(level >= 8) required.push('kickerSpike');
+    if(level >= 5 && nPieces > 5) pieces[5] = 'run';
+    if(level >= 10 && nPieces > 8) pieces[8] = 'run';
+    if(level >= 15 && nPieces > 11) pieces[11] = 'run';
+    const required = ['rampGap', 'rampGap', 'kickerTnt', 'loop'];
+    if(level >= 2) required.push('platformGap');
+    if(level >= 3) required.push('kickerSaw');
+    if(level >= 4) required.push('loop');
+    if(level >= 6) required.push('kickerSpike');
+    if(level >= 7) required.push('platformGap');
+    if(level >= 9) required.push('rampGap');
+    if(level >= 11) required.push('loop');
+    if(level >= 13) required.push('kickerSaw');
+    if(level >= 15) required.push('platformGap');
+    if(level >= 17) required.push('rampGap');
+    if(level >= 19) required.push('loop');
     for(let i=required.length-1;i>0;i--){ const j = Math.floor(rng()*(i+1)); const tmp = required[i]; required[i] = required[j]; required[j] = tmp; }
     const free = [];
     for(let i=0;i<nPieces;i++) if(pieces[i] === null) free.push(i);
@@ -463,12 +496,12 @@ function createBmx(meta){
       const prev2 = i > 1 ? pieces[i-2] : '';
       const pool = [];
       pool.push(['rampGap', 24]);
-      pool.push(['run', (prev === 'run' ? 26 : 16)]);
+      pool.push(['run', (prev === 'run' ? 20 : 14)]);
       pool.push(['kickerTnt', prev === 'kickerTnt' ? 5 : 10]);
-      if(level >= 3) pool.push(['platformGap', prev === 'platformGap' ? 6 : 13]);
-      if(level >= 4) pool.push(['kickerSaw', prev === 'kickerSaw' ? 5 : 11]);
-      if(level >= 5 && prev !== 'loop' && prev2 !== 'loop') pool.push(['loop', 8]);
-      if(level >= 8) pool.push(['kickerSpike', prev === 'kickerSpike' ? 4 : 8]);
+      if(level >= 2) pool.push(['platformGap', prev === 'platformGap' ? 6 : 13]);
+      if(level >= 3) pool.push(['kickerSaw', prev === 'kickerSaw' ? 5 : 11]);
+      if(level >= 1 && prev !== 'loop' && prev2 !== 'loop') pool.push(['loop', 8]);
+      if(level >= 6) pool.push(['kickerSpike', prev === 'kickerSpike' ? 4 : 8]);
       let total = 0; for(const p of pool) total += p[1];
       let roll = rng() * total, pick = pool[0][0];
       for(const p of pool){ roll -= p[1]; if(roll <= 0){ pick = p[0]; break; } }
@@ -476,114 +509,157 @@ function createBmx(meta){
     }
 
     const buildRun = function(intro){
-      let len = 430 + rng()*230 + Math.min(120, level*5);
-      if(T.pendingWreck > 0) len = Math.max(len, 490);
-      addSeg(cur, cur + len, y, y);
-      addCp(cur + 26, y);
+      const len = 520 + rng()*200 + Math.min(170, level*8);
+      const yA = y;
+      const yB = intro ? y : clamp(y + (rng()*44 - 22), 266, 324);
+      let amp = intro ? 6 + rng()*8 : 10 + rng()*11 + Math.min(8, level*0.35);
+      const cycles = Math.max(1, Math.round(len / (360 + rng()*150)));
+      if(intro && level <= 2) amp = Math.min(amp, 14);
+      addRolling(cur, len, yA, yB, amp, cycles);
+      addCp(cur + 28);
       const cx = cur + len*0.52;
+      const gi = terrainInfo(cx);
+      const gy = gi ? gi.y : y;
       if(intro && level <= 2){
-        if(rng() < 0.85) addCrates(cx, y);
-      } else if(T.pendingWreck > 0){
-        T.pendingWreck--;
-        addWreck(cx, y);
+        if(rng() < 0.8) addCrates(cx, gy);
+      } else if(pendingWreck > 0){
+        pendingWreck--;
+        addWreck(cx, gy);
       } else {
         const roll = rng();
-        if(level >= 6 && roll < 0.26 && len >= 480) addWreck(cx, y);
+        if(level >= 4 && roll < 0.22 && len >= 560) addWreck(cx, gy);
         else {
-          addCrates(cur + len*0.42, y);
-          if(level >= 4 && len > 560 && rng() < 0.45) addCrates(cur + len*0.72, y);
+          const c1 = cur + len*0.4, c2 = cur + len*0.72;
+          const g1 = terrainInfo(c1), g2 = terrainInfo(c2);
+          addCrates(c1, g1 ? g1.y : y);
+          if(level >= 3 && rng() < 0.45) addCrates(c2, g2 ? g2.y : y);
         }
       }
       cur += len;
+      y = yB;
     };
 
     const buildRampGap = function(){
-      const approach = 230 + rng()*40;
+      const approach = 230 + rng()*50;
       addSeg(cur, cur + approach, y, y);
-      addCp(cur + 26, y);
-      const rw = 120 + rng()*40 + Math.min(20, level*0.8);
-      const rh = 44 + rng()*22 + Math.min(16, level*0.6);
+      addCp(cur + 28);
+      const rw = 140 + rng()*40 + Math.min(30, level*1.3);
+      const rh = 46 + rng()*16 + Math.min(22, level*1.0);
       const rx0 = cur + approach, rx1 = rx0 + rw, ry = y - rh;
       addSeg(rx0, rx1, y, ry, true);
-      const yLand = clamp(y + (rng()*26 - 13), 292, 320);
-      const drop = Math.max(24, yLand - ry);
-      const ang = Math.atan2(-rh, rw);
-      const v0 = 540;
+      const yLand = clamp(y + (rng()*46 - 23), 266, 318);
+      const drop = Math.max(28, yLand - ry);
+      const ang = Math.atan2(rh, rw);
+      const v0 = 545;
       const vy0 = v0 * Math.sin(ang);
-      const tAir = (-vy0 + Math.sqrt(vy0*vy0 + 2*GRAV*drop)) / GRAV;
+      const tAir = (vy0 + Math.sqrt(vy0*vy0 + 2*GRAV*drop)) / GRAV;
       const maxDist = v0 * Math.cos(ang) * tAir;
-      const gap = Math.max(70, Math.min(200, maxDist * (0.68 + rng()*0.05)));
+      const gap = clamp(maxDist * (0.64 + rng()*0.06), 85, 300);
       const landX = rx1 + gap;
-      const landLen = 360 + rng()*160;
-      addSeg(landX, landX + landLen, yLand, yLand);
+      const landLen = 430 + rng()*200;
+      const yB = clamp(yLand + (rng()*40 - 20), 266, 324);
+      addRolling(landX, landLen, yLand, yB, 7 + rng()*9, 1);
       addPit(rx1, landX, Math.max(y, yLand));
-      addCp(landX + 22, yLand);
-      if(level >= 4 && rng() < 0.45){
-        T.obstacles.push({ type:'saw', x:(rx1 + landX)/2, y:Math.min(370, Math.max(y, yLand) + 46), r:22, pit:true, hit:false });
+      addCp(landX + 26);
+      if(level >= 4 && rng() < 0.4){
+        T.obstacles.push({ type:'saw', x:(rx1 + landX)/2, y:Math.min(372, Math.max(y, yLand) + 52), r:22, pit:true, hit:false });
       }
-      cur = landX + landLen; y = yLand;
+      cur = landX + landLen; y = yB;
     };
 
     const buildPlatformGap = function(){
-      const approach = 220 + rng()*30;
+      const approach = 220 + rng()*40;
       addSeg(cur, cur + approach, y, y);
-      addCp(cur + 26, y);
-      const rw = 115 + rng()*30, rh = 46 + rng()*8;
+      addCp(cur + 28);
+      const rw = 125 + rng()*40 + Math.min(20, level*0.8);
+      const rh = 46 + rng()*12 + Math.min(16, level*0.75);
       const rx0 = cur + approach, rx1 = rx0 + rw, ry = y - rh;
       addSeg(rx0, rx1, y, ry, true);
-      const platW = 150 + rng()*25;
-      const platY = y - (22 + rng()*6);
+      let platW = 150 + rng()*55;
+      const platY = y - (20 + rng()*10);
       const pDrop = platY - ry;
-      const ang = Math.atan2(-rh, rw);
-      const v0 = 540;
-      const vy0 = v0 * Math.sin(ang);
-      const tAir = (-vy0 + Math.sqrt(vy0*vy0 + 2*GRAV*pDrop)) / GRAV;
-      const maxDist = v0 * Math.cos(ang) * tAir;
-      const gap1 = Math.max(70, Math.min(145, maxDist * (0.68 + rng()*0.05)));
-      const px0 = rx1 + gap1, px1 = px0 + platW;
-      let move = null, amp = 0, speed = 0;
-      if(level >= 7 && rng() < 0.65){
-        if(rng() < 0.5){ move = 'y'; amp = 10 + rng()*3; speed = 1.5 + rng()*0.5; }
-        else { move = 'x'; amp = 10 + rng()*3; speed = 1.0 + rng()*0.35; }
+      const ang = Math.atan2(rh, rw);
+      let move = null, amp = 0, speed = 0, moveRoll = 0;
+      if(level >= 2){
+        moveRoll = rng();
+        if(moveRoll < 0.6){
+          if(rng() < 0.5){ move = 'y'; amp = 9 + rng()*5; speed = 1.25 + rng()*0.5; }
+          else { move = 'x'; amp = 10 + rng()*7; speed = 0.9 + rng()*0.4; }
+        }
       }
+      // alcance real do salto para a faixa de alturas da plataforma (parada ou móvel)
+      const calcD = function(v, drop){
+        const vy = v * Math.sin(ang);
+        const t = (vy + Math.sqrt(vy*vy + 2*GRAV*Math.max(4, drop))) / GRAV;
+        return v * Math.cos(ang) * t;
+      };
+      const dropLo = pDrop - (move === 'y' ? amp : 0);
+      const dropHi = pDrop + (move === 'y' ? amp : 0);
+      const dLo = calcD(520, dropLo), dHi = calcD(565, dropHi);
+      const shift = move === 'x' ? amp : 0;
+      platW = Math.max(190 + rng()*50, (dHi - dLo) + 2*shift + 120);
+      const rel = clamp(dLo - 45 - shift, 70, 240);
+      const px0 = rx1 + rel;
+      const px1 = px0 + platW;
       T.platforms.push({ x0:px0, x1:px1, y:platY, baseX0:px0, baseX1:px1, baseY:platY, move:move, amp:amp, speed:speed, phase:rng()*TAU, dx:0, dy:0 });
-      const yLand = clamp(y + (rng()*10 - 5), 292, 320);
-      const gap2 = 48 + rng()*14;
+      // o chão de chegada fica abaixo do ponto mais baixo da plataforma, com queda suficiente para o salto
+      const yLand = clamp(platY + (move === 'y' ? amp : 0) + 22 + rng()*14, 272, 328);
+      const gap2 = 46 + rng()*14;
       const landX = px1 + gap2;
-      const landLen = 340 + rng()*150;
-      addSeg(landX, landX + landLen, yLand, yLand);
+      const landLen = 400 + rng()*180;
+      const yB = clamp(yLand + (rng()*36 - 18), 266, 324);
+      addRolling(landX, landLen, yLand, yB, 7 + rng()*8, 1);
       addPit(rx1, landX, Math.max(y, yLand));
-      addCp(landX + 22, yLand);
-      if(level >= 4 && rng() < 0.4){
-        T.obstacles.push({ type:'saw', x: rx1 + gap1*0.5, y: Math.min(370, Math.max(y, yLand) + 46), r:22, pit:true, hit:false });
+      addCp(landX + 26);
+      if(level >= 4 && rng() < 0.35){
+        T.obstacles.push({ type:'saw', x:rx1 + (px0 - rx1)*0.5, y:Math.min(372, Math.max(y, yLand) + 52), r:22, pit:true, hit:false });
       }
-      cur = landX + landLen; y = yLand;
+      cur = landX + landLen; y = yB;
     };
 
-    const buildLoop = function(){
-      const len = 540;
-      addSeg(cur, cur + len, y, y);
-      addCp(cur + 26, y);
-      const R = 56 + rng()*8;
-      T.loops.push({ cx:cur + 300, cy:y - R, r:R, baseY:y, done:false });
-      cur += len;
+    const buildLoopArena = function(){
+      const R = 70 + rng()*10 + Math.min(10, level*0.45);
+      let count = 1;
+      if(level >= 4 && rng() < 0.55) count++;
+      if(level >= 10 && rng() < 0.5) count++;
+      if(level >= 16 && rng() < 0.45) count++;
+      if(level >= 20 && rng() < 0.4) count++;
+      const loops = [];
+      let lx = cur + 300;
+      for(let i=0;i<count;i++){
+        const rr = R + (rng()*8 - 4);
+        loops.push({ cx:lx, cy:y - rr, r:rr, baseY:y, done:false });
+        lx += 2*rr + 170 + rng()*40;
+      }
+      const lastCx = loops[loops.length-1].cx;
+      const padLen = (lastCx - cur) + 330;
+      addSeg(cur, cur + padLen, y, y);
+      addCp(cur + 28);
+      for(const lp of loops) T.loops.push(lp);
+      cur += padLen;
     };
 
     const buildKicker = function(kind){
-      const approach = 250 + rng()*45;
+      const approach = 250 + rng()*50;
       addSeg(cur, cur + approach, y, y);
-      addCp(cur + 26, y);
-      const kw = 62 + rng()*6, kh = 56 + rng()*5;
+      addCp(cur + 28);
+      const kw = 100 + rng()*40 + Math.min(25, level*1.0);
+      const kh = 54 + rng()*14 + Math.min(18, level*0.8);
       const kx0 = cur + approach, kx1 = kx0 + kw, ky = y - kh;
       addSeg(kx0, kx1, y, ky, true);
-      const hx = kx1 + 112 + rng()*18;
+      const hx = kx1 + 112 + rng()*35;
       if(kind === 'saw') T.obstacles.push({ type:'saw', x:hx, y:y - 24, r:22, hit:false });
-      else if(kind === 'tnt') T.obstacles.push({ type:'tnt', x:hx, y:y, w:30, h:34, hit:false });
+      else if(kind === 'tnt'){
+        const nT = level >= 10 && rng() < 0.5 ? 2 : 1;
+        addTnt(hx, y, nT);
+      }
       else T.obstacles.push({ type:'spike', x:hx, y:y, w:48, h:16, hit:false });
-      const landLen = 420;
-      addSeg(kx1, kx1 + landLen, y, y);
-      addCp(kx1 + 190, y);
-      cur = kx1 + landLen;
+      const landLen = 480 + rng()*220;
+      const yB = clamp(y + (rng()*36 - 18), 266, 324);
+      addSeg(kx1, kx1 + 300, y, y);
+      addRolling(kx1 + 300, landLen - 300, y, yB, 7 + rng()*9, 1);
+      addCp(kx1 + 240);
+      cur = kx1 + landLen; y = yB;
     };
 
     for(let i=0;i<nPieces;i++){
@@ -591,15 +667,18 @@ function createBmx(meta){
       if(t === 'run') buildRun(i === 0);
       else if(t === 'rampGap') buildRampGap();
       else if(t === 'platformGap') buildPlatformGap();
-      else if(t === 'loop') buildLoop();
+      else if(t === 'loop') buildLoopArena();
       else if(t === 'kickerTnt') buildKicker('tnt');
       else if(t === 'kickerSaw') buildKicker('saw');
       else if(t === 'kickerSpike') buildKicker('spike');
       else buildRampGap();
     }
-    addSeg(cur, cur + 620, y, y);
-    addCp(cur + 26, y);
-    T.finishX = cur + 290; T.finishY = y;
+    const tailLen = 860;
+    addRolling(cur, tailLen, y, y, 8, 1.5);
+    addCp(cur + 28);
+    T.finishX = cur + 480;
+    const finInfo = terrainInfo(T.finishX);
+    T.finishY = finInfo ? finInfo.y : y;
     T.length = T.finishX;
     const ideal = PAR_IDEAL[level] || (T.finishX / 520 + 1.5 + level*0.08);
     const base = ideal * 1.12 + 0.15;
@@ -631,8 +710,16 @@ function createBmx(meta){
             this.progress.stars = j.stars || {};
             this.progress.times = j.times || {};
           }
+        } else {
+          // Mapas novos: mantém as fases já liberadas, mas zera tempos/estrelas antigos
+          const old = localStorage.getItem(LEGACY_KEY);
+          if(old){
+            const j = JSON.parse(old);
+            if(j) this.progress.unlocked = clamp(Math.floor(j.unlocked || 1), 1, TOTAL_LEVELS);
+          }
         }
       }catch(e){}
+      this.tumble = false; this.groundSpin = 0;
       this.selLevel = clamp(this.progress.unlocked, 1, TOTAL_LEVELS);
       this.lockMsgT = 0;
       this.msg = ''; this.msgSub = ''; this.msgT = 0; this.msgColor = '#ffd166';
@@ -661,12 +748,13 @@ function createBmx(meta){
       this.checkpointIdx = 0; this.crashT = 0; this.crashCount = 0; this.invuln = 0;
       this.flipsBack = 0; this.flipsFront = 0; this.flipsTotal = 0; this.flipPoints = 0; this.score = 0;
       this.inLoop = false; this.loopRef = null; this.loopPhi = 0; this.loopV = 0;
+      this.tumble = false; this.groundSpin = 0;
       this.msg = ''; this.msgSub = ''; this.msgT = 0; this.msgColor = '#ffd166';
       this.flash = 0; this.shake = 0; this.popups = []; this.particles = []; this.dustT = 0; this.hintT = 9;
       this.holdUp = false; this.holdDown = false; this.holdLeft = false; this.holdRight = false;
       this.result = null; this.rearBoostT = 0; this.airFlipCount = 0;
       const cp0 = this.checkpoints[0];
-      this.p = { x:cp0.x, y:cp0.y, vx:0, vy:0, angle:0, onGround:true, plat:null, slope:0, spinV:0, airRot:0 };
+      this.p = { x:cp0.x, y:cp0.y, vx:0, vy:0, angle:cp0.slope || 0, onGround:true, plat:null, slope:cp0.slope || 0, spinV:0, airRot:0 };
       this.camX = this.p.x - PLAYER_X;
       this.updatePlatforms(0);
       hudUpdate();
@@ -730,20 +818,20 @@ function createBmx(meta){
       const p = this.p;
       p.x = cp.x; p.y = cp.y; p.vx = 0; p.vy = 0; p.angle = cp.slope || 0;
       p.onGround = true; p.plat = null; p.slope = cp.slope || 0; p.spinV = 0; p.airRot = 0;
-      this.inLoop = false; this.loopRef = null; this.airFlipCount = 0;
+      this.inLoop = false; this.loopRef = null; this.airFlipCount = 0; this.tumble = false; this.groundSpin = 0;
       this.camX = p.x - PLAYER_X;
       this.invuln = 0.55; this.crashT = 0;
     },
     leaveGround(vy0){
       const p = this.p;
       p.onGround = false; p.plat = null; p.vy = vy0 || 0; p.airRot = 0; p.spinV = 0;
-      this.airFlipCount = 0; this.rearBoostT = 0;
+      this.airFlipCount = 0; this.rearBoostT = 0; this.tumble = false; this.groundSpin = 0;
     },
     land(cand, diff){
       const p = this.p;
       p.onGround = true; p.y = cand.y; p.vy = 0; p.plat = cand.plat || null; p.slope = cand.slope;
       p.angle = cand.slope; p.spinV = 0; p.airRot = 0;
-      this.airFlipCount = 0; this.inLoop = false; this.loopRef = null;
+      this.airFlipCount = 0; this.inLoop = false; this.loopRef = null; this.tumble = false; this.groundSpin = 0;
       for(let i=0;i<6;i++){
         this.particles.push({ x:p.x - 10, y:cand.y - 2, vx:-30 - Math.random()*80, vy:-10 - Math.random()*50, t:0.42, max:0.42, color:'#c9a26a', r:2 + Math.random()*1.5 });
       }
@@ -789,6 +877,7 @@ function createBmx(meta){
         this.inLoop = false; this.loopRef = null; l.done = true;
         p.x = l.cx + 2; p.y = l.baseY; p.angle = 0; p.slope = 0; p.vx = Math.min(580, v); p.vy = 0;
         p.onGround = true; p.plat = null; p.spinV = 0; p.airRot = 0;
+        this.tumble = false; this.groundSpin = 0;
         this.flipPoints += 100; this.score = this.flipPoints;
         this.popup('LOOP COMPLETO! +100', '#ffe9a8', 10, -86);
         this.shake = Math.max(this.shake, 0.2);
@@ -798,8 +887,66 @@ function createBmx(meta){
         }
       }
     },
+    riderContact(){
+      const p = this.p;
+      const ca = Math.cos(p.angle), sa = Math.sin(p.angle);
+      const baseY = p.y - 17;
+      for(const pt of RIDER_PTS){
+        const lx = pt[0], ly = pt[1];
+        const wx = p.x + lx*ca - ly*sa;
+        const wy = baseY + lx*sa + ly*ca;
+        const s = this.terrainAt(wx);
+        if(s && wy >= s.y - 1) return { x:wx, y:wy };
+        for(const pl of this.platforms){
+          if(p.y + 4 >= pl.y - 2 && wx >= pl.x0 - 2 && wx <= pl.x1 + 2 && wy >= pl.y - 1 && wy <= pl.y + 26){
+            return { x:wx, y:wy };
+          }
+        }
+      }
+      return null;
+    },
+    startTumble(cand, diff){
+      const p = this.p;
+      p.onGround = true; p.y = cand.y; p.vy = 0; p.plat = cand.plat || null; p.slope = cand.slope || 0;
+      p.vx *= 0.84;
+      p.spinV = (diff >= 0 ? 1 : -1) * (2.8 + Math.min(4.2, Math.abs(diff)*2.0));
+      this.groundSpin = 0;
+      this.tumble = true;
+      this.inLoop = false; this.loopRef = null; this.airFlipCount = 0; this.rearBoostT = 0;
+      for(let i=0;i<6;i++){
+        this.particles.push({ x:p.x, y:cand.y - 2, vx:-40 - Math.random()*90, vy:-10 - Math.random()*40, t:0.35, max:0.35, color:'#c9a26a', r:2 + Math.random()*1.5 });
+      }
+      const hit = this.riderContact();
+      if(hit) this.crash('CAPOTOU!', hit.x, hit.y);
+    },
+    updateTumble(dt){
+      const p = this.p;
+      if(this.crashT > 0) return;
+      p.vx *= Math.max(0, 1 - 1.5*dt);
+      p.x += p.vx*dt;
+      if(p.x < 10){ p.x = 10; if(p.vx < 0) p.vx = 0; }
+      let surf = null;
+      const s = this.terrainAt(p.x);
+      if(s) surf = { y:s.y, slope:s.slope, plat:null };
+      for(const pl of this.platforms){
+        if(p.x >= pl.x0 - 4 && p.x <= pl.x1 + 4 && (!surf || pl.y < surf.y)) surf = { y:pl.y, slope:0, plat:pl };
+      }
+      if(!surf){
+        // beirada/plataforma sumiu durante o tombamento: volta a cair
+        this.tumble = false; p.onGround = false; p.vy = 0; p.plat = null;
+        return;
+      }
+      p.y = surf.y; p.onGround = true; p.plat = surf.plat; p.slope = surf.slope || 0;
+      const dir = p.spinV >= 0 ? 1 : -1;
+      p.spinV = clamp(p.spinV + dir * 6.0 * dt, -12, 12);
+      p.angle += p.spinV * dt;
+      const hit = this.riderContact();
+      if(hit){ this.crash('CAPOTOU!', hit.x, hit.y); return; }
+      if(Math.abs(p.angle) > Math.PI*1.6) this.crash('CAPOTOU!', p.x, p.y - 20);
+    },
     updateBike(dt){
       const p = this.p;
+      if(this.tumble){ this.updateTumble(dt); return; }
       const ok = this.crashT <= 0;
       const throttle = this.holdUp && ok;
       const brake = this.holdDown && ok;
@@ -853,16 +1000,28 @@ function createBmx(meta){
             }
           }
           if(p.onGround){
+            // empinar/levantar a roda sem limite: segurando o botão a moto gira até capotar
             let rel = wrapAngle(p.angle - p.slope);
-            let target = 0;
-            if(leanL && !leanR) target = -0.48;
-            else if(leanR && !leanL) target = 0.26;
-            rel += (target - rel) * Math.min(1, dt*8);
+            if(!this.groundSpin) this.groundSpin = 0;
+            if(leanL && !leanR){
+              this.groundSpin -= 27*dt;
+              if(this.groundSpin < -4.8) this.groundSpin = -4.8;
+            } else if(leanR && !leanL){
+              this.groundSpin += 27*dt;
+              if(this.groundSpin > 4.8) this.groundSpin = 4.8;
+            } else {
+              this.groundSpin += (-rel*36 - this.groundSpin*8.2)*dt;
+              this.groundSpin = clamp(this.groundSpin, -9, 9);
+            }
+            rel += this.groundSpin*dt;
             p.angle = p.slope + rel;
+            const hit = this.riderContact();
+            if(hit){ this.crash('CAPOTOU!', hit.x, hit.y); return; }
             for(const l of this.loops){
-              if(!l.done && p.x >= l.cx && p.x < l.cx + 44 && p.vx > 0){
+              if(!l.done && p.x >= l.cx && p.x < l.cx + 44 && p.vx > 0 && Math.abs(rel) < 1.0){
                 this.inLoop = true; this.loopRef = l; this.loopPhi = 0; this.loopV = p.vx;
                 p.x = l.cx; p.y = l.baseY; p.angle = 0; p.vy = 0; p.onGround = true;
+                this.groundSpin = 0; this.tumble = false;
                 break;
               }
             }
@@ -907,6 +1066,13 @@ function createBmx(meta){
         }
         this.airFlipCount = done;
       }
+      if(p.y > FALL_Y){
+        this.crash(this.level >= 3 ? 'ESPETOU NOS ESPINHOS!' : 'CAIU NO BURACO!', p.x, FALL_Y);
+        return;
+      }
+      // o piloto (cabeça/tronco) encostou no chão: capota
+      const rh = this.riderContact();
+      if(rh){ this.crash('CAPOTOU!', rh.x, rh.y); return; }
       if(p.vy >= 0){
         const prevY = p.y - p.vy*dt;
         let cand = null;
@@ -922,13 +1088,10 @@ function createBmx(meta){
           if(Math.abs(diff) <= LAND_MAX){
             this.land(cand, diff);
           } else {
-            this.crash('CAPOTOU NA ATERRISSAGEM!', p.x, p.y - 20);
+            this.startTumble(cand, diff);
           }
           return;
         }
-      }
-      if(p.y > FALL_Y){
-        this.crash(this.level >= 3 ? 'ESPETOU NOS ESPINHOS!' : 'CAIU NO BURACO!', p.x, FALL_Y);
       }
     },
     explodeTnt(ob){
