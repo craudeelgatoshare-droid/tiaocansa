@@ -421,7 +421,8 @@ function createBmx(meta){
     };
     const addCp = function(x){
       const last = T.checkpoints[T.checkpoints.length-1];
-      if(last && x - last.x < 50) return;
+      // checkpoints espaçados (~3s de corrida no máximo): mapa limpo, sem bandeirinha a cada curva
+      if(last && x - last.x < 1700) return;
       const ti = terrainInfo(x);
       T.checkpoints.push({ x:x, y:ti ? ti.y : BASE_Y, slope:ti ? ti.slope : 0 });
     };
