@@ -597,10 +597,10 @@ function createBubble(meta){
       ctx.textAlign = 'right';
       ctx.fillStyle = '#ffd166';
       ctx.font = 'bold 10px "Courier New", monospace';
-      ctx.fillText('RECORDE ' + (bests[this.id] || 0), W - 38, 49);
+      ctx.fillText('RECORDE ' + (bests[this.id] || 0), W - 100, 49);
       ctx.fillStyle = '#7f93a8';
       ctx.font = 'bold 8px "Courier New", monospace';
-      ctx.fillText('COMBO ' + this.combo + ' · ' + this.shotsSinceDrop + '/' + this.dropEvery(), W - 38, 62);
+      ctx.fillText('COMBO ' + this.combo + ' · ' + this.shotsSinceDrop + '/' + this.dropEvery(), W - 100, 62);
       ctx.textAlign = 'left';
 
       // linha de perigo
@@ -612,10 +612,11 @@ function createBubble(meta){
       ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(34, DANGER); ctx.lineTo(W - 34, DANGER); ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = 'rgba(255,140,155,.65)';
+      ctx.fillStyle = 'rgba(255,140,155,.72)';
       ctx.font = 'bold 7px "Courier New", monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText('LIMITE', W - 38, DANGER - 4);
+      ctx.textAlign = 'left';
+      ctx.fillText('LIMITE', 40, DANGER - 4);
+      ctx.textAlign = 'left';
 
       // grade de bolhas
       for(let r = 0; r < this.grid.length; r++){
@@ -715,7 +716,7 @@ function createBubble(meta){
       ctx.fillStyle = '#7f93a8';
       ctx.font = 'bold 7px "Courier New", monospace';
       ctx.fillText('PRÓXIMA', W - 58, 348);
-      ctx.drawImage(sprite(this.next || 'b'), W - 78, 352, 28, 28);
+      ctx.drawImage(sprite(this.next || 'b'), W - 72, 352, 28, 28);
       ctx.textAlign = 'left';
 
       // partículas
