@@ -1,15 +1,34 @@
 /* =========================================================
    JOGO 28: TORRE DO TIÃO — tower defense em pixel art
-   Hub com 42 torres, 5 mapas, 100 ondas e 17 tipos de inimigos
+   Hub com 92 torres, 5 mapas, Normal 150 ondas / Extreme 100
    ========================================================= */
 function createPixelTD(meta){
   const o = meta.opts;
   const COLS = 20, ROWS = 10, CELL = 28, OX = 40, OY = 74;
   const BAR_Y = 358;
   const MAX_LOADOUT = 8;
-  const TOTAL_WAVES = 100;
-  const WAVES_PER_MAP = 20;
   const MAX_LEVEL = 4;
+  /* ---------- dificuldades ---------- */
+  const DIFFS = {
+    normal: {
+      key:'normal', name:'NORMAL', wavesPerMap:30, totalWaves:150,
+      startGold:180, lives:20,
+      hpMul:1, hpStep:0.10, hpTier:0.30, spMul:1, spStep:0.004,
+      goldStep:0.03, scoreStep:0.05,
+      countBase:7, countStep:0.42, spawnGap:0.72, gapStep:0.004, gapMin:0.22,
+      bossEvery:5, doubleEvery:10, regenStep:0.09,
+      prep:8, prepAuto:2.0, color:'#b6ff3d'
+    },
+    extreme: {
+      key:'extreme', name:'EXTREME', wavesPerMap:20, totalWaves:100,
+      startGold:260, lives:10,
+      hpMul:1.40, hpStep:0.19, hpTier:0.42, spMul:1.18, spStep:0.007,
+      goldStep:0.025, scoreStep:0.07,
+      countBase:8, countStep:0.68, spawnGap:0.55, gapStep:0.003, gapMin:0.14,
+      bossEvery:4, doubleEvery:8, regenStep:0.12,
+      prep:6, prepAuto:1.6, color:'#ff5c7a'
+    }
+  };
 
   /* ---------- mapas (5 caminhos diferentes) ---------- */
   const MAPS = [
@@ -78,7 +97,7 @@ function createPixelTD(meta){
   }
   const MAPS_DATA = MAPS.map(buildMapData);
 
-  /* ---------- 42 torres: 30 de dano, 6 fazendas, 6 suportes ---------- */
+  /* ---------- 92 torres: 74 de dano, 6 fazendas, 12 suportes ---------- */
   const TOWERS = [
     { key:'archer', name:'ARQUEIRO', cat:'attack', cost:60, dmg:12, range:94, cd:0.50, speed:430, proj:'arrow', shape:'archer', color:'#b6ff3d',
       desc:'Tiro rápido e barato.' },
@@ -165,7 +184,109 @@ function createPixelTD(meta){
     { key:'orb', name:'ORBE ARCANO', cat:'support', cost:180, buffDmg:0.12, buffRange:0.12, range:108, shape:'orb', color:'#b48cff',
       desc:'Aumenta +12% de dano e +12% de alcance nas torres próximas.' },
     { key:'eagle', name:'TORRE DA ÁGUIA', cat:'support', cost:210, globalDmg:0.12, range:0, shape:'eagle', color:'#e8ecff',
-      desc:'Bônus global: +12% de dano em TODAS as torres de ataque.' }
+      desc:'Bônus global: +12% de dano em TODAS as torres de ataque.' },
+    /* ----- +50 TORRES: 44 de ataque + 6 suportes ----- */
+    { key:'slinger', name:'FUNDEIRO', cat:'attack', cost:55, dmg:8, range:100, cd:0.42, speed:440, proj:'arrow', shape:'sling', color:'#d9c08a',
+      desc:'Pedras rápidas e baratas para o começo.' },
+    { key:'hunter', name:'CAÇADOR', cat:'attack', cost:70, dmg:16, range:118, cd:0.62, speed:520, proj:'arrow', shape:'hunter', color:'#9be564',
+      desc:'Flechas certeiras em alvos distantes.' },
+    { key:'bomber', name:'BOMBARDEIRO', cat:'attack', cost:115, dmg:22, range:100, cd:0.95, speed:300, proj:'ball', splash:26, shape:'bomb', color:'#ff8a3b',
+      desc:'Bombas pequenas que explodem em área.' },
+    { key:'apprentice', name:'APRENDIZ ARCANO', cat:'attack', cost:90, dmg:14, range:104, cd:0.70, speed:420, proj:'ball', splash:20, shape:'wizard', color:'#8f8cff',
+      desc:'Magia barata em pequena área.' },
+    { key:'sentry', name:'SENTINELA', cat:'attack', cost:105, dmg:10, range:102, cd:0.28, speed:600, proj:'arrow', shape:'sentry', color:'#e0e7ff',
+      desc:'Disparos constantes de curto alcance.' },
+    { key:'thrower', name:'ARREMESSADOR DE MACHADOS', cat:'attack', cost:120, dmg:30, range:94, cd:0.85, speed:420, proj:'arrow', pierce:1, shape:'axe', color:'#d0d6e8',
+      desc:'Machados giratórios que atingem 2 inimigos.' },
+    { key:'frostgun', name:'ESPINGARDA GÉLIDA', cat:'attack', cost:140, dmg:14, range:108, cd:0.60, speed:560, proj:'ice', slow:2.0, shape:'frost', color:'#8fe3ff',
+      desc:'Tiros de gelo velozes que desaceleram o alvo.' },
+    { key:'thunder', name:'TORRE DO TROVÃO', cat:'attack', cost:170, dmg:26, range:108, cd:0.95, proj:'chain', chain:3, shape:'tesla', color:'#9fb8ff',
+      desc:'Relâmpagos em cadeia em até 4 inimigos.' },
+    { key:'rocketeer', name:'ARTILHEIRO DE FOGUETES', cat:'attack', cost:175, dmg:42, range:128, cd:1.35, speed:360, proj:'ball', splash:34, shape:'rocket', color:'#ff7f6b',
+      desc:'Foguetes explosivos de médio alcance.' },
+    { key:'lava', name:'TORRE DE LAVA', cat:'attack', cost:155, dmg:18, range:100, cd:0.90, speed:330, proj:'ball', splash:32, dot:9, dotDur:3, shape:'volcano', color:'#ff5c2b',
+      desc:'Explosões de lava que queimam em área.' },
+    { key:'thorn', name:'TORRE DE ESPINHOS', cat:'attack', cost:100, dmg:12, range:94, cd:0.55, speed:500, proj:'arrow', pierce:1, dot:4, dotDur:2, shape:'vine', color:'#7fdc4f',
+      desc:'Espinhos venenosos que perfuram 2 inimigos.' },
+    { key:'iceburst', name:'ESTILHAÇO DE GELO', cat:'attack', cost:150, dmg:30, range:100, cd:1.05, speed:400, proj:'ice', splash:26, slow:2.2, shape:'iceberg', color:'#bff0ff',
+      desc:'Estilhaços que congelam e desaceleram em área.' },
+    { key:'reaper', name:'CEIFEIRA', cat:'attack', cost:190, dmg:34, range:88, cd:0.85, proj:'aura', shape:'scythe', color:'#c9a7ff',
+      desc:'Aura: ceifa todos os inimigos próximos.' },
+    { key:'stormcaller', name:'INVOCADORA DE TEMPESTADES', cat:'attack', cost:235, dmg:30, range:118, cd:0.80, proj:'chain', chain:5, shape:'storm', color:'#8fd8ff',
+      desc:'Relâmpagos que saltam por até 6 inimigos.' },
+    { key:'royalcross', name:'BESTEIRO REAL', cat:'attack', cost:160, dmg:38, range:126, cd:0.58, speed:560, proj:'arrow', pierce:2, crit:0.2, critMul:2, shape:'crossbow', color:'#ffd166',
+      desc:'Virotes reais que perfuram até 3 inimigos.' },
+    { key:'firebreather', name:'DRAGÃO DE FERRO', cat:'attack', cost:260, dmg:58, range:122, cd:0.95, proj:'flame', dot:12, dotDur:3, shape:'dragon', color:'#ff8a3b',
+      desc:'Baforada de fogo intensa em cone.' },
+    { key:'deathray', name:'RAIO DA MORTE', cat:'attack', cost:290, dmg:70, range:136, cd:0.75, proj:'beam', armorPen:0.5, shape:'laser', color:'#ff3d7f',
+      desc:'Feixe letal que ignora metade da armadura.' },
+    { key:'railgun', name:'CANHÃO DE TRILHOS', cat:'attack', cost:310, dmg:140, range:210, cd:2.00, proj:'snipe', crit:0.3, critMul:2.5, armorPen:0.8, targeting:'strong', shape:'rail', color:'#bfe9ff',
+      desc:'Tiro supersônico que ignora quase toda a armadura.' },
+    { key:'sharpshooter', name:'ATIRADOR DE ELITE', cat:'attack', cost:220, dmg:78, range:160, cd:1.35, proj:'snipe', crit:0.35, critMul:2.2, armorPen:0.3, targeting:'strong', shape:'sniper', color:'#ffd166',
+      desc:'Mira no inimigo mais forte com críticos frequentes.' },
+    { key:'gatling', name:'GATLING PESADA', cat:'attack', cost:230, dmg:11, range:100, cd:0.11, speed:720, proj:'arrow', shape:'gatling', color:'#ffcf4a',
+      desc:'Rajada pesada de altíssima cadência.' },
+    { key:'doublecannon', name:'CANHÃO DUPLO', cat:'attack', cost:200, dmg:36, range:108, cd:1.05, speed:300, proj:'ball', splash:34, shape:'cannon', color:'#ffb35c',
+      desc:'Salva dupla de bombas em área.' },
+    { key:'teslacoil', name:'BOBINA TESLA', cat:'attack', cost:245, dmg:38, range:112, cd:0.85, proj:'chain', chain:4, shape:'tesla', color:'#7fffe0',
+      desc:'Bobina que eletrifica até 5 inimigos.' },
+    { key:'glacier', name:'GELEIRA', cat:'attack', cost:225, dmg:30, range:112, cd:1.25, speed:320, proj:'ball', splash:44, slow:2.5, shape:'iceberg', color:'#a8e8ff',
+      desc:'Blocos de gelo que desaceleram toda a área.' },
+    { key:'toxic', name:'PESTE VERDE', cat:'attack', cost:175, dmg:16, range:108, cd:0.82, speed:420, proj:'ball', splash:32, dot:11, dotDur:3.2, shape:'cauldron', color:'#a8e04a',
+      desc:'Caldeirão tóxico que envenena em área.' },
+    { key:'harpoon', name:'ARPÃO', cat:'attack', cost:185, dmg:68, range:150, cd:1.25, speed:820, proj:'arrow', pierce:4, shape:'harpoon', color:'#9ad4ff',
+      desc:'Arpão veloz que perfura até 5 inimigos.' },
+    { key:'flak', name:'ANTIAÉREO', cat:'attack', cost:165, dmg:42, range:122, cd:1.00, speed:500, proj:'ball', splash:30, shape:'flak', color:'#ffdf6b',
+      desc:'Canhão que dispara explosões em área.' },
+    { key:'trap', name:'TORRE DE CHOQUE', cat:'attack', cost:195, dmg:32, range:96, cd:1.15, proj:'aura', stun:0.5, shape:'shock', color:'#ffe066',
+      desc:'Aura: choque que atordoa e fere a horda.' },
+    { key:'venomspitter', name:'VÍBORA REAL', cat:'attack', cost:205, dmg:30, range:118, cd:0.65, speed:560, proj:'arrow', pierce:2, dot:14, dotDur:3.5, shape:'viper', color:'#8fff6b',
+      desc:'Presas reais: veneno forte e perfuração.' },
+    { key:'sunpriest', name:'SACERDOTE SOLAR', cat:'attack', cost:265, dmg:34, range:112, cd:0.92, proj:'aura', shape:'solar', color:'#fff08a',
+      desc:'Aura: luz solar que queima todos ao redor.' },
+    { key:'pyro', name:'PIROMANTE', cat:'attack', cost:215, dmg:38, range:112, cd:1.05, speed:360, proj:'ball', splash:38, dot:7, dotDur:2.5, shape:'wizard', color:'#ff7a1a',
+      desc:'Bolas de fogo explosivas que queimam.' },
+    { key:'frostnova', name:'NOVA GÉLIDA', cat:'attack', cost:250, dmg:26, range:106, cd:1.35, proj:'aura', slow:2.6, shape:'snow', color:'#c9f4ff',
+      desc:'Aura: congela e desacelera todos no alcance.' },
+    { key:'crystalcannon', name:'CANHÃO DE CRISTAL', cat:'attack', cost:270, dmg:64, range:124, cd:1.05, speed:340, proj:'ball', splash:36, crit:0.25, critMul:2.2, shape:'crystal', color:'#aef4ff',
+      desc:'Cristais explosivos com chance de crítico.' },
+    { key:'shard', name:'CHUVA DE ESTILHAÇOS', cat:'attack', cost:240, dmg:26, range:108, cd:0.80, speed:620, proj:'arrow', pierce:3, crit:0.2, critMul:1.8, shape:'shard', color:'#bfe0ff',
+      desc:'Estilhaços velozes que perfuram 4 inimigos.' },
+    { key:'quaker', name:'MARTELO SÍSMICO', cat:'attack', cost:280, dmg:82, range:100, cd:1.85, proj:'aura', stun:0.6, shape:'quake', color:'#e0a85c',
+      desc:'Aura: onda de choque que atordoa e esmaga.' },
+    { key:'deathblossom', name:'FLOR DA MORTE', cat:'attack', cost:255, dmg:24, range:90, cd:0.42, proj:'aura', dot:8, dotDur:2.5, shape:'flower', color:'#ff6bb5',
+      desc:'Aura: pétalas cortantes que envenenam ao redor.' },
+    { key:'arcane', name:'TORRE ARCANA SUPREMA', cat:'attack', cost:320, dmg:58, range:124, cd:0.78, speed:420, proj:'ball', splash:46, shape:'prism', color:'#c9a7ff',
+      desc:'Orbes arcanos devastadores em grande área.' },
+    { key:'sunlance', name:'LANÇA SOLAR', cat:'attack', cost:300, dmg:96, range:170, cd:1.70, speed:900, proj:'arrow', pierce:3, crit:0.25, critMul:2.2, armorPen:0.3, shape:'spear', color:'#ffe08a',
+      desc:'Lança flamejante de longo alcance que perfura.' },
+    { key:'void', name:'TORRE DO VAZIO', cat:'attack', cost:360, dmg:88, range:132, cd:1.25, proj:'beam', armorPen:0.7, shape:'void', color:'#b07cff',
+      desc:'Feixe do vazio que ignora quase toda a armadura.' },
+    { key:'dragonlord', name:'DRAGÃO ANCESTRAL', cat:'attack', cost:400, dmg:92, range:132, cd:0.95, proj:'flame', dot:16, dotDur:3.5, shape:'dragon', color:'#ff5c3b',
+      desc:'Baforada ancestral que incinera hordas inteiras.' },
+    { key:'stormlord', name:'SENHOR DAS TEMPESTADES', cat:'attack', cost:390, dmg:58, range:132, cd:0.85, proj:'chain', chain:6, shape:'tesla', color:'#7fe8ff',
+      desc:'Tempestade em cadeia que atinge até 7 inimigos.' },
+    { key:'titan', name:'TORRE TITÃ', cat:'attack', cost:380, dmg:150, range:118, cd:1.90, speed:320, proj:'ball', splash:55, shape:'titan', color:'#ffb84a',
+      desc:'Bombas colossais de área gigantesca.' },
+    { key:'valkyrie', name:'VALQUÍRIA', cat:'attack', cost:330, dmg:78, range:124, cd:0.62, speed:700, proj:'arrow', pierce:2, crit:0.3, critMul:2.4, shape:'valkyrie', color:'#ffd9e8',
+      desc:'Lâminas aladas com críticos altos e perfuração.' },
+    { key:'obsidian', name:'CANHÃO DE OBSIDIANA', cat:'attack', cost:300, dmg:120, range:142, cd:1.65, speed:380, proj:'ball', splash:48, armorPen:0.4, shape:'cannon', color:'#a98cff',
+      desc:'Projéteis vulcânicos que ignoram armadura em área.' },
+    { key:'tempest', name:'TORRE DO FURACÃO', cat:'attack', cost:350, dmg:48, range:110, cd:0.80, proj:'aura', slow:1.8, shape:'vortex', color:'#7fd8ff',
+      desc:'Aura: vórtice que fere e desacelera a horda.' },
+    /* ----- +6 SUPORTES ----- */
+    { key:'forge', name:'FORJA DE GUERRA', cat:'support', cost:230, buffDmg:0.18, buffSpeed:0.14, range:112, shape:'forge', color:'#ff9f3b',
+      desc:'Aumenta +18% de dano e +14% de recarga nas torres no alcance.' },
+    { key:'watch', name:'TORRE DE VIGIA', cat:'support', cost:175, buffRange:0.20, buffDmg:0.08, range:132, shape:'watch', color:'#7fd8ff',
+      desc:'Aumenta +20% de alcance e +8% de dano nas torres próximas.' },
+    { key:'bell', name:'SINO DE ALERTA', cat:'support', cost:205, buffSpeed:0.22, range:118, shape:'bell', color:'#ffd166',
+      desc:'Aumenta +22% de recarga das torres de ataque no alcance.' },
+    { key:'totem', name:'TOTEM ANCESTRAL', cat:'support', cost:260, buffDmg:0.22, buffRange:0.10, range:118, shape:'totem', color:'#b6ff3d',
+      desc:'Aumenta +22% de dano e +10% de alcance nas torres próximas.' },
+    { key:'frostcrystal', name:'CRISTAL DE GEADA', cat:'support', cost:190, slowAura:0.45, range:98, shape:'snow', color:'#bfeaff',
+      desc:'Aura: inimigos no alcance ficam 45% mais lentos.' },
+    { key:'crown', name:'COROA DO REI', cat:'support', cost:330, globalDmg:0.18, range:0, shape:'crown', color:'#ffe08a',
+      desc:'Bônus global: +18% de dano em TODAS as torres de ataque.' }
   ];
   /* ---------- 17 tipos de inimigos (12 comuns + 5 chefes) ---------- */
   const ENEMIES = {
@@ -185,16 +306,28 @@ function createPixelTD(meta){
     troll:  { hp:950,  speed:24, gold:95,  score:170, r:21, leak:5, armor:0.20, slowResist:0.20, regen:14, boss:true, color:'#6aa04a', title:'TROLL DE PEDRA' },
     lich:   { hp:1150, speed:30, gold:120, score:220, r:20, leak:6, armor:0.30, slowResist:0.60, boss:true, color:'#7fd8ff', title:'LICH SOMBRIO' },
     dragon: { hp:1500, speed:40, gold:150, score:280, r:22, leak:6, armor:0.20, slowResist:0.35, fly:true, boss:true, color:'#ff6b3b', title:'DRAGÃO ANCESTRAL' },
-    demon:  { hp:2600, speed:30, gold:240, score:420, r:24, leak:8, armor:0.30, slowResist:0.40, regen:25, boss:true, color:'#b02a3a', title:'DEMÔNIO SUPREMO' }
+    demon:  { hp:2600, speed:30, gold:240, score:420, r:24, leak:8, armor:0.30, slowResist:0.40, regen:25, boss:true, color:'#b02a3a', title:'DEMÔNIO SUPREMO' },
+    /* ----- tipos exclusivos do EXTREME ----- */
+    reaper: { hp:240, speed:62, gold:18, score:46, r:12, leak:2, armor:0.25, slowResist:0.5, color:'#ff4f8a', title:'CEIFADOR', visual:'wraith', aura:'#ff4f8a' },
+    brute:  { hp:420, speed:36, gold:24, score:60, r:15, leak:3, armor:0.35, slowResist:0.15, color:'#ff8a3b', title:'BRUTO', visual:'orc', aura:'#ff8a3b' },
+    drake:  { hp:520, speed:58, gold:28, score:72, r:15, leak:3, fly:true, armor:0.20, slowResist:0.3, color:'#ffb03b', title:'DRAKE', visual:'wyvern', aura:'#ffb03b' },
+    overlord:{ hp:3000, speed:32, gold:170, score:380, r:23, leak:8, armor:0.40, slowResist:0.55, regen:35, boss:true, color:'#c05cff', title:'SENHOR DO ABISMO', visual:'demon', aura:'#c05cff' }
   };
 
-  /* pools por mapa: [tipo, onda local em que aparece] */
-  const WAVE_POOLS = [
-    [['slime',1],['goblin',2],['bat',3],['wolf',6],['knight',10]],
-    [['goblin',1],['bat',1],['wolf',2],['spider',4],['knight',5],['orc',7],['ghost',11]],
-    [['wolf',1],['bat',1],['spider',1],['knight',2],['orc',3],['ghost',4],['golem',6],['wyvern',10],['wraith',14]],
-    [['spider',1],['bat',1],['knight',1],['orc',2],['ghost',2],['golem',3],['wyvern',5],['wraith',7],['titan',10]],
-    [['bat',1],['spider',1],['knight',1],['orc',1],['ghost',2],['golem',2],['wyvern',3],['wraith',4],['titan',6]]
+  /* pools por mapa e dificuldade: [tipo, onda local em que aparece] */
+  const NORMAL_POOLS = [
+    [['slime',1],['goblin',2],['bat',3],['wolf',6],['spider',8],['knight',11],['ghost',15],['orc',19],['golem',24],['wraith',28]],
+    [['goblin',1],['bat',1],['wolf',2],['spider',4],['knight',6],['orc',9],['ghost',13],['golem',18],['wraith',23],['wyvern',28]],
+    [['wolf',1],['bat',1],['spider',1],['knight',3],['orc',5],['ghost',8],['golem',11],['wyvern',15],['wraith',19],['titan',24]],
+    [['spider',1],['bat',1],['knight',1],['orc',2],['ghost',3],['golem',5],['wyvern',8],['wraith',11],['titan',15]],
+    [['bat',1],['spider',1],['knight',1],['orc',1],['ghost',2],['golem',3],['wyvern',5],['wraith',7],['titan',10]]
+  ];
+  const EXTREME_POOLS = [
+    [['goblin',1],['bat',2],['wolf',3],['spider',4],['knight',5],['brute',7],['ghost',9],['reaper',11],['orc',13],['golem',15],['drake',17],['titan',19]],
+    [['wolf',1],['bat',1],['knight',1],['spider',2],['brute',2],['ghost',3],['reaper',4],['orc',5],['golem',7],['drake',9],['wyvern',11],['titan',13],['wraith',16]],
+    [['brute',1],['spider',1],['ghost',1],['knight',2],['reaper',2],['orc',3],['golem',4],['drake',5],['wyvern',6],['wraith',7],['titan',8]],
+    [['reaper',1],['brute',1],['bat',1],['ghost',1],['knight',2],['orc',2],['golem',3],['drake',4],['wyvern',5],['wraith',6],['titan',7]],
+    [['brute',1],['reaper',1],['orc',1],['knight',1],['golem',2],['drake',2],['wyvern',3],['wraith',3],['titan',4]]
   ];
   const TIER_BOSSES = ['boss','troll','lich','dragon','demon'];
 
@@ -383,12 +516,137 @@ function createPixelTD(meta){
         R(-14,-12,10,4,col); R(-17,-9,8,3,col); R(4,-12,10,4,col); R(9,-9,8,3,col);
         R(-3,-9,6,10,'#cfd7ea'); R(-2,-15,4,5,'#e8ecff'); T([2,-14,7,-12,2,-11],'#ffd166'); R(-3,-2,2,5,'#ffd166'); R(1,-2,2,5,'#ffd166');
         break;
+      /* ----- novos ícones das +50 torres ----- */
+      case 'sling':
+        R(-1,-14,2,20,'#8a5a22'); L(-8,-16,0,-10,'#d9c08a',1.4); L(8,-16,0,-10,'#d9c08a',1.4);
+        C(0,-10,3,col); R(-8,-20,3,3,'#8a5a22'); R(5,-20,3,3,'#8a5a22');
+        break;
+      case 'hunter':
+        T([-7,4,0,-11,7,4],'#3f6e33'); C(0,-13,4,col); R(-2,-2,4,8,'#8a5a22');
+        ctx.strokeStyle = '#e8ecff'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0,-12,8,-Math.PI*0.7,Math.PI*0.7); ctx.stroke();
+        R(-2,-13,4,2,'#ffd166');
+        break;
+      case 'bomb':
+        C(0,-6,9,'#2f3750'); C(-3,-9,3,'#59627f'); R(2,-17,3,5,'#8a5a22'); C(7,-18,3,col); C(7,-18,1,'#fff3c4');
+        R(-7,1,14,2,'#1f2538');
+        break;
+      case 'sentry':
+        R(-9,-6,18,10,'#59627f'); R(-6,-12,12,7,col); R(-2,-16,4,5,'#e0e7ff'); R(-11,-3,4,6,'#3a4058'); R(7,-3,4,6,'#3a4058');
+        L(-6,-9,6,-9,'#ffffff',1.2); C(0,-9,1.6,'#ffd166');
+        break;
+      case 'axe':
+        R(-1,-17,2,22,'#8a5a22'); T([1,-16,11,-12,1,-8],col); T([-1,-16,-11,-12,-1,-8],col); C(0,-19,2,'#e8ecff'); R(-5,3,10,2,'#59627f');
+        break;
+      case 'volcano':
+        T([-13,6,0,-18,13,6],'#59627f'); T([-8,6,0,-10,8,6],col); T([-3,-9,3,-9,2,6,-2,6],'#ffd166');
+        C(0,-13,3,'#ff8a3b'); C(0,-18,2,col);
+        break;
+      case 'vine':
+        R(-1,-4,2,15,'#3f8a2f'); C(-6,-9,4,col); C(5,-12,4,col); T([-2,-4,-8,-9,-3,-9],'#3f8a2f');
+        R(-11,-10,3,2,'#e8ffd0'); R(6,-15,3,2,'#e8ffd0'); C(0,-15,3,col); C(8,-2,3,'#3f8a2f');
+        break;
+      case 'scythe':
+        R(-1,-17,2,24,'#59627f');
+        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(3,-14,8,-Math.PI*0.85,0.3); ctx.stroke();
+        T([-2,-19,3,-21,4,-16],'#e8ecff'); C(0,-2,3,'#2f3750');
+        break;
+      case 'storm':
+        C(-6,-12,6,'#59627f'); C(2,-15,7,'#8a93a8'); C(8,-10,5,'#59627f'); R(-11,-10,20,5,'#6a738a');
+        T([0,-8,6,-8,2,0,7,0,-2,9,-1,2,-5,2],col);
+        break;
+      case 'rail':
+        R(-10,-8,22,8,'#2f3750'); R(-3,-13,5,24,'#59627f'); R(-13,-10,20,3,col); R(7,-9,6,3,col);
+        R(-9,0,5,5,'#3a4058'); R(4,0,5,5,'#3a4058'); R(-1,-9,2,10,'#e8ecff');
+        break;
+      case 'gatling':
+        R(-9,-5,18,11,'#3a4058'); R(-8,-13,4,9,col); R(-2,-15,4,11,col); R(4,-13,4,9,col);
+        R(-8,-13,4,2,'#fff3c4'); R(-2,-15,4,2,'#fff3c4'); R(4,-13,4,2,'#fff3c4'); C(9,-4,4,'#ffd166');
+        break;
+      case 'iceberg':
+        T([-13,6,-5,-9,0,-17,6,-8,13,6],'#4a7a9a'); T([-6,6,-2,-8,2,-13,6,6],'#7fb8d8');
+        T([-2,-10,1,-16,4,-6,-1,-6],col); R(-4,-4,2,10,'#e8fbff'); R(4,0,2,6,col);
+        break;
+      case 'cauldron':
+        T([-11,-2,-8,9,8,9,11,-2],'#2f3750'); R(-12,-4,24,4,'#59627f');
+        C(-4,-8,4,col); C(4,-11,3,col); C(0,-15,2,'#e8ffd0'); R(-9,-1,18,2,'#3a4058');
+        break;
+      case 'harpoon':
+        R(-8,-3,19,4,'#59627f'); R(-10,-6,4,10,'#8a5a22'); T([11,-7,18,-1,11,5],col);
+        R(-13,-1,5,2,'#e8ecff'); R(2,-5,3,2,col);
+        break;
+      case 'flak':
+        R(-9,-3,18,10,'#59627f'); R(-7,-12,3,10,col); R(-1,-15,3,13,col); R(5,-12,3,10,col);
+        T([-13,-16,-9,-16,-11,-12],'#ffdf6b'); T([12,-18,16,-18,14,-14],'#ffdf6b');
+        break;
+      case 'shock':
+        R(-2,-8,4,17,'#59627f'); C(0,-13,6,col); C(0,-13,2,'#fff');
+        L(-11,-17,-5,-12,col,1.6); L(11,-17,5,-12,col,1.6); L(-13,-8,-7,-10,col,1.4); L(13,-8,7,-10,col,1.4); R(-8,2,16,4,'#3a4058');
+        break;
+      case 'viper':
+        C(0,-6,8,'#3f8a2f'); C(0,-8,6,col); R(-4,-10,3,3,'#3a1c06'); R(2,-10,3,3,'#3a1c06');
+        R(-2,-5,1,6,'#ff4f5e'); R(1,-5,1,6,'#ff4f5e'); R(-10,2,20,4,'#2f5e25'); T([3,-14,10,-19,6,-11],'#8fff6b');
+        break;
+      case 'snow':
+        L(-10,-10,10,-10,col,2); L(0,-20,0,0,col,2); L(-7,-17,7,-3,col,2); L(7,-17,-7,-3,col,2);
+        C(0,-10,3,'#fff'); R(-11,5,22,2,'#7fb8d8');
+        break;
+      case 'shard':
+        T([-12,4,-8,-12,-3,2],col); T([-4,4,-1,-20,4,2],'#e8fbff'); T([3,4,8,-14,12,2],col); R(-11,4,22,2,'#7fb8d8');
+        break;
+      case 'flower':
+        C(0,-19,4,col); C(-8,-12,4,col); C(8,-12,4,col); C(-5,-4,4,col); C(5,-4,4,col); C(0,-11,4,'#ffd166');
+        R(-1,-2,2,11,'#3f8a2f'); R(-8,6,7,2,'#3f8a2f'); R(2,4,7,2,'#3f8a2f');
+        break;
+      case 'prism':
+        T([0,-21,12,4,-12,4],'#3a2a6a'); T([0,-16,7,0,-7,0],col);
+        L(0,-20,0,-26,'#e8ffff',1.4); L(-7,-17,-11,-21,col,1.4); L(7,-17,11,-21,col,1.4); C(0,-6,2,'#fff');
+        break;
+      case 'void':
+        C(0,-10,9,'#1a1030'); C(0,-10,6,col); C(0,-10,2,'#e8d8ff');
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0,-10,13,5,0.5,0,Math.PI*2); ctx.stroke();
+        R(-2,0,4,8,'#2f3750');
+        break;
+      case 'titan':
+        R(-11,-10,22,16,'#59627f'); R(-8,-15,16,7,col); R(-13,-6,6,12,'#3a4058'); R(7,-6,6,12,'#3a4058');
+        C(-4,-6,2,'#fff3c4'); C(4,-6,2,'#fff3c4'); R(-2,-2,4,4,'#ffb84a'); R(-7,6,5,5,'#2f3750'); R(2,6,5,5,'#2f3750');
+        break;
+      case 'valkyrie':
+        R(-1,-20,2,28,'#cfd7ea'); T([1,-24,7,-18,1,-15],col); R(-5,-6,10,13,'#e8ecff'); C(0,-10,4,col); R(-1,-10,2,2,'#2a2e42');
+        T([-5,-10,-16,-16,-13,-6,-5,-4],'#cfd7ea'); T([5,-10,16,-16,13,-6,5,-4],'#cfd7ea');
+        R(-4,7,3,4,'#59627f'); R(1,7,3,4,'#59627f');
+        break;
+      case 'vortex':
+        T([-13,-18,13,-18,5,4,-5,4],'#3a6a8a'); T([-9,-13,9,-13,5,-4,-5,-4],col); T([-3,-2,3,-2,1,8,-1,8],'#e8fbff');
+        ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0,-8,12,0.3,2.3); ctx.stroke();
+        break;
+      case 'forge':
+        R(-11,-2,22,6,'#59627f'); R(-7,-8,14,6,'#8a93a8'); R(-4,-17,8,9,col); T([0,-22,4,-14,0,-12,-4,-14],'#ffd166');
+        R(-9,4,4,5,'#3a4058'); R(5,4,4,5,'#3a4058');
+        break;
+      case 'watch':
+        R(-7,-8,14,20,'#59627f'); R(-9,-14,18,6,'#8a93a8'); R(-4,-19,8,5,col); C(0,-11,3,'#ffd166');
+        R(-2,-11,4,2,'#2a2e42'); R(-9,10,18,3,'#3a4058');
+        break;
+      case 'bell':
+        T([-4,-19,4,-19,8,-8,11,-2,-11,-2,-8,-8],col); C(0,-22,3,'#ffd166'); R(-12,-2,24,4,'#8a5a22');
+        C(0,-6,2,'#fff3c4'); R(-2,2,4,5,'#ffd166');
+        break;
+      case 'totem':
+        R(-8,-22,16,26,'#8a5a22'); R(-8,-22,16,4,col); R(-6,-17,12,7,'#b07a3a'); R(-4,-15,2,2,'#ff4f5e'); R(2,-15,2,2,'#ff4f5e');
+        R(-8,-9,16,4,'#3a6e33'); R(-6,-5,12,7,'#b07a3a'); R(-4,-3,2,2,'#ffd166'); R(2,-3,2,2,'#ffd166');
+        T([-12,-18,-8,-16,-12,-14],col); T([12,-18,8,-16,12,-14],col);
+        break;
+      case 'crown':
+        T([-12,1,-14,-14,-6,-8,0,-18,6,-8,14,-14,12,1],col); R(-12,1,24,5,'#ffd166');
+        C(-12,-15,2,'#ff4f5e'); C(0,-19,2,'#7fd8ff'); C(12,-15,2,'#ff4f5e'); R(-2,-7,4,4,'#fff3c4');
+        break;
     }
     ctx.restore();
   }
   return {
     id: meta.id, title: meta.title, emoji: meta.emoji,
     unit: 'PONTOS', hudUnit: o.hudUnit || 'pts',
+    resScale: 3,
     desc: o.desc,
     ctrl: '<span class="key">1</span>–<span class="key">8</span> torre · <span class="key">clique</span> construir/melhorar · <span class="key">clique direito</span> vender · <span class="key">Espaço</span> onda · <span class="key">T</span> 2x · <span class="key">A</span> auto',
     overTitle: o.over,
@@ -398,10 +656,12 @@ function createPixelTD(meta){
       this.phase = 'hub'; this.speed = 1; this.autoSkip = false;
       this.hubTab = 'towers'; this.hubPage = 0; this.hubMsg = ''; this.hubMsgT = 0;
       this.loadLoadout();
+      this.loadDifficulty();
       const firstIdx = TOWERS.findIndex(t => t.key === this.loadout[0]);
       this.hubInfo = firstIdx >= 0 ? firstIdx : 0;
       this.setMap(0);
-      this.gold = 0; this.totalGold = 0; this.lives = 0; this.maxLives = 20; this.wave = 0; this.maxWave = TOTAL_WAVES;
+      this.wavesPerMap = this.diff.wavesPerMap;
+      this.gold = 0; this.totalGold = 0; this.lives = 0; this.maxLives = this.diff.lives; this.wave = 0; this.maxWave = this.diff.totalWaves;
       this.enemies = []; this.towers = []; this.projectiles = []; this.bolts = []; this.fx = []; this.floaters = [];
       this.loadoutTowers = []; this.spawnQueue = []; this.kills = 0; this.leaks = 0;
       this.waveBanner = ''; this.waveBannerT = 0; this.msg = ''; this.msgT = 0; this.flash = 0; this.shake = 0;
@@ -423,14 +683,35 @@ function createPixelTD(meta){
     saveLoadout(){
       try{ localStorage.setItem('tiao_td_loadout_v2', JSON.stringify(this.loadout)); }catch(e){}
     },
+    loadDifficulty(){
+      let d = 'normal';
+      try{ const raw = localStorage.getItem('tiao_td_diff_v1'); if(raw && DIFFS[raw]) d = raw; }catch(e){}
+      this.difficulty = d;
+      this.diff = DIFFS[d];
+      this.wavesPerMap = this.diff.wavesPerMap;
+      this.maxWave = this.diff.totalWaves;
+    },
+    setDifficulty(key){
+      if(!DIFFS[key]) return;
+      this.difficulty = key;
+      this.diff = DIFFS[key];
+      this.wavesPerMap = this.diff.wavesPerMap;
+      this.maxWave = this.diff.totalWaves;
+      try{ localStorage.setItem('tiao_td_diff_v1', key); }catch(e){}
+      this.setHubMsg(key === 'extreme' ? 'EXTREME: 100 ONDAS E MUITO MAIS DIFÍCIL!' : 'NORMAL: 150 ONDAS · 30 POR MAPA');
+    },
     setHubMsg(t){ this.hubMsg = t; this.hubMsgT = 1.6; },
     hubLayout(){
       const tabs = [
-        { x:10, y:40, w:98, h:22, tab:'towers' },
-        { x:112, y:40, w:98, h:22, tab:'maps' }
+        { x:10, y:40, w:90, h:22, tab:'towers' },
+        { x:104, y:40, w:90, h:22, tab:'maps' }
+      ];
+      const diffs = [
+        { x:266, y:40, w:72, h:22, diff:'normal' },
+        { x:342, y:40, w:72, h:22, diff:'extreme' }
       ];
       const start = { x:474, y:40, w:158, h:24 };
-      const L = { tabs: tabs, start: start, cards: [], slots: [], prev: null, next: null, mapCards: [], info: null };
+      const L = { tabs: tabs, diffs: diffs, start: start, cards: [], slots: [], prev: null, next: null, mapCards: [], info: null };
       if(this.hubTab === 'towers'){
         const cw = 82, ch = 66, gx = 3, gy = 4, x0 = 8, y0 = 70;
         const perPage = 20, pages = Math.ceil(TOWERS.length / perPage);
@@ -462,6 +743,9 @@ function createPixelTD(meta){
       for(const tb of L.tabs){
         if(inRect(x, y, tb)){ if(this.hubTab !== tb.tab) this.hubTab = tb.tab; return; }
       }
+      for(const df of L.diffs){
+        if(inRect(x, y, df)){ if(this.difficulty !== df.diff) this.setDifficulty(df.diff); return; }
+      }
       if(inRect(x, y, L.start)){ this.startMatch(); return; }
       if(this.hubTab !== 'towers') return;
       for(const c of L.cards){
@@ -490,14 +774,16 @@ function createPixelTD(meta){
     startMatch(){
       if(!this.loadout.length){ this.setHubMsg('ESCOLHA PELO MENOS UMA TORRE!'); return; }
       this.saveLoadout();
+      this.diff = DIFFS[this.difficulty] || DIFFS.normal;
+      this.wavesPerMap = this.diff.wavesPerMap;
       this.loadoutTowers = this.loadout.map(k => TOWERS.find(t => t.key === k)).filter(Boolean);
       if(!this.loadoutTowers.length){ this.setHubMsg('ESCOLHA PELO MENOS UMA TORRE!'); return; }
       this.phase = 'prep';
       this.t = 0; this.over = false; this.victory = false; this.score = 0;
-      this.gold = 180; this.lives = 20; this.maxLives = 20;
-      this.wave = 0; this.maxWave = TOTAL_WAVES;
-      this.prepT = 12; this.autoSkip = false; this.speed = 1;
-      this.spawnQueue = []; this.spawnT = 0; this.spawnGap = 0.8;
+      this.gold = this.diff.startGold; this.lives = this.diff.lives; this.maxLives = this.diff.lives;
+      this.wave = 0; this.maxWave = this.diff.totalWaves;
+      this.prepT = this.diff.prep; this.autoSkip = false; this.speed = 1;
+      this.spawnQueue = []; this.spawnT = 0; this.spawnGap = this.diff.spawnGap;
       this.enemies = []; this.towers = []; this.projectiles = []; this.bolts = []; this.fx = []; this.floaters = [];
       this.buildType = 0; this.selectedTower = null; this.hover = null; this.flash = 0; this.shake = 0;
       this.msg = 'CONSTRUA SUA DEFESA!'; this.msgT = 3.2;
@@ -533,12 +819,13 @@ function createPixelTD(meta){
       return { x: last.x, y: last.y };
     },
     buildWaveQueue(w){
-      const tier = Math.min(4, Math.floor((w - 1) / WAVES_PER_MAP));
-      const local = w - tier * WAVES_PER_MAP;
-      const pool = WAVE_POOLS[tier];
+      const D = this.diff, wpm = this.wavesPerMap;
+      const tier = Math.min(MAPS.length - 1, Math.floor((w - 1) / wpm));
+      const local = w - tier * wpm;
+      const pool = (D.key === 'extreme' ? EXTREME_POOLS : NORMAL_POOLS)[tier];
       const unlocked = pool.filter(u => u[1] <= local);
       const q = [];
-      const total = Math.round(7 + w * 0.42);
+      const total = Math.round(D.countBase + w * D.countStep);
       const n = unlocked.length;
       const weights = unlocked.map((u, i) => (i === n - 1 ? 2.2 : 1 + i*0.15));
       const wsum = weights.reduce((a, b) => a + b, 0);
@@ -551,27 +838,31 @@ function createPixelTD(meta){
         const j = Math.floor(Math.random()*(i+1));
         const tmp = q[i]; q[i] = q[j]; q[j] = tmp;
       }
-      if(w % 5 === 0){
-        if(w >= TOTAL_WAVES){
+      if(w % D.bossEvery === 0){
+        if(w >= this.maxWave){
           q.push('titan'); q.push('dragon'); q.push('demon');
+          if(D.key === 'extreme'){ q.push('overlord'); q.push('overlord'); }
+          else q.push(TIER_BOSSES[Math.min(4, tier)]);
         } else {
-          const boss = TIER_BOSSES[tier];
+          let boss = TIER_BOSSES[Math.min(4, tier)];
+          if(D.key === 'extreme' && tier >= 2 && local % 8 === 4) boss = 'overlord';
           q.push(boss);
-          if(w % 10 === 0) q.push(boss);
+          if(w % D.doubleEvery === 0) q.push(boss);
         }
       }
       return q;
     },
     startWave(){
       if(!this.running || this.phase !== 'prep') return;
+      const D = this.diff;
       this.wave++;
       this.phase = 'wave';
       this.spawnQueue = this.buildWaveQueue(this.wave);
       this.waveSize = this.spawnQueue.length;
       this.spawnT = 0.35;
-      this.spawnGap = Math.max(0.22, 0.72 - this.wave*0.004);
-      const isBossWave = this.wave % 5 === 0;
-      this.waveBanner = (this.wave >= TOTAL_WAVES ? 'ONDA FINAL · ' : (isBossWave ? 'CHEFE · ONDA ' : 'ONDA ')) + this.wave;
+      this.spawnGap = Math.max(D.gapMin, D.spawnGap - this.wave * D.gapStep);
+      const isBossWave = this.wave % D.bossEvery === 0;
+      this.waveBanner = (this.wave >= this.maxWave ? 'ONDA FINAL · ' : (isBossWave ? 'CHEFE · ONDA ' : 'ONDA ')) + this.wave;
       this.waveBannerT = 1.8;
       this.msg = isBossWave ? 'UM CHEFE SE APROXIMA!' : 'DEFENDA O PORTÃO!';
       this.msgT = 1.4;
@@ -582,23 +873,25 @@ function createPixelTD(meta){
     },
     toggleAuto(){
       this.autoSkip = !this.autoSkip;
-      if(this.autoSkip && this.phase === 'prep' && this.prepT > 2) this.prepT = 2;
+      if(this.autoSkip && this.phase === 'prep' && this.prepT > this.diff.prepAuto) this.prepT = this.diff.prepAuto;
       this.msg = this.autoSkip ? 'ONDAS AUTOMÁTICAS LIGADAS' : 'ONDAS AUTOMÁTICAS DESLIGADAS'; this.msgT = 1.2;
     },
     spawnEnemy(type){
       const base = ENEMIES[type];
       if(!base) return;
-      const tier = Math.min(4, Math.floor((this.wave - 1) / WAVES_PER_MAP));
-      const hpScale = (1 + (this.wave - 1)*0.14) * (1 + tier*0.30);
-      const spScale = 1 + (this.wave - 1)*0.004;
+      const D = this.diff;
+      const tier = Math.min(MAPS.length - 1, Math.floor((this.wave - 1) / this.wavesPerMap));
+      const hpScale = (D.hpMul || 1) * (1 + (this.wave - 1)*D.hpStep) * (1 + tier*D.hpTier);
+      const spScale = (D.spMul || 1) * (1 + (this.wave - 1)*D.spStep);
       const hp = Math.round(base.hp * hpScale);
       this.enemies.push({
         type: type, dist: 0, hp: hp, maxHp: hp,
-        speed: base.speed * spScale, gold: Math.max(1, Math.round(base.gold * (1 + (this.wave - 1)*0.03))),
-        score: Math.round(base.score * (1 + (this.wave - 1)*0.05)),
+        speed: base.speed * spScale, gold: Math.max(1, Math.round(base.gold * (1 + (this.wave - 1)*D.goldStep))),
+        score: Math.round(base.score * (1 + (this.wave - 1)*D.scoreStep)),
         r: base.r, armor: base.armor || 0, fly: !!base.fly, leak: base.leak,
-        slowResist: base.slowResist || 0, regen: (base.regen || 0) * (1 + (this.wave - 1)*0.09),
+        slowResist: base.slowResist || 0, regen: (base.regen || 0) * (D.hpMul || 1) * (1 + (this.wave - 1)*D.regenStep),
         boss: !!base.boss, color: base.color, title: base.title || type,
+        visual: base.visual || null, aura: base.aura || null,
         slowT: 0, stunT: 0, dotT: 0, dotDps: 0, dotColor: '#7dff6b', hit: 0, ph: Math.random()*7, dead: false
       });
       if(base.boss){
@@ -763,14 +1056,16 @@ function createPixelTD(meta){
           if(b.stun) e.stunT = Math.max(e.stunT || 0, b.stun);
         }
         if(!any) return;
-        tw.recoil = 0.12;
+        tw.recoil = 0.22;
+        tw.aim = null;
         this.fx.push({ x: tp.x, y: tp.y, t:0.28, color: b.color, r: st.range*0.55 });
         return;
       }
       const target = this.pickTarget(tw, st, tp);
       if(!target) return;
-      tw.recoil = 0.14;
       const p = this.enemyPos(target);
+      tw.aim = Math.atan2(p.y - (tp.y - 8), p.x - tp.x);
+      tw.recoil = 0.16;
       if(b.proj === 'chain'){
         const segs = [], hitList = [];
         let cur = target, from = tp;
@@ -996,7 +1291,7 @@ function createPixelTD(meta){
           if(pr.splash){
             pr.dead = true;
             this.damageArea(pr.tx, pr.ty, pr.splash, pr.dmg, pr.color, pr.armorPen, pr.slow, pr.dot, pr.dotDur);
-            this.fx.push({ x:pr.tx, y:pr.ty, t:0.4, color:pr.color, r:pr.splash*0.7 });
+            this.fx.push({ x:pr.tx, y:pr.ty, t:0.42, color:pr.color, r:pr.splash*0.7, blast:true });
           } else {
             const tg = pr.target;
             if(tg && !tg.dead){
@@ -1062,7 +1357,8 @@ function createPixelTD(meta){
           this.floaters.push({ x:p.x, y:p.y - 14, text:'+' + g, color:'#ffd166', t:1.2 });
         }
       }
-      const bonus = 24 + this.wave*7;
+      const D = this.diff;
+      const bonus = D.key === 'extreme' ? 30 + this.wave*9 : 24 + this.wave*7;
       this.gold += bonus; this.totalGold += bonus;
       this.score += 40 + this.wave*10;
       this.floaters.push({ x:W/2, y:200, text:'ONDA ' + this.wave + ' LIMPA  +' + (bonus + extra) + ' OURO', color:'#b6ff3d', t:1.6 });
@@ -1071,13 +1367,13 @@ function createPixelTD(meta){
         this.finishVictory();
         return;
       }
-      if(this.wave % WAVES_PER_MAP === 0) this.nextMap();
+      if(this.wave % this.wavesPerMap === 0) this.nextMap();
       this.phase = 'prep';
-      this.prepT = this.autoSkip ? 2.0 : 8;
+      this.prepT = this.autoSkip ? D.prepAuto : D.prep;
       this.msg = 'ONDA ' + this.wave + ' LIMPA! PREPARE-SE'; this.msgT = 1.8;
     },
     nextMap(){
-      const nextIdx = Math.min(MAPS.length - 1, Math.floor(this.wave / WAVES_PER_MAP));
+      const nextIdx = Math.min(MAPS.length - 1, Math.floor(this.wave / this.wavesPerMap));
       let refund = 0;
       for(const tw of this.towers) refund += tw.invested;
       this.towers = []; this.selectedTower = null;
@@ -1179,6 +1475,9 @@ function createPixelTD(meta){
         }
       }
 
+      // inimigos (atrás das torres para não esconder a defesa)
+      for(const e of this.enemies) this.drawEnemy(e);
+
       // torres
       for(const tw of this.towers){
         const p = this.towerPos(tw);
@@ -1195,46 +1494,117 @@ function createPixelTD(meta){
           ctx.beginPath(); ctx.arc(p.x, p.y, st.range, 0, Math.PI*2); ctx.stroke();
           ctx.setLineDash([]);
         }
-        drawTowerIcon(tw.base, p.x, p.y - 2, 1);
+        const b = tw.base, cat = b.cat;
+        const rec = tw.recoil > 0 ? Math.min(1, tw.recoil / 0.16) : 0;
+        // sombra no chão
+        ctx.fillStyle = 'rgba(0,0,0,.34)';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y + 11, 13, 4, 0, 0, Math.PI*2); ctx.fill();
+        // aura de suporte pulsante
+        if(cat === 'support'){
+          const pl = 0.5 + 0.5*Math.sin(this.t*3 + p.x*0.05);
+          ctx.strokeStyle = b.color; ctx.globalAlpha = 0.14 + pl*0.12; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, 15 + pl*2.5, 0, Math.PI*2); ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+        // flutuação leve
+        const bob = cat === 'farm' ? 0 : Math.sin(this.t*2.4 + p.x*0.07 + p.y*0.05) * (cat === 'attack' ? 0.9 : 1.4);
+        ctx.save();
+        ctx.translate(p.x, p.y - 2 + bob);
+        if(cat === 'attack' && tw.aim != null && rec > 0){
+          // coice do disparo na direção oposta ao alvo
+          ctx.translate(-Math.cos(tw.aim) * rec * 2.6, -Math.sin(tw.aim) * rec * 1.4 + rec * 1.6);
+        }
+        // pulso de escala (recuo) no ataque ou respiração no suporte
+        const pulseK = cat === 'attack' ? 1 + rec * 0.09 : 1 + Math.sin(this.t*2.4 + p.x*0.07) * (cat === 'support' ? 0.035 : 0);
+        ctx.scale(pulseK, 2 - pulseK);
+        if(cat === 'attack' && b.proj === 'aura' && rec > 0) ctx.rotate(Math.sin(this.t*40) * 0.06 * rec);
+        drawTowerIcon(b, 0, 0, 1);
+        ctx.restore();
+        // clarão de disparo no cano
+        if(cat === 'attack' && rec > 0 && b.proj && b.proj !== 'aura' && tw.aim != null){
+          const fx0 = p.x + Math.cos(tw.aim) * 16;
+          const fy0 = p.y - 10 + Math.sin(tw.aim) * 12;
+          const s0 = 6 + rec * 9;
+          ctx.save();
+          ctx.translate(fx0, fy0);
+          ctx.rotate(this.t * 23 + p.x);
+          ctx.globalAlpha = Math.min(1, rec * 1.35);
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          for(let i=0;i<8;i++){
+            const rr = i % 2 ? s0 * 0.38 : s0;
+            const aa = i * Math.PI / 4;
+            if(i === 0) ctx.moveTo(Math.cos(aa)*rr, Math.sin(aa)*rr);
+            else ctx.lineTo(Math.cos(aa)*rr, Math.sin(aa)*rr);
+          }
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fff8dc';
+          ctx.beginPath(); ctx.arc(0, 0, s0*0.28, 0, Math.PI*2); ctx.fill();
+          ctx.restore();
+        }
+        // anel de onda para torres de aura
+        if(cat === 'attack' && b.proj === 'aura' && rec > 0){
+          ctx.save();
+          ctx.globalAlpha = rec * 0.65;
+          ctx.strokeStyle = b.color; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, 15 + (1 - rec)*9, 0, Math.PI*2); ctx.stroke();
+          ctx.restore();
+        }
+        // moeda girando na fazenda de renda periódica
+        if(cat === 'farm' && b.incomeRate){
+          const ck = ((tw.goldT || 0) % (b.every || 3)) / (b.every || 3);
+          if(ck > 0.45) drawCoin(p.x + 10, p.y - 17 - Math.sin(this.t*6 + p.x)*1.5, 2.4);
+        }
         for(let i=0;i<tw.level;i++){
           ctx.fillStyle = '#ffd166';
           ctx.fillRect(p.x - 8 + i*5, p.y - 25, 4, 3);
         }
-        if(tw.recoil > 0){
-          ctx.fillStyle = 'rgba(255,243,168,.8)';
-          ctx.fillRect(p.x + 8, p.y - 10, 4, 4);
-        }
       }
-
-      // inimigos
-      for(const e of this.enemies) this.drawEnemy(e);
 
       // projéteis
       for(const pr of this.projectiles){
+        const ang = Math.atan2(pr.ty - pr.y, pr.tx - pr.x);
         if(pr.kind === 'ball'){
+          ctx.save();
+          ctx.globalAlpha = 0.28; ctx.strokeStyle = pr.color; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(pr.x, pr.y); ctx.lineTo(pr.x - Math.cos(ang)*13, pr.y - Math.sin(ang)*13); ctx.stroke();
+          ctx.restore();
           ctx.fillStyle = '#1a1200';
           ctx.beginPath(); ctx.arc(pr.x, pr.y, 5, 0, Math.PI*2); ctx.fill();
           ctx.fillStyle = pr.color;
-          ctx.beginPath(); ctx.arc(pr.x-1, pr.y-1, 3, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(pr.x - 1, pr.y - 1, 3, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.65)';
+          ctx.beginPath(); ctx.arc(pr.x - 2, pr.y - 2, 1.1, 0, Math.PI*2); ctx.fill();
         } else if(pr.kind === 'ice'){
-          ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(this.t*8);
-          ctx.fillStyle = pr.color; ctx.fillRect(-4, -1.5, 8, 3); ctx.fillRect(-1.5, -4, 3, 8);
+          ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(this.t*8 + pr.x*0.05);
+          ctx.globalAlpha = 0.3; ctx.fillStyle = pr.color;
+          ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI*2); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = pr.color; ctx.fillRect(-5, -1.5, 10, 3); ctx.fillRect(-1.5, -5, 3, 10);
           ctx.fillStyle = '#e8fbff'; ctx.fillRect(-1, -1, 2, 2);
           ctx.restore();
         } else if(pr.kind === 'flame'){
+          const fl = 0.8 + 0.2*Math.sin(this.t*30 + pr.x);
           ctx.fillStyle = pr.color;
-          ctx.beginPath(); ctx.arc(pr.x, pr.y, 4, 0, Math.PI*2); ctx.fill();
-          ctx.fillStyle = '#ffe08a';
-          ctx.beginPath(); ctx.arc(pr.x, pr.y, 1.8, 0, Math.PI*2); ctx.fill();
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, 5*fl, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#ffb03b';
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, 3*fl, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#fff3c4';
+          ctx.beginPath(); ctx.arc(pr.x, pr.y, 1.4, 0, Math.PI*2); ctx.fill();
         } else {
-          const ang = Math.atan2(pr.ty-pr.y, pr.tx-pr.x);
-          ctx.strokeStyle = pr.crit ? '#ffe08a' : '#e8eeff'; ctx.lineWidth = pr.crit ? 2.6 : 2;
+          ctx.strokeStyle = pr.crit ? '#ffe08a' : '#e8eeff'; ctx.lineWidth = pr.crit ? 2.8 : 2;
           ctx.beginPath();
-          ctx.moveTo(pr.x, pr.y);
-          ctx.lineTo(pr.x - Math.cos(ang)*9, pr.y - Math.sin(ang)*9);
+          ctx.moveTo(pr.x - Math.cos(ang)*12, pr.y - Math.sin(ang)*12);
+          ctx.lineTo(pr.x, pr.y);
+          ctx.stroke();
+          ctx.strokeStyle = pr.color; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(pr.x - Math.cos(ang)*11 - Math.sin(ang)*2.4, pr.y - Math.sin(ang)*11 + Math.cos(ang)*2.4);
+          ctx.lineTo(pr.x - Math.cos(ang)*8, pr.y - Math.sin(ang)*8);
+          ctx.lineTo(pr.x - Math.cos(ang)*11 + Math.sin(ang)*2.4, pr.y - Math.sin(ang)*11 - Math.cos(ang)*2.4);
           ctx.stroke();
           ctx.fillStyle = pr.color;
-          ctx.fillRect(pr.x-1, pr.y-1, 2, 2);
+          ctx.fillRect(pr.x-1.5, pr.y-1.5, 3, 3);
         }
       }
 
@@ -1266,7 +1636,13 @@ function createPixelTD(meta){
       for(const f of this.fx){
         const k = 1 - Math.min(1, f.t/0.5);
         ctx.globalAlpha = Math.max(0, Math.min(1, f.t*2.4));
-        ctx.strokeStyle = f.color; ctx.lineWidth = 2;
+        if(f.blast){
+          const ga = ctx.globalAlpha;
+          ctx.fillStyle = f.color; ctx.globalAlpha = ga * 0.3;
+          ctx.beginPath(); ctx.arc(f.x, f.y, (f.r || 20) * (0.8 + k*0.3), 0, Math.PI*2); ctx.fill();
+          ctx.globalAlpha = ga;
+        }
+        ctx.strokeStyle = f.color; ctx.lineWidth = f.blast ? 2.5 : 2;
         ctx.beginPath(); ctx.arc(f.x, f.y, (f.r || 8) + k*14, 0, Math.PI*2); ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -1294,7 +1670,7 @@ function createPixelTD(meta){
         const tw2 = ctx.measureText(txt).width + 26;
         ctx.fillStyle = 'rgba(0,0,0,.62)';
         ctx.fillRect(W/2 - tw2/2, 188, tw2, 32);
-        ctx.fillStyle = this.wave % 5 === 0 ? '#ff6b6b' : '#ffd166';
+        ctx.fillStyle = this.wave % (this.diff ? this.diff.bossEvery : 5) === 0 ? '#ff6b6b' : (this.difficulty === 'extreme' ? '#ff9f3b' : '#ffd166');
         ctx.fillText(txt, W/2, 211);
         ctx.globalAlpha = 1; ctx.textAlign = 'left';
       }
@@ -1340,9 +1716,9 @@ function createPixelTD(meta){
       ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
       ctx.textAlign = 'center';
       ctx.fillStyle = '#ffd166'; ctx.font = 'bold 17px "Courier New", monospace';
-      ctx.fillText(fitText('TORRE DO TIÃO · QUARTEL-GENERAL', 404, 'bold 17px "Courier New", monospace'), W/2, 18);
+      ctx.fillText(fitText('TORRE DO TIÃO · QUARTEL-GENERAL', 560, 'bold 17px "Courier New", monospace'), W/2, 18);
       ctx.fillStyle = '#9fb2c8'; ctx.font = 'bold 8px "Courier New", monospace';
-      ctx.fillText(fitText('Escolha até 8 torres e defenda 5 mapas: 100 ondas, trocando de mapa a cada 20.', 404, 'bold 8px "Courier New", monospace'), W/2, 32);
+      ctx.fillText(fitText('Escolha até 8 entre ' + TOWERS.length + ' torres · NORMAL: 150 ondas (30 por mapa) · EXTREME: 100 ondas (20 por mapa) e muito mais difícil', 584, 'bold 8px "Courier New", monospace'), W/2, 32);
 
       const L = this.hubLayout();
       // abas
@@ -1357,15 +1733,32 @@ function createPixelTD(meta){
         ctx.font = 'bold 10px "Courier New", monospace';
         ctx.fillText(tb.tab === 'towers' ? 'TORRES (' + TOWERS.length + ')' : 'MAPAS (' + MAPS.length + ')', tb.x + tb.w/2, tb.y + 15);
       }
+      // seletor de dificuldade
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#9fb2c8'; ctx.font = 'bold 8px "Courier New", monospace';
+      ctx.fillText('DIFICULDADE', 200, 55);
+      for(const df of L.diffs){
+        const D = DIFFS[df.diff], act = this.difficulty === df.diff;
+        ctx.fillStyle = act ? (df.diff === 'extreme' ? 'rgba(255,92,122,.24)' : 'rgba(182,255,61,.18)') : 'rgba(255,255,255,.05)';
+        ctx.fillRect(df.x, df.y, df.w, df.h);
+        ctx.strokeStyle = act ? D.color : 'rgba(255,255,255,.16)';
+        ctx.lineWidth = act ? 2 : 1;
+        ctx.strokeRect(df.x+0.5, df.y+0.5, df.w-1, df.h-1);
+        ctx.fillStyle = act ? D.color : '#9fb2c8';
+        ctx.font = 'bold 9px "Courier New", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(D.name, df.x + df.w/2, df.y + 15);
+      }
       // botão começar
+      ctx.textAlign = 'center';
       const canStart = this.loadout.length > 0;
       const sb = L.start;
-      ctx.fillStyle = canStart ? 'rgba(182,255,61,.22)' : 'rgba(255,255,255,.05)';
+      ctx.fillStyle = canStart ? (this.difficulty === 'extreme' ? 'rgba(255,92,122,.20)' : 'rgba(182,255,61,.22)') : 'rgba(255,255,255,.05)';
       ctx.fillRect(sb.x, sb.y, sb.w, sb.h);
-      ctx.strokeStyle = canStart ? '#b6ff3d' : 'rgba(255,255,255,.2)';
+      ctx.strokeStyle = canStart ? (this.difficulty === 'extreme' ? '#ff5c7a' : '#b6ff3d') : 'rgba(255,255,255,.2)';
       ctx.lineWidth = 2;
       ctx.strokeRect(sb.x+1, sb.y+1, sb.w-2, sb.h-2);
-      ctx.fillStyle = canStart ? '#b6ff3d' : '#77809a';
+      ctx.fillStyle = canStart ? (this.difficulty === 'extreme' ? '#ffb3c2' : '#b6ff3d') : '#77809a';
       ctx.font = 'bold 11px "Courier New", monospace';
       ctx.fillText('▶ COMEÇAR PARTIDA', sb.x + sb.w/2, sb.y + 14);
       ctx.font = 'bold 7px "Courier New", monospace';
@@ -1464,6 +1857,7 @@ function createPixelTD(meta){
         ctx.fillText(fitText('No jogo: ESPAÇO onda · T 2x · A auto', 186, 'normal 7px "Courier New", monospace'), 535, 352);
       } else {
         // aba mapas: 5 miniaturas com caminhos diferentes
+        const wpm = this.diff.wavesPerMap;
         for(const c of L.mapCards){
           const m = MAPS[c.idx];
           ctx.fillStyle = 'rgba(255,255,255,.045)';
@@ -1479,7 +1873,7 @@ function createPixelTD(meta){
           ctx.fillRect(c.x + 6, c.y + 22, 124, 64);
           this.drawMiniMap(c.idx, c.x + 8, c.y + 24, 6);
           ctx.fillStyle = '#cfd7ff'; ctx.font = 'bold 8px "Courier New", monospace';
-          ctx.fillText('ONDAS ' + (c.idx*WAVES_PER_MAP + 1) + '–' + ((c.idx+1)*WAVES_PER_MAP), c.x + 138, c.y + 34);
+          ctx.fillText('ONDAS ' + (c.idx*wpm + 1) + '–' + Math.min(this.diff.totalWaves, (c.idx+1)*wpm), c.x + 138, c.y + 34);
           if(c.idx === 0){ ctx.fillStyle = '#b6ff3d'; ctx.fillText('PRÓXIMO MAPA', c.x + 138, c.y + 45); }
           ctx.fillStyle = '#9fb2c8'; ctx.font = 'normal 8px "Courier New", monospace';
           const lines = wrapLines(m.desc, c.w - 148, 'normal 8px "Courier New", monospace', 4);
@@ -1494,15 +1888,17 @@ function createPixelTD(meta){
         ctx.textAlign = 'left';
         ctx.fillStyle = '#ffd166'; ctx.font = 'bold 10px "Courier New", monospace';
         ctx.fillText('COMO FUNCIONA', hx + 10, hy + 17);
+        const D = this.diff;
         const tips = [
-          'A cada 20 ondas o mapa muda e TODAS as torres são reembolsadas',
+          D.name + ': ' + D.totalWaves + ' ondas · ' + D.wavesPerMap + ' por mapa · chefe a cada ' + D.bossEvery + ' ondas.',
+          'A cada ' + D.wavesPerMap + ' ondas o mapa muda e as torres são reembolsadas',
           'pelo valor investido. Reconstrua a defesa no novo caminho.',
-          'Chefes surgem a cada 5 ondas. O 5º mapa termina na onda 100.',
-          'No topo do jogo: botões 2x (velocidade) e AUTO (pula a espera',
-          'e inicia a próxima onda sozinho). Clique direito vende torre.'
+          D.key === 'extreme' ? 'EXTREME: 10 vidas, inimigos exclusivos e muito mais fortes!' : 'NORMAL: 20 vidas e progressão equilibrada pelos 5 mapas.',
+          'Topo: 2x (velocidade) e AUTO (inicia a próxima onda).',
+          'Direito vende torre · ESPAÇO inicia onda · T 2x · A auto'
         ];
         ctx.fillStyle = '#cfd7ff'; ctx.font = 'normal 8px "Courier New", monospace';
-        tips.forEach((ln, i) => ctx.fillText(fitText(ln, 288, 'normal 8px "Courier New", monospace'), hx + 10, hy + 32 + i*12));
+        tips.forEach((ln, i) => ctx.fillText(fitText(ln, 288, 'normal 8px "Courier New", monospace'), hx + 10, hy + 31 + i*11));
       }
       ctx.restore();
     },
@@ -1549,7 +1945,7 @@ function createPixelTD(meta){
       ctx.save();
       ctx.translate(x, y);
       ctx.globalAlpha = baseAlpha;
-      switch(e.type){
+      switch(e.visual || e.type){
         case 'slime':
           R(-10,-6,20,12,'#4f9e2e'); R(-7,-10,14,5,'#7fdc4f'); R(-8,-8,16,6,'#7fdc4f');
           R(-5,-5,3,3,'#0d1a08'); R(2,-5,3,3,'#0d1a08'); R(-7,-8,3,2,'#bfe8a0');
@@ -1665,6 +2061,18 @@ function createPixelTD(meta){
       }
       ctx.restore();
 
+      // aura dos inimigos exclusivos do EXTREME
+      if(e.aura){
+        const pulse = 0.5 + 0.5*Math.sin(this.t*6 + e.ph);
+        ctx.save();
+        ctx.strokeStyle = e.aura;
+        ctx.globalAlpha = 0.35 + pulse*0.35;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 5, e.r + 4 + pulse*2, (e.r + 4)*0.45, 0, 0, Math.PI*2);
+        ctx.stroke();
+        ctx.restore();
+      }
       // atordoado
       if(e.stunT > 0){
         ctx.fillStyle = '#ffe08a';
@@ -1698,7 +2106,8 @@ function createPixelTD(meta){
       ctx.textAlign = 'left';
       ctx.font = 'bold 9px "Courier New", monospace';
       ctx.fillStyle = this.map.theme.accent;
-      const mapLabel = 'MAPA ' + (this.mapIndex + 1) + '/' + MAPS.length + ' · ' + this.map.name.toUpperCase() + ' · ONDAS ' + (this.mapIndex*WAVES_PER_MAP + 1) + '–' + ((this.mapIndex+1)*WAVES_PER_MAP);
+      const mapLabel = 'MAPA ' + (this.mapIndex + 1) + '/' + MAPS.length + ' · ' + this.map.name.toUpperCase() + ' · ONDAS ' +
+        (this.mapIndex*this.wavesPerMap + 1) + '–' + Math.min(this.maxWave, (this.mapIndex+1)*this.wavesPerMap);
       ctx.fillText(fitText(mapLabel, 480, 'bold 9px "Courier New", monospace'), 12, 41);
       // botão AUTO (pular ondas automaticamente)
       const ar = this.autoRect;
@@ -1731,10 +2140,13 @@ function createPixelTD(meta){
       ctx.fillText(this.lives + '/' + this.maxLives, 132, 67);
       ctx.fillStyle = '#cfd7ff';
       ctx.fillText('ONDA ' + Math.max(1, this.wave) + '/' + this.maxWave, 240, 67);
+      ctx.fillStyle = this.diff.color;
+      ctx.font = 'bold 10px "Courier New", monospace';
+      ctx.fillText((this.difficulty === 'extreme' ? '☠ ' : '★ ') + this.diff.name, 350, 67);
       ctx.fillStyle = this.phase === 'prep' ? '#b6ff3d' : '#ff9f3b';
       ctx.font = 'bold 11px "Courier New", monospace';
       ctx.textAlign = 'right';
-      ctx.fillText(this.phase === 'prep' ? (this.autoSkip ? 'PREPARE-SE ' + Math.ceil(Math.max(0, this.prepT)) + 's' : 'PREPARE-SE') : 'EM BATALHA', W - 18, 67);
+      ctx.fillText(this.phase === 'prep' ? (this.autoSkip ? 'PREPARE-SE ' + Math.ceil(Math.max(0, this.prepT)) + 's' : 'PREPARE-SE') : 'EM BATALHA', W - 52, 67);
       ctx.textAlign = 'left';
       // barra de progresso da onda
       ctx.fillStyle = 'rgba(255,255,255,.08)';
@@ -1909,9 +2321,10 @@ function createPixelTD(meta){
       return false;
     },
     overText(){
+      const dname = this.diff ? this.diff.name : 'NORMAL';
       const result = this.victory
-        ? 'Você sobreviveu às <b>100 ondas</b>, passou pelos <b>5 mapas</b> e defendeu o reino'
-        : 'Você chegou à <b>onda ' + Math.max(1, this.wave) + '</b> no mapa <b>' + (this.mapIndex + 1) + ' (' + this.map.name + ')</b>';
+        ? 'Você sobreviveu às <b>' + this.maxWave + ' ondas</b> no <b>' + dname + '</b>, passou pelos <b>5 mapas</b> e defendeu o reino'
+        : 'Você chegou à <b>onda ' + Math.max(1, this.wave) + '</b> no mapa <b>' + (this.mapIndex + 1) + ' (' + this.map.name + ')</b> no <b>' + dname + '</b>';
       return result + ', eliminou <b>' + this.kills + '</b> inimigos, perdeu <b>' + this.leaks +
         '</b> invasores e fez <b>' + Math.floor(this.score) + ' pontos</b>.<br>Recorde: <b>' + (bests[this.id] || 0) + '</b>';
     }

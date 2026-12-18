@@ -85,7 +85,7 @@ const GAMES = [
    opts:{hudUnit:"pts", desc:"Estilo Moto X3M: 22 fases contra o relógio, com mapas grandes e fixos cheios de montanhas, depressões, rampas, loops, TNT, caixas, serras, espinhos, bolas de demolição e plataformas móveis. ↑ acelera, ↓ freia, ←/→ empinam sem limite no chão e giram no ar (mortal ou frontflip). Alinhe a bike antes de aterrissar: o piloto só capota quando encosta no chão. Cada mortal tira 0,5s do tempo; termine rápido para ganhar 3 estrelas, usar checkpoints e desbloquear a próxima fase.", over:"🚵 O Tião capotou na descida!"}},
 
   {id:28, title:"Torre do Tião", cat:"Estratégia", emoji:"🏰", g:"linear-gradient(135deg,#123d2a,#b6ff3d)", players:"—", rating:5, tag:"NOVO", engine:"pixeltd",
-   opts:{hudUnit:"pts", desc:"Tower defense em pixel art com hub antes da partida: escolha até 8 entre 42 torres (ataque, fazendas de ouro e suportes). Defenda 5 mapas com caminhos diferentes: são 100 ondas e o mapa muda a cada 20. Chefes a cada 5 ondas, inimigos cada vez mais fortes, botões de 2x e auto-ondas, e clique direito vende a torre.", over:"🧟 Os zumbis tomaram o reino!"}}
+   opts:{hudUnit:"pts", desc:"Tower defense em pixel art em alta resolução com hub antes da partida: escolha até 8 entre 92 torres (ataque, fazendas de ouro e suportes). São 5 mapas com caminhos diferentes e duas dificuldades: no Normal são 150 ondas (30 por mapa, chefes a cada 5); no Extreme são 100 ondas (20 por mapa) com inimigos exclusivos, mais fortes, rápidos e numerosos, chefes a cada 4 e só 10 vidas. Botões de 2x e auto-ondas, clique direito vende a torre.", over:"🧟 Os zumbis tomaram o reino!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */
@@ -295,6 +295,10 @@ function launchGame(id){
   game.engine = meta.engine;
   game.gameId = meta.id;
   activeGame = game;
+  // Jogos com resScale (ex.: pixel art) desenham num canvas com mais pixels reais; W/H continuam 640x400 lógicos.
+  const rs = game.resScale || 1;
+  const nw = Math.round(W * rs), nh = Math.round(H * rs);
+  if(cv.width !== nw || cv.height !== nh){ cv.width = nw; cv.height = nh; }
   game.init();
   showPlay();
   sideTitle.textContent = meta.emoji + ' ' + meta.title;
@@ -349,9 +353,10 @@ function loop(now){
     if(activeGame && activeGame.running) activeGame.update(dt);
     if(activeGame){
       // estado limpo a cada frame: um erro de um jogo nunca contamina o próximo
+      const rs = activeGame.resScale || 1;
       ctx.save();
       try{
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.setTransform(rs, 0, 0, rs, 0, 0);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = 'source-over';
         ctx.shadowBlur = 0;
@@ -363,7 +368,13 @@ function loop(now){
       } finally {
         ctx.restore();
       }
-      drawSkinBadge();
+      ctx.save();
+      try{
+        ctx.setTransform(rs, 0, 0, rs, 0, 0);
+        drawSkinBadge();
+      } finally {
+        ctx.restore();
+      }
     }
   }catch(err){
     console.error('Erro no jogo:', err);
@@ -376,8 +387,8 @@ function loop(now){
 function toCanvas(e){
   const r = cv.getBoundingClientRect();
   return {
-    x: (e.clientX - r.left) * cv.width / r.width,
-    y: (e.clientY - r.top) * cv.height / r.height
+    x: (e.clientX - r.left) * W / r.width,
+    y: (e.clientY - r.top) * H / r.height
   };
 }
 cv.addEventListener('pointerdown', function(e){
