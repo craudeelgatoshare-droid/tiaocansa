@@ -91,7 +91,10 @@ const GAMES = [
    opts:{hudUnit:"pts", desc:"Bubble shooter com mira, ricochete e combos: estoure grupos de 3 ou mais bolhas da mesma cor e derrube os cachos que ficarem soltos. A cada poucos tiros o teto desce, os níveis trazem mais cores e uma bolha especial limpa uma área enorme. Toque ou clique para mirar e atirar.", over:"🫧 As bolhas passaram do limite!"}},
 
   {id:30, title:"Golfe do Tião", cat:"Esporte", emoji:"⛳", g:"linear-gradient(135deg,#1d5c33,#b6ff3d)", players:"—", rating:5, tag:"NOVO", engine:"golf",
-   opts:{hudUnit:"pts", desc:"Mini golfe de 18 buracos desenhados à mão, com física de verdade: a areia freia a bola, a água cobra uma tacada extra, paredes e moinhos ricocheteiam e bumpers dão um empurrão pinball. A linha pontilhada simula a tacada real, mostrando o alcance conforme a força. Arraste para mirar e medir a força, solte para tacar. Faça birdies, eagles e hole-in-one para terminar a rodada abaixo do par.", over:"⛳ Rodada encerrada!"}}
+   opts:{hudUnit:"pts", desc:"Mini golfe de 18 buracos desenhados à mão, com física de verdade: a areia freia a bola, a água cobra uma tacada extra, paredes e moinhos ricocheteiam e bumpers dão um empurrão pinball. A linha pontilhada simula a tacada real, mostrando o alcance conforme a força. Arraste para mirar e medir a força, solte para tacar. Faça birdies, eagles e hole-in-one para terminar a rodada abaixo do par.", over:"⛳ Rodada encerrada!"}},
+
+  {id:31, title:"Cripta do Tião", cat:"Roguelike", emoji:"⚔️", g:"linear-gradient(135deg,#1f1147,#e94f37)", players:"—", rating:5, tag:"NOVO", engine:"crypt",
+   opts:{hudUnit:"pts", desc:"Roguelike de arena em 8 ondas: enfrenta slimes, morcegos, esqueletos, cultistas e golems, com os chefes Rei Esqueleto (onda 4) e Devorador da Cripta (onda 8). O tiro é automático no inimigo mais próximo: mova com WASD/setas/joystick e use o dash com Espaço/Shift. Ao fim de cada onda você escolhe 1 entre 3 melhorias (só uma!) de raridade comum, rara ou épica, com sinergias entre si e sorte ponderada com pity. 5 corações.", over:"💀 A cripta te devorou!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */
@@ -161,7 +164,7 @@ const COIN_MUL = {
   9:2.00, 10:2.20, 11:1.45, 12:2.40, 13:2.40, 14:2.20, 15:1.60,
   16:1.35, 17:1.80, 18:2.40, 19:1.40, 20:1.40,
   21:1.55, 22:1.65, 23:1.50, 24:2.10, 25:0.42,
-  26:1.35, 27:0.48, 28:1.45, 29:1.35, 30:1.30
+  26:1.35, 27:0.48, 28:1.45, 29:1.35, 30:1.30, 31:1.30
 };
 
 function calculateCoins(game){

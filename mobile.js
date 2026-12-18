@@ -55,6 +55,7 @@
     pixeltd:  { show:false },
     bubble:   { show:false },
     golf:     { show:false },
+    crypt:    { pad:'xy', analog:true, secondary:{key:'ShiftLeft', label:'DASH'} },
     fishing:  { pad:'x', analog:true, primary:{key:'Space', label:'PUXAR'} },
     catch:    { pad:'xy', analog:true },
     mines:    { show:false },

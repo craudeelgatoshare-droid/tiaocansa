@@ -1005,4 +1005,51 @@ GAME_ART[30] = artSVG(30, '#123a22', '#2f8f4e', '#c8ff9a', `
   <text x="24" y="40" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#e8ffc0">GOLFE DO TIÃO</text>
 `);
 
+/* 31 — Cripta do Tião */
+GAME_ART[31] = artSVG(31, '#1c0e3d', '#5c1a33', '#ff9f43', `
+  <path d="M58 150 L58 82 Q150 6 242 82 L242 150Z" fill="#150a2b" stroke="#3d2468" stroke-width="4"/>
+  <path d="M86 150 L86 92 Q150 40 214 92 L214 150Z" fill="#0b0617" stroke="#281548" stroke-width="3"/>
+  <path d="M112 150 L112 108 Q150 80 188 108 L188 150Z" fill="#1d0f3a"/>
+  <g stroke="#a67bff" stroke-width="2" fill="none" opacity=".55">
+    <circle cx="150" cy="156" r="44" stroke-dasharray="6 6"/>
+    <path d="M150 128 L160 152 L138 152 Z"/>
+  </g>
+  <g fill="#ffd166">
+    <circle cx="136" cy="108" r="4"/><circle cx="164" cy="108" r="4"/>
+  </g>
+  <g fill="#ff9f43" opacity=".85">
+    <path d="M60 78 q-6 -10 2 -16 q2 8 8 10 q-2 6 -10 6Z"/>
+    <path d="M240 78 q6 -10 -2 -16 q-2 8 -8 10 q2 6 10 6Z"/>
+  </g>
+  <circle cx="150" cy="150" r="66" fill="url(#gl31)" opacity=".5"/>
+  ${artMascot(118, 78, 1.0, {cap:null})}
+  <g transform="translate(286 92) rotate(14)" stroke="#0b0617" stroke-width="2">
+    <rect x="-22" y="-30" width="44" height="62" rx="6" fill="#142b50"/>
+    <rect x="-22" y="-30" width="44" height="62" rx="6" fill="none" stroke="#4fb8ff" stroke-width="2.2"/>
+    <path d="M-12 -12 l5 6 l6 -8 l9 10 l-4 6 l-6 -2 l-6 8 l-6 -4Z" fill="#ffe08a" stroke="none"/>
+    <rect x="-10" y="16" width="20" height="4" rx="2" fill="#4fb8ff" stroke="none"/>
+  </g>
+  <g transform="translate(252 116) rotate(-8)" stroke="#0b0617" stroke-width="2">
+    <rect x="-22" y="-30" width="44" height="62" rx="6" fill="#3b1f5c"/>
+    <rect x="-22" y="-30" width="44" height="62" rx="6" fill="none" stroke="#ffb347" stroke-width="2.2"/>
+    <path d="M-11 12 l4 -22 l7 12 l7 -12 l4 22Z" fill="#ffd166" stroke="none"/>
+    <rect x="-10" y="19" width="20" height="4" rx="2" fill="#ffb347" stroke="none"/>
+  </g>
+  <g transform="translate(300 128) rotate(34)" stroke="#0b0617" stroke-width="2" opacity=".9">
+    <rect x="-20" y="-28" width="40" height="56" rx="6" fill="#201c3a"/>
+    <rect x="-20" y="-28" width="40" height="56" rx="6" fill="none" stroke="#b3c0d6" stroke-width="2.2"/>
+    <circle cx="0" cy="-4" r="9" fill="none" stroke="#b3c0d6" stroke-width="2.4"/>
+  </g>
+  <g transform="translate(44 128)">
+    <ellipse cx="0" cy="6" rx="18" ry="11" fill="#7bd66b" stroke="#0e1f10" stroke-width="2"/>
+    <circle cx="-6" cy="2" r="2.2" fill="#14301a" stroke="none"/><circle cx="6" cy="2" r="2.2" fill="#14301a" stroke="none"/>
+  </g>
+  <g transform="translate(230 56)" stroke="#1e1038" stroke-width="1.8">
+    <path d="M0 2 Q-12 -8 -20 0 Q-10 2 -4 8Z" fill="#7c56c9"/>
+    <path d="M0 2 Q12 -8 20 0 Q10 2 4 8Z" fill="#7c56c9"/>
+    <ellipse cx="0" cy="4" rx="5" ry="7" fill="#b58cff"/>
+  </g>
+  <text x="24" y="26" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#ffe9a8">CRIPTA DO TIÃO</text>
+`);
+
 window.GAME_ART = GAME_ART;
