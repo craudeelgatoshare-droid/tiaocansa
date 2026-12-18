@@ -94,7 +94,7 @@ const GAMES = [
    opts:{hudUnit:"pts", desc:"Mini golfe de 18 buracos desenhados à mão, com física de verdade: a areia freia a bola, a água cobra uma tacada extra, paredes e moinhos ricocheteiam e bumpers dão um empurrão pinball. A linha pontilhada simula a tacada real, mostrando o alcance conforme a força. Arraste para mirar e medir a força, solte para tacar. Faça birdies, eagles e hole-in-one para terminar a rodada abaixo do par.", over:"⛳ Rodada encerrada!"}},
 
   {id:31, title:"Cripta do Tião", cat:"Roguelike", emoji:"⚔️", g:"linear-gradient(135deg,#1f1147,#e94f37)", players:"—", rating:5, tag:"NOVO", engine:"crypt",
-   opts:{hudUnit:"pts", desc:"Roguelike de arena em 8 ondas: enfrenta slimes, morcegos, esqueletos, cultistas e golems, com os chefes Rei Esqueleto (onda 4) e Devorador da Cripta (onda 8). O tiro é automático no inimigo mais próximo: mova com WASD/setas/joystick e use o dash com Espaço/Shift. Ao fim de cada onda você escolhe 1 entre 3 melhorias (só uma!) de raridade comum, rara ou épica, com sinergias entre si e sorte ponderada com pity. 5 corações.", over:"💀 A cripta te devorou!"}}
+   opts:{hudUnit:"pts", desc:"Roguelike de arena em 8 ondas: enfrenta slimes, morcegos, esqueletos, cultistas e golems, com os chefes Rei Esqueleto (onda 4) e Devorador da Cripta (onda 8). O tiro é automático no inimigo mais próximo: mova com WASD/setas/joystick e use o dash com Espaço/Shift. Ao fim de cada onda você escolhe 1 entre 3 melhorias (só uma!) de raridade comum, rara, épica, lendária ou mítica (lendárias e míticas são bem raras!), com 16 melhorias, sinergias entre si e sorte ponderada com pity. 8 corações.", over:"💀 A cripta te devorou!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */

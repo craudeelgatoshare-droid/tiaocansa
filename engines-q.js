@@ -3,8 +3,10 @@
    8 ondas com chefes na 4 (Rei Esqueleto) e na 8 (Devorador).
    Tiro automático no inimigo mais próximo, dash com
    Espaço/Shift e, ao fim de cada onda, uma escolha entre
-   3 melhorias (só uma!) com raridades, sinergias e sorte
-   ponderada com pity. Movimento WASD/setas/TiaoPad.
+   3 melhorias (só uma!) com raridades (comum, rara, épica,
+   lendária e mítica — as duas últimas bem raras), sinergias
+   e sorte ponderada com pity. 8 corações iniciais.
+   Movimento WASD/setas/TiaoPad.
    ========================================================= */
 
 function createCrypt(meta){
@@ -105,7 +107,9 @@ function createCrypt(meta){
                 adds:['cultist','bat'], summon:4, seq:['spiral','fan','charge','ring','summon'] }
   };
 
-  /* ---------- melhorias (pool de 12) ---------- */
+  /* ---------- melhorias (pool de 16) ---------- */
+  const BASE_HP = 8;
+  const STORM_EVERY = 4, STORM_MULT = 1.5;
   const dmgM = lv => 1 + 0.25 * lv;
   const cadM = lv => 1 + 0.16 * lv;
   const spdPx = lv => Math.round(150 * (1 + 0.12 * lv));
@@ -113,9 +117,11 @@ function createCrypt(meta){
   const BOOM_PCT = [0, 55, 80, 105], BOOM_RAD = [0, 42, 48, 54], HEAL_EVERY = [0, 14, 9, 5];
 
   const RAR = {
-    comum: { w:58, label:'COMUM', color:'#b3c0d6', bg1:'#201c3a', bg2:'#121026' },
-    rara:  { w:34, label:'RARA',  color:'#4fb8ff', bg1:'#142b50', bg2:'#0c1732' },
-    epica: { w:8,  label:'ÉPICA', color:'#ffb347', bg1:'#3b1f5c', bg2:'#1c0d33' }
+    comum:    { w:58,   label:'COMUM',    color:'#b3c0d6', bg1:'#201c3a', bg2:'#121026' },
+    rara:     { w:34,   label:'RARA',     color:'#4fb8ff', bg1:'#142b50', bg2:'#0c1732' },
+    epica:    { w:8,    label:'ÉPICA',    color:'#ffb347', bg1:'#3b1f5c', bg2:'#1c0d33' },
+    lendaria: { w:1.4,  label:'LENDÁRIA', color:'#ffe14a', bg1:'#553a08', bg2:'#231702' },
+    mitica:   { w:0.35, label:'MÍTICA',   color:'#ff5ad1', bg1:'#4d0b47', bg2:'#1e041c' }
   };
 
   const UPGRADES = [
@@ -126,7 +132,7 @@ function createCrypt(meta){
     { id:'speed', name:'BOTAS LEVES', icon:'👟', rarity:'comum', max:4, tags:['mobilidade'],
       lines: lv => ['Velocidade ' + spdPx(lv) + ' → ' + spdPx(lv + 1) + ' px/s', 'Movimento mais ágil'] },
     { id:'life', name:'CORAÇÃO EXTRA', icon:'❤️', rarity:'comum', max:3, tags:['vitalidade'],
-      lines: lv => ['Corações ' + (5 + lv) + ' → ' + (6 + lv) + ' (cura 1)', 'Mais fôlego na arena'] },
+      lines: lv => ['Corações ' + (BASE_HP + lv) + ' → ' + (BASE_HP + lv + 1) + ' (cura 1)', 'Mais fôlego na arena'] },
     { id:'pierce', name:'PONTA PERFURANTE', icon:'📌', rarity:'comum', max:3, tags:['lamina'],
       lines: lv => ['Perfuração ' + lv + ' → ' + (lv + 1) + ' inimigo', 'Atravessa a fileira'] },
     { id:'multi', name:'LÂMINA DUPLA', icon:'✂️', rarity:'rara', max:3, tags:['lamina','dano'],
@@ -142,7 +148,17 @@ function createCrypt(meta){
     { id:'dash', name:'PASSO FANTASMA', icon:'👻', rarity:'epica', max:2, tags:['mobilidade','arcano'],
       lines: lv => ['Recarga do dash', fmtS(dashS(lv)) + ' → ' + fmtS(dashS(lv + 1))] },
     { id:'heal', name:'PRESAS VAMPÍRICAS', icon:'🧛', rarity:'epica', max:3, tags:['vitalidade','arcano'],
-      lines: lv => ['Cura 1 coração a cada', HEAL_EVERY[lv < 1 ? 1 : lv] + ' → ' + HEAL_EVERY[lv + 1] + ' abates'] }
+      lines: lv => ['Cura 1 coração a cada', HEAL_EVERY[lv < 1 ? 1 : lv] + ' → ' + HEAL_EVERY[lv + 1] + ' abates'] },
+    /* --- LENDÁRIAS (raras) --- */
+    { id:'phoenix', name:'PENAS DA FÊNIX', icon:'🔥', rarity:'lendaria', max:1, tags:['vitalidade','arcano'],
+      lines: () => ['Renasce 1 vez com metade dos corações', 'Invulnerável por 2,5s'] },
+    { id:'storm', name:'FÚRIA DOS TROVÕES', icon:'⚡', rarity:'lendaria', max:1, tags:['lamina','dano','cadencia'],
+      lines: () => ['A cada 4 tiros: rajada de 3 lâminas', 'Dano ×1,5 e perfura tudo'] },
+    /* --- MÍTICAS (raríssimas) --- */
+    { id:'warp', name:'TEMPO QUEBRADO', icon:'⏳', rarity:'mitica', max:1, tags:['arcano','mobilidade'],
+      lines: () => ['Inimigos e projéteis 30% mais lentos', 'Você não fica mais lento'] },
+    { id:'crown', name:'COROA DO DEVORADOR', icon:'👑', rarity:'mitica', max:1, tags:['arcano','dano','vitalidade'],
+      lines: () => ['Abates explodem (105%) e curam 1 a cada 4 abates', '+2 corações'] }
   ];
 
   /* cartas de tesouro: só entram se o pool acabar (evita oferta morta) */
@@ -170,15 +186,16 @@ function createCrypt(meta){
       this.state = 'play';
       this.p = { x: W / 2, y: (AY0 + AY1) / 2 + 12, vx: 0, vy: 0, face: 1 };
       this.inX = 0; this.inY = 0; this.moving = false; this.held = {};
-      this.maxHp = 5; this.hp = 5; this.invuln = 1.6;
+      this.maxHp = BASE_HP; this.hp = BASE_HP; this.invuln = 1.6;
       this.dmg = 10; this.fireInt = 0.42; this.fireCd = 0.35; this.speed = 150;
       this.count = 1; this.pierce = 0; this.crit = 0; this.orbit = 0; this.orbitA = 0;
       this.boomLv = 0; this.dashCdMax = 1.25; this.dashCd = 0; this.dashT = 0; this.dashDx = 1; this.dashDy = 0;
       this.healEvery = 0; this.healN = 0;
       this.shieldMax = 0; this.shield = 0; this.shieldT = 0; this.shieldRecharge = 20;
+      this.rebornUsed = false; this.foeSlow = 1; this.shotN = 0;
       this.lv = {}; UPGRADES.forEach(u => { this.lv[u.id] = 0; });
       this.taken = []; this.tagCount = {};
-      this.pity = 0; this.offers = null; this.sel = 1; this.rewardT = 0; this.picked = null;
+      this.pity = 0; this.pityHi = 0; this.offers = null; this.sel = 1; this.rewardT = 0; this.picked = null;
       this.enemies = []; this.bullets = []; this.ebullets = []; this.parts = []; this.texts = []; this.booms = [];
       this.nextId = 1; this.kills = 0; this.waveKills = 0; this.wave = 0;
       this.hitFlash = 0; this.shake = 0; this.muzzle = 0; this.muzzleA = 0;
@@ -328,7 +345,7 @@ function createCrypt(meta){
     /* ================= MELHORIAS ================= */
     recalcStats(){
       const L = this.lv;
-      this.maxHp = 5 + (L.life || 0);
+      this.maxHp = BASE_HP + (L.life || 0) + (L.crown ? 2 : 0);
       this.dmg = 10 * dmgM(L.dmg || 0);
       this.fireInt = 0.42 / cadM(L.rate || 0);
       this.speed = spdPx(L.speed || 0);
@@ -336,11 +353,14 @@ function createCrypt(meta){
       this.pierce = L.pierce || 0;
       this.crit = 0.12 * (L.crit || 0);
       this.orbit = L.orbit || 0;
-      this.boomLv = L.boom || 0;
+      // Coroa do Devorador (mítica): todo abate explode (105%) e cura a cada 4 abates
+      this.boomLv = L.crown ? Math.max(L.boom || 0, 3) : (L.boom || 0);
       this.dashCdMax = dashS(L.dash || 0);
-      this.healEvery = HEAL_EVERY[L.heal || 0];
+      this.healEvery = L.crown ? Math.min(L.heal ? HEAL_EVERY[L.heal] : 4, 4) : HEAL_EVERY[L.heal || 0];
       this.shieldMax = L.guard || 0;
       this.shieldRecharge = (L.guard || 0) >= 2 ? 13 : 20;
+      // Tempo Quebrado (mítica): inimigos e projéteis 30% mais lentos
+      this.foeSlow = L.warp ? 0.7 : 1;
       if(this.hp > this.maxHp) this.hp = this.maxHp;
       if(this.shield > this.shieldMax) this.shield = this.shieldMax;
     },
@@ -355,13 +375,14 @@ function createCrypt(meta){
       return { id: up.id, up, name: up.name, icon: up.icon, rarity: up.rarity, tags: up.tags, max: up.max, lv, syn, lines, maxed: false };
     },
 
-    /* sorteia 3 cartas distintas: pesos por raridade + onda + pity + sinergia ×2 */
+    /* sorteia 3 cartas distintas: pesos por raridade + onda + pity + sinergia ×2
+       lendária e mítica são raras: peso baixo + pityHi sobe a cada oferta sem elas */
     rollOffers(n){
       const wave = this.wave;
       const pool = UPGRADES.filter(u => (this.lv[u.id] || 0) < u.max);
       const out = [];
       const used = new Set();
-      let anyRarePlus = false;
+      let anyRarePlus = false, anyHi = false;
       while(out.length < n && used.size < pool.length){
         const cand = [];
         let total = 0;
@@ -370,6 +391,8 @@ function createCrypt(meta){
           let w = RAR[u.rarity].w;
           if(u.rarity === 'rara') w += wave * 1.1 + this.pity * 1.5;
           else if(u.rarity === 'epica') w += wave * 0.5 + this.pity * 0.8;
+          else if(u.rarity === 'lendaria') w += wave * 0.22 + this.pityHi * 1.0;
+          else if(u.rarity === 'mitica') w += wave * 0.08 + this.pityHi * 0.35;
           const syn = u.tags.some(t => (this.tagCount[t] || 0) > 0);
           if(syn) w *= 2;
           cand.push({ u, w, syn });
@@ -382,6 +405,7 @@ function createCrypt(meta){
         used.add(pick.u.id);
         out.push(this.makeCard(pick.u));
         if(pick.u.rarity !== 'comum') anyRarePlus = true;
+        if(pick.u.rarity === 'lendaria' || pick.u.rarity === 'mitica') anyHi = true;
       }
       if(out.length < n){
         for(const fb of FALLBACKS){
@@ -396,6 +420,8 @@ function createCrypt(meta){
       }
       // pity: cada oferta sem rara/épica aumenta a chance da próxima
       if(anyRarePlus) this.pity = 0; else this.pity++;
+      // pityHi: cada oferta sem lendária/mítica aumenta a chance da próxima
+      if(anyHi) this.pityHi = 0; else this.pityHi++;
       return out;
     },
 
@@ -424,8 +450,8 @@ function createCrypt(meta){
         for(const tg of up.tags) this.tagCount[tg] = (this.tagCount[tg] || 0) + 1;
         const prevMax = this.maxHp, prevShieldMax = this.shieldMax;
         this.recalcStats();
-        if(up.id === 'life' && this.maxHp > prevMax) this.hp = Math.min(this.maxHp, this.hp + 1);
-        if(up.id === 'guard' && this.shieldMax > prevShieldMax){ this.shield = this.shieldMax; this.shieldT = 0; }
+        if(this.maxHp > prevMax) this.hp = Math.min(this.maxHp, this.hp + (this.maxHp - prevMax));
+        if(this.shieldMax > prevShieldMax){ this.shield = this.shieldMax; this.shieldT = 0; }
         if(up.id === 'dash') this.dashCd = Math.min(this.dashCd, this.dashCdMax);
       }
       this.score += 25; hudUpdate();
@@ -577,8 +603,9 @@ function createCrypt(meta){
         }
       }
 
-      // ----- inimigos -----
-      for(const e of this.enemies) this.updateEnemy(e, dt);
+      // ----- inimigos (Tempo Quebrado deixa tudo 30% mais lento) -----
+      const edt = dt * this.foeSlow;
+      for(const e of this.enemies) this.updateEnemy(e, edt);
       this.separateEnemies();
 
       // ----- dano de contato -----
@@ -595,7 +622,7 @@ function createCrypt(meta){
 
       this.updateBullets(dt);
       if(this.state !== 'play') return;
-      this.updateEBullets(dt);
+      this.updateEBullets(edt);
       if(this.state !== 'play') return;
 
       // ----- efeitos -----
@@ -642,6 +669,27 @@ function createCrypt(meta){
     fire(tgt){
       const p = this.p;
       const base = Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x);
+      this.shotN++;
+      // Fúria dos Trovões (lendária): cada 4º tiro vira rajada tripla que perfura tudo
+      if(this.lv.storm && this.shotN % STORM_EVERY === 0){
+        for(let i = -1; i <= 1; i++){
+          const a = base + i * 0.26;
+          const crit = Math.random() < this.crit;
+          this.bullets.push({
+            x: p.x + Math.cos(a) * 14, y: p.y - 2 + Math.sin(a) * 14,
+            vx: Math.cos(a) * PROJ_SPD * 1.1, vy: Math.sin(a) * PROJ_SPD * 1.1,
+            r: crit ? 6 : 5.2, dmg: this.dmg * STORM_MULT * (crit ? 2 : 1), crit,
+            pierceLeft: 99, life: 1.4, hitIds: {}, storm: true,
+            col: crit ? '#fff7c2' : '#ffd84a', w: crit ? 5.6 : 4.6, rad: crit ? 3.6 : 3
+          });
+        }
+        this.muzzle = 0.09; this.muzzleA = base;
+        const mx = p.x + Math.cos(base) * 16, my = p.y - 2 + Math.sin(base) * 16;
+        this.ring(mx, my, 18, '#ffe14a', 0.22);
+        this.burst(mx, my, '#ffe14a', 7, 85, { angle: base, spread: 0.55 });
+        this.shake = Math.max(this.shake, 0.06);
+        return;
+      }
       const n = this.count, mid = (n - 1) / 2;
       for(let i = 0; i < n; i++){
         const a = base + (i - mid) * 0.2 + rand(-0.018, 0.018);
@@ -690,7 +738,25 @@ function createCrypt(meta){
       p.vx = Math.cos(a) * 190; p.vy = Math.sin(a) * 190;
       this.burst(p.x, p.y, '#ff4f6d', 14, 150);
       this.addText(p.x, p.y - 30, '-' + n + ' ❤', '#ff6b81', 12);
-      if(this.hp <= 0) this.die();
+      if(this.hp <= 0) this.reviveOrDie();
+    },
+
+    /* Penas da Fênix (lendária): renasce 1 vez com metade dos corações */
+    reviveOrDie(){
+      if(this.lv.phoenix && !this.rebornUsed){
+        this.rebornUsed = true;
+        this.hp = Math.max(1, Math.ceil(this.maxHp / 2));
+        this.invuln = 2.5;
+        this.shield = this.shieldMax; this.shieldT = 0;
+        this.ebullets = [];
+        this.hitFlash = 0.3; this.shake = Math.max(this.shake, 0.4);
+        this.addText(this.p.x, this.p.y - 34, '🔥 FÊNIX!', '#ffb347', 15);
+        this.ring(this.p.x, this.p.y, 124, '#ffb347', 0.55);
+        this.ring(this.p.x, this.p.y, 62, '#ffe14a', 0.42);
+        this.burst(this.p.x, this.p.y, '#ffb347', 32, 230);
+        return;
+      }
+      this.die();
     },
 
     die(){
@@ -1437,11 +1503,11 @@ function createCrypt(meta){
       ctx.lineCap = 'round';
       for(const b of this.bullets){
         const tx = b.x - b.vx * 0.028, ty = b.y - b.vy * 0.028;
-        ctx.strokeStyle = b.crit ? '#fff2a8' : '#ffe08a';
-        ctx.lineWidth = b.crit ? 4.5 : 3.2;
+        ctx.strokeStyle = b.col || (b.crit ? '#fff2a8' : '#ffe08a');
+        ctx.lineWidth = b.w || (b.crit ? 4.5 : 3.2);
         ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(tx, ty); ctx.stroke();
-        ctx.fillStyle = '#fffbe8';
-        dot(b.x, b.y, b.crit ? 3 : 2.2);
+        ctx.fillStyle = b.storm ? '#fffbe0' : '#fffbe8';
+        dot(b.x, b.y, b.rad || (b.crit ? 3 : 2.2));
       }
       ctx.restore();
       // 7) projeteis inimigos
@@ -1934,11 +2000,33 @@ function createCrypt(meta){
       ctx.stroke();
       ctx.globalAlpha = 1;
 
+      // brilho extra para lendária/mítica (borda tracejada pulsante + estrelas)
+      if(card.rarity === 'lendaria' || card.rarity === 'mitica'){
+        ctx.save();
+        rr(x + 4.5, y + 4.5, w - 9, h - 9, 9);
+        ctx.strokeStyle = R.color;
+        ctx.globalAlpha = 0.3 + 0.25 * Math.sin(this.rewardT * 5 + idx * 1.7);
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([5, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = R.color;
+        for(let k = 0; k < 5; k++){
+          const sx = x + 16 + ((k * 53 + idx * 31) % (w - 32));
+          const sy = y + 36 + ((k * 67 + 19) % (h - 72));
+          const tw = 0.35 + 0.45 * Math.abs(Math.sin(this.rewardT * 3.2 + k * 1.9 + idx));
+          ctx.globalAlpha = tw * 0.6;
+          diamondPath(sx, sy, 2 + tw * 1.4); ctx.fill();
+        }
+        ctx.restore();
+      }
+
       ctx.textAlign = 'center';
       // raridade
       ctx.font = 'bold 9px ' + FONT;
       ctx.fillStyle = R.color;
-      ctx.fillText(R.label, cx, y + 18);
+      const hi = card.rarity === 'lendaria' || card.rarity === 'mitica';
+      ctx.fillText(hi ? '✦ ' + R.label + ' ✦' : R.label, cx, y + 18);
       ctx.strokeStyle = R.color; ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x + 18, y + 25); ctx.lineTo(x + w - 18, y + 25); ctx.stroke();
       ctx.globalAlpha = 1;
@@ -2076,8 +2164,10 @@ function createCrypt(meta){
         ctx.fillText('ONDA ' + this.wave + ' DE ' + WAVES.length + ' · ABATES ' + this.kills, bx + 2, 40);
       }
 
-      // coracoes (direita)
-      const maxHp = this.maxHp, gap = 15;
+      // coracoes (direita) — adapta o espacamento quando ha muitos coracoes
+      const maxHp = this.maxHp;
+      const gap = maxHp > 1 ? Math.min(15, 176 / (maxHp - 1)) : 15;
+      const hs = gap < 14.5 ? 5.2 : 6;
       const hx0 = 624 - (maxHp - 1) * gap;
       for(let i = 0; i < maxHp; i++){
         const hx = hx0 + i * gap, hy = 15;
@@ -2085,7 +2175,7 @@ function createCrypt(meta){
         const beat = alive && this.hp === 1 ? 1 + 0.1 * Math.sin(this.t * 9) : 1;
         ctx.save();
         ctx.translate(hx, hy); ctx.scale(beat, beat);
-        heartPath(0, 0, 6);
+        heartPath(0, 0, hs);
         if(alive){
           ctx.fillStyle = this.hp <= 2 ? '#ff3b5c' : '#ff5e7a'; ctx.fill();
           ctx.strokeStyle = '#3a0c1c'; ctx.lineWidth = 1.4; ctx.stroke();
