@@ -91,7 +91,7 @@ const GAMES = [
    opts:{hudUnit:"pts", desc:"Bubble shooter com mira, ricochete e combos: estoure grupos de 3 ou mais bolhas da mesma cor e derrube os cachos que ficarem soltos. A cada poucos tiros o teto desce, os níveis trazem mais cores e uma bolha especial limpa uma área enorme. Toque ou clique para mirar e atirar.", over:"🫧 As bolhas passaram do limite!"}},
 
   {id:30, title:"Golfe do Tião", cat:"Esporte", emoji:"⛳", g:"linear-gradient(135deg,#1d5c33,#b6ff3d)", players:"—", rating:5, tag:"NOVO", engine:"golf",
-   opts:{hudUnit:"pts", desc:"Mini golfe de 18 buracos com física de verdade: a areia freia a bola, a água cobra uma tacada extra e paredes e moinhos fazem a bola ricochetear. Arraste para mirar e medir a força, solte para tacar. Faça birdies, eagles e hole-in-one para somar pontos e terminar a rodada abaixo do par.", over:"⛳ Rodada encerrada!"}}
+   opts:{hudUnit:"pts", desc:"Mini golfe de 18 buracos desenhados à mão, com física de verdade: a areia freia a bola, a água cobra uma tacada extra, paredes e moinhos ricocheteiam e bumpers dão um empurrão pinball. A linha pontilhada simula a tacada real, mostrando o alcance conforme a força. Arraste para mirar e medir a força, solte para tacar. Faça birdies, eagles e hole-in-one para terminar a rodada abaixo do par.", over:"⛳ Rodada encerrada!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */

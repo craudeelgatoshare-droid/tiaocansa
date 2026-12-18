@@ -1,6 +1,7 @@
 /* =========================================================
    GOLFE DO TIÃO — mini golfe de 18 buracos com física,
-   areia, água, paredes, moinhos e mira com força.
+   areia, água, paredes, moinhos, bumpers e mira com força.
+   A prévia pontilhada simula a tacada de verdade.
    Arraste/toque para mirar e solte para tacar.
    ========================================================= */
 
@@ -11,25 +12,28 @@ function createGolf(meta){
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const TAU = Math.PI * 2;
 
+  /* Campos minigolfe: x 22..618, y 58..386. Elementos:
+     walls [x,y,w,h] · sand [x,y,w,h] · water [x,y,w,h]
+     spinners {x,y,len,thick,speed,phase} · bumpers [x,y,raio] */
   const HOLES = [
-    { name:'ABERTURA', par:2, start:[110,332], hole:[520,332], walls:[], sand:[], water:[], spinners:[] },
-    { name:'A CURVA', par:3, start:[90,338], hole:[545,100], walls:[[350,130,18,256]], sand:[[230,250,80,45]], water:[], spinners:[] },
-    { name:'LAGOA', par:3, start:[90,338], hole:[545,100], walls:[], sand:[], water:[[250,170,180,120]], spinners:[] },
-    { name:'SERPENTE', par:4, start:[80,338], hole:[560,95], walls:[[120,270,260,16],[260,190,280,16],[120,120,240,16]], sand:[[420,280,90,50]], water:[], spinners:[] },
-    { name:'AREIA', par:3, start:[90,338], hole:[530,115], walls:[], sand:[[410,60,130,70],[450,140,130,55]], water:[], spinners:[] },
-    { name:'FERRADURA', par:4, start:[90,338], hole:[490,150], walls:[[420,110,16,140],[560,110,16,140],[420,250,156,16]], sand:[[300,260,80,50]], water:[], spinners:[] },
-    { name:'JANELA', par:3, start:[90,338], hole:[545,180], walls:[[330,58,18,150],[330,258,18,128]], sand:[[420,80,80,60]], water:[], spinners:[] },
-    { name:'LAGO GRANDE', par:4, start:[80,338], hole:[560,95], walls:[], sand:[[100,90,70,60]], water:[[210,140,230,160]], spinners:[] },
-    { name:'PINBALL', par:3, start:[90,330], hole:[545,100], walls:[[250,150,44,44],[350,230,44,44],[445,140,44,44]], sand:[[170,240,70,50]], water:[], spinners:[] },
-    { name:'MOINHO', par:4, start:[95,338], hole:[545,90], walls:[[430,250,100,16]], sand:[[200,90,80,60]], water:[], spinners:[{x:320,y:215,len:95,thick:9,speed:1.35,phase:0}] },
-    { name:'ZIGUE-ZAGUE', par:4, start:[80,338], hole:[575,330], walls:[[180,58,16,190],[340,170,16,216],[480,58,16,190]], sand:[[220,280,80,50]], water:[], spinners:[] },
-    { name:'FORTALEZA', par:4, start:[90,338], hole:[500,175], walls:[[400,80,180,16],[400,80,16,180],[564,80,16,180],[400,244,60,16],[530,244,50,16]], sand:[], water:[], spinners:[] },
-    { name:'ILHAS', par:4, start:[90,338], hole:[560,90], walls:[], sand:[], water:[[170,100,130,100],[380,210,140,100]], spinners:[] },
-    { name:'PONTE', par:4, start:[90,338], hole:[550,100], walls:[[292,130,10,150],[358,130,10,150]], sand:[], water:[[160,130,140,150],[360,130,140,150]], spinners:[] },
-    { name:'LABIRINTO', par:5, start:[80,338], hole:[560,85], walls:[[160,58,16,220],[300,170,16,216],[440,58,16,220]], sand:[[200,300,80,50]], water:[], spinners:[] },
-    { name:'ANEL', par:4, start:[90,338], hole:[480,200], walls:[[400,120,55,16],[505,120,55,16],[400,120,16,160],[544,120,16,160],[400,264,160,16]], sand:[], water:[], spinners:[] },
-    { name:'VULCÃO', par:4, start:[90,338], hole:[540,90], walls:[[440,180,90,16]], sand:[[180,220,100,70]], water:[[380,240,130,90]], spinners:[{x:320,y:140,len:85,thick:8,speed:-1.5,phase:1}] },
-    { name:'FINAL', par:5, start:[80,338], hole:[560,80], walls:[[330,80,16,60],[430,140,16,80]], sand:[[420,250,100,80]], water:[[210,190,170,100]], spinners:[{x:300,y:270,len:75,thick:8,speed:1.7,phase:0.5}] }
+    /* 1 */ { name:'ABERTURA', par:2, start:[95,330], hole:[540,300], walls:[], sand:[[300,88,112,58]], water:[], spinners:[], bumpers:[] },
+    /* 2 */ { name:'A CURVA', par:3, start:[95,332], hole:[540,102], walls:[[345,125,18,261]], sand:[[400,255,105,55]], water:[], spinners:[], bumpers:[] },
+    /* 3 */ { name:'LAGOA', par:3, start:[90,335], hole:[548,102], walls:[], sand:[[430,60,92,55]], water:[[235,155,190,135]], spinners:[], bumpers:[] },
+    /* 4 */ { name:'SERPENTE', par:4, start:[82,345], hole:[558,102], walls:[[22,262,255,16],[330,192,288,16],[22,126,255,16]], sand:[[420,286,95,55]], water:[], spinners:[], bumpers:[] },
+    /* 5 */ { name:'AREIA', par:3, start:[92,335], hole:[554,106], walls:[], sand:[[270,170,190,105],[410,70,112,58]], water:[], spinners:[], bumpers:[] },
+    /* 6 */ { name:'FERRADURA', par:4, start:[90,338], hole:[514,178], walls:[[420,98,16,160],[420,98,182,16],[586,98,16,160],[420,242,56,16],[552,242,34,16]], sand:[[286,268,120,56]], water:[], spinners:[], bumpers:[] },
+    /* 7 */ { name:'JANELAS', par:4, start:[86,332], hole:[552,102], walls:[[262,58,18,102],[262,230,18,156],[414,58,18,168],[414,282,18,104]], sand:[[296,296,100,54]], water:[], spinners:[], bumpers:[] },
+    /* 8 */ { name:'LAGO GRANDE', par:4, start:[84,100], hole:[560,328], walls:[], sand:[[300,296,124,44]], water:[[180,136,280,160]], spinners:[], bumpers:[] },
+    /* 9 */ { name:'PINBALL', par:3, start:[88,332], hole:[558,102], walls:[], sand:[[120,188,86,58]], water:[], spinners:[], bumpers:[[300,218,24],[238,128,20],[400,132,26],[420,296,22],[516,208,20]] },
+    /* 10 */ { name:'MOINHO', par:4, start:[92,338], hole:[552,104], walls:[[430,272,110,16]], sand:[[190,92,88,60]], water:[], spinners:[{x:320,y:215,len:98,thick:9,speed:1.3,phase:0},{x:466,y:132,len:58,thick:8,speed:-1.7,phase:0.8}], bumpers:[] },
+    /* 11 */ { name:'ZIGUE-ZAGUE', par:4, start:[82,342], hole:[568,332], walls:[[165,58,16,190],[300,160,16,226],[435,58,16,190]], sand:[[214,312,86,52],[478,74,94,52]], water:[], spinners:[], bumpers:[] },
+    /* 12 */ { name:'FORTALEZA', par:4, start:[88,338], hole:[500,168], walls:[[396,88,188,16],[396,88,16,228],[568,88,16,228],[396,300,50,16],[556,300,28,16],[480,236,40,14]], sand:[[212,262,96,56]], water:[], spinners:[], bumpers:[] },
+    /* 13 */ { name:'ILHAS', par:4, start:[88,342], hole:[560,104], walls:[], sand:[[292,94,92,52]], water:[[150,104,130,94],[340,198,152,102]], spinners:[], bumpers:[] },
+    /* 14 */ { name:'PONTE', par:4, start:[88,338], hole:[554,102], walls:[], sand:[[420,132,95,68]], water:[[272,58,66,126],[272,244,66,142]], spinners:[], bumpers:[] },
+    /* 15 */ { name:'LABIRINTO', par:5, start:[82,344], hole:[560,102], walls:[[150,58,16,196],[292,168,16,218],[432,58,16,196],[488,126,100,14],[488,126,14,84]], sand:[[226,306,96,50]], water:[], spinners:[], bumpers:[] },
+    /* 16 */ { name:'ANEL', par:4, start:[86,338], hole:[488,208], walls:[[416,126,140,16],[416,278,140,16],[540,126,16,168],[416,126,16,64],[416,258,16,36]], sand:[[286,200,94,88]], water:[], spinners:[], bumpers:[] },
+    /* 17 */ { name:'VULCÃO', par:4, start:[90,338], hole:[552,104], walls:[[430,164,104,16]], sand:[[176,228,104,64]], water:[[352,214,150,100]], spinners:[{x:322,y:158,len:86,thick:9,speed:-1.5,phase:1}], bumpers:[[470,112,20]] },
+    /* 18 */ { name:'FINAL', par:5, start:[82,338], hole:[562,104], walls:[[360,158,16,110],[376,158,92,16]], sand:[[236,236,124,86]], water:[[468,132,112,58]], spinners:[{x:274,y:142,len:72,thick:8,speed:1.6,phase:0.4}], bumpers:[[486,288,24],[186,116,20]] }
   ];
 
   function rr(x, y, w, h, r){
@@ -74,6 +78,7 @@ function createGolf(meta){
       this.holeIndex = i;
       this.hole = HOLES[i];
       this.walls = this.hole.walls.map(w => ({ x:w[0], y:w[1], w:w[2], h:w[3] }));
+      this.bumpers = (this.hole.bumpers || []).map(b => ({ x:b[0], y:b[1], r:b[2], pulse:0 }));
       this.ball = { x:this.hole.start[0], y:this.hole.start[1], vx:0, vy:0 };
       this.strokes = 0; this.moving = false; this.aiming = false;
       this.sinking = 0; this.holeT = 0;
@@ -212,6 +217,41 @@ function createGolf(meta){
       return true;
     },
 
+    hitBumper(b, bm){
+      const dx = b.x - bm.x, dy = b.y - bm.y;
+      const rad = bm.r + R;
+      const d2 = dx * dx + dy * dy;
+      if(d2 >= rad * rad) return false;
+      const d = Math.sqrt(d2) || 0.001;
+      const nx = dx / d, ny = dy / d;
+      b.x = bm.x + nx * rad;
+      b.y = bm.y + ny * rad;
+      const vn = b.vx * nx + b.vy * ny;
+      if(vn < 0){
+        b.vx -= 1.92 * vn * nx;
+        b.vy -= 1.92 * vn * ny;
+      }
+      b.vx *= 1.04; b.vy *= 1.04;
+      const sp = Math.hypot(b.vx, b.vy);
+      if(sp > 980){ b.vx *= 980 / sp; b.vy *= 980 / sp; }
+      return true;
+    },
+
+    bumpFx(x, y){
+      if(this.parts.length > 90) return;
+      for(let i = 0; i < 6; i++){
+        const a = i * TAU / 6 + Math.random() * 0.6;
+        this.parts.push({
+          x: x, y: y,
+          vx: Math.cos(a) * (50 + Math.random() * 90),
+          vy: Math.sin(a) * (50 + Math.random() * 90),
+          t: 0.3 + Math.random() * 0.2, max: 0.5,
+          color: i % 2 ? '#ffd166' : '#fff3c4', size: 1.2 + Math.random() * 1.6
+        });
+      }
+      this.shake = Math.max(this.shake, 0.10);
+    },
+
     hitSpinner(b, s){
       const a = s.phase + this.t * s.speed;
       const ex = s.x + Math.cos(a) * s.len;
@@ -257,6 +297,12 @@ function createGolf(meta){
 
         for(const w of this.walls){
           if(this.hitWall(b, w)) this.wallFx(b.x, b.y);
+        }
+        for(const bm of this.bumpers){
+          if(this.hitBumper(b, bm)){
+            bm.pulse = 1;
+            this.bumpFx(b.x, b.y);
+          }
         }
         for(const sp of this.hole.spinners){
           if(this.hitSpinner(b, sp)) this.wallFx(b.x, b.y);
@@ -326,6 +372,9 @@ function createGolf(meta){
         p.t -= dt;
       }
       this.parts = this.parts.filter(p => p.t > 0);
+      for(const bm of this.bumpers){
+        if(bm.pulse > 0) bm.pulse = Math.max(0, bm.pulse - dt * 4.2);
+      }
 
       if(this.holeT > 0){
         this.holeT -= dt;
@@ -343,32 +392,41 @@ function createGolf(meta){
       if(this.moving) this.moveBall(dt);
     },
 
+    /* Simulação fantasma da tacada: usa a mesma física (paredes, bumpers,
+       areia, água, captura do buraco) para desenhar a trajetória e o alcance
+       reais conforme a força. Moinhos não entram porque giram durante o voo. */
     aimPath(){
+      const sp = 165 + this.aimP * 545;
+      const b = { x: this.ball.x, y: this.ball.y, vx: Math.cos(this.aimA) * sp, vy: Math.sin(this.aimA) * sp };
       const pts = [];
-      let x = this.ball.x, y = this.ball.y;
-      let dx = Math.cos(this.aimA), dy = Math.sin(this.aimA);
-      let bounces = 0;
-      for(let i = 0; i < 360; i++){
-        x += dx * 3.2; y += dy * 3.2;
-        if(i % 4 === 0) pts.push({ x: x, y: y });
-        if(x < CX0 + R){ x = CX0 + R; dx = -dx; bounces++; }
-        if(x > CX1 - R){ x = CX1 - R; dx = -dx; bounces++; }
-        if(y < CY0 + R){ y = CY0 + R; dy = -dy; bounces++; }
-        if(y > CY1 - R){ y = CY1 - R; dy = -dy; bounces++; }
-        for(const w of this.walls){
-          if(x > w.x - R && x < w.x + w.w + R && y > w.y - R && y < w.y + w.h + R){
-            const dl = x - (w.x - R), dr = (w.x + w.w + R) - x;
-            const dt2 = y - (w.y - R), db = (w.y + w.h + R) - y;
-            const m = Math.min(dl, dr, dt2, db);
-            if(m === dl){ dx = -Math.abs(dx); x = w.x - R; }
-            else if(m === dr){ dx = Math.abs(dx); x = w.x + w.w + R; }
-            else if(m === dt2){ dy = -Math.abs(dy); y = w.y - R; }
-            else { dy = Math.abs(dy); y = w.y + w.h + R; }
-            bounces++;
-          }
+      const dt = 1 / 60;
+      let holeHit = false, waterHit = false;
+      const hx = this.hole.hole[0], hy = this.hole.hole[1];
+      for(let f = 0; f < 540; f++){
+        const speed0 = Math.hypot(b.vx, b.vy);
+        const steps = Math.max(1, Math.min(12, Math.ceil(speed0 * dt / 3.2)));
+        for(let s = 0; s < steps; s++){
+          b.x += b.vx * dt / steps;
+          b.y += b.vy * dt / steps;
+          if(b.x < CX0 + R){ b.x = CX0 + R; b.vx = Math.abs(b.vx) * REST; }
+          if(b.x > CX1 - R){ b.x = CX1 - R; b.vx = -Math.abs(b.vx) * REST; }
+          if(b.y < CY0 + R){ b.y = CY0 + R; b.vy = Math.abs(b.vy) * REST; }
+          if(b.y > CY1 - R){ b.y = CY1 - R; b.vy = -Math.abs(b.vy) * REST; }
+          for(const w of this.walls) this.hitWall(b, w);
+          for(const bm of this.bumpers) this.hitBumper(b, bm);
+          if(this.hole.water.some(wa => inRect(b.x, b.y, wa))){ waterHit = true; }
+          else if(Math.hypot(b.x - hx, b.y - hy) < 9 && Math.hypot(b.vx, b.vy) < 560){ holeHit = true; }
+          if(waterHit || holeHit) break;
         }
-        if(bounces > 2) break;
+        pts.push({ x: b.x, y: b.y });
+        if(waterHit || holeHit) break;
+        const inSand = this.hole.sand.some(sa => inRect(b.x, b.y, sa));
+        const damp = Math.exp(-(inSand ? 4.4 : 1.22) * dt);
+        b.vx *= damp; b.vy *= damp;
+        if(Math.hypot(b.vx, b.vy) < 7) break;
       }
+      pts.holeHit = holeHit;
+      pts.waterHit = waterHit;
       return pts;
     },
 
@@ -435,6 +493,32 @@ function createGolf(meta){
       }
       ctx.restore();
 
+      // green ao redor do buraco
+      const grx = this.hole.hole[0], gry = this.hole.hole[1];
+      ctx.save();
+      ctx.translate(grx, gry);
+      ctx.scale(1, 0.72);
+      const gg = ctx.createRadialGradient(-10, -12, 6, 0, 0, 58);
+      gg.addColorStop(0, '#63c56c');
+      gg.addColorStop(0.62, '#3c9c52');
+      gg.addColorStop(1, 'rgba(47,134,69,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(0, 0, 58, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(210,255,190,.16)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, 44, 0, TAU); ctx.stroke();
+      ctx.restore();
+
+      // tee de saída
+      const tsx = this.hole.start[0], tsy = this.hole.start[1];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232,255,192,.34)'; ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.arc(tsx, tsy, 12, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(232,255,192,.55)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(tsx - 3.5, tsy + 5); ctx.lineTo(tsx, tsy + 3.2); ctx.lineTo(tsx + 3.5, tsy + 5); ctx.stroke();
+      ctx.restore();
+
       // areia
       for(const sa of this.hole.sand){
         const x = sa[0], y = sa[1], w = sa[2], h = sa[3];
@@ -474,6 +558,41 @@ function createGolf(meta){
           ctx.stroke();
         }
         ctx.restore();
+      }
+
+      // bumpers (pinball)
+      for(const bm of this.bumpers){
+        const pulse = bm.pulse || 0;
+        const rad = bm.r + pulse * 2.2;
+        ctx.fillStyle = 'rgba(0,0,0,.30)';
+        ctx.beginPath(); ctx.ellipse(bm.x, bm.y + bm.r * 0.52, rad + 2, rad * 0.5, 0, 0, TAU); ctx.fill();
+        const bgr = ctx.createRadialGradient(bm.x - rad * 0.35, bm.y - rad * 0.4, 1, bm.x, bm.y, rad);
+        bgr.addColorStop(0, '#fffbe8');
+        bgr.addColorStop(0.35, '#ffd166');
+        bgr.addColorStop(0.78, '#ff9b3d');
+        bgr.addColorStop(1, '#b84a0e');
+        ctx.fillStyle = bgr;
+        ctx.beginPath(); ctx.arc(bm.x, bm.y, rad, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(70,30,0,.8)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(bm.x, bm.y, rad - 4.5, 0, TAU); ctx.stroke();
+        ctx.save();
+        ctx.translate(bm.x, bm.y);
+        ctx.rotate(this.t * 2.4 + bm.x * 0.05);
+        ctx.fillStyle = 'rgba(255,255,240,.85)';
+        for(let i = 0; i < 3; i++){
+          const a = i * TAU / 3;
+          ctx.beginPath(); ctx.arc(Math.cos(a) * rad * 0.42, Math.sin(a) * rad * 0.42, 2, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+        ctx.fillStyle = '#fffbe8';
+        ctx.beginPath(); ctx.arc(bm.x, bm.y, 3.4, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(90,40,0,.6)'; ctx.lineWidth = 1; ctx.stroke();
+        if(pulse > 0){
+          ctx.strokeStyle = 'rgba(255,243,196,' + pulse * 0.8 + ')';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(bm.x, bm.y, bm.r + (1 - pulse) * 16 + 2, 0, TAU); ctx.stroke();
+        }
       }
 
       // paredes
@@ -563,11 +682,19 @@ function createGolf(meta){
       // mira
       if(this.canAim()){
         const pts = this.aimPath();
-        const lim = Math.min(pts.length, 56);
-        for(let i = 0; i < lim; i++){
-          const a = 0.62 * (1 - i / lim);
-          ctx.fillStyle = 'rgba(255,243,196,' + a + ')';
-          ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, i < 4 ? 2.1 : 1.5, 0, TAU); ctx.fill();
+        const n = pts.length;
+        for(let i = 0; i < n; i++){
+          const fade = 1 - i / Math.max(1, n);
+          ctx.fillStyle = pts.waterHit && i >= n - 3
+            ? 'rgba(255,130,130,' + (0.35 + 0.55 * fade) + ')'
+            : 'rgba(255,243,196,' + (0.22 + 0.58 * fade) + ')';
+          ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, i < 3 ? 2.2 : 1.6, 0, TAU); ctx.fill();
+        }
+        if(pts.holeHit){
+          const lp = pts[n - 1];
+          ctx.strokeStyle = 'rgba(182,255,61,' + (0.55 + 0.35 * Math.sin(this.t * 8)) + ')';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(lp.x, lp.y, 12.5, 0, TAU); ctx.stroke();
         }
         // anel de força
         ctx.save();
