@@ -85,7 +85,13 @@ const GAMES = [
    opts:{hudUnit:"pts", desc:"Estilo Moto X3M: 22 fases contra o relógio, com mapas grandes e fixos cheios de montanhas, depressões, rampas, loops, TNT, caixas, serras, espinhos, bolas de demolição e plataformas móveis. ↑ acelera, ↓ freia, ←/→ empinam sem limite no chão e giram no ar (mortal ou frontflip). Alinhe a bike antes de aterrissar: o piloto só capota quando encosta no chão. Cada mortal tira 0,5s do tempo; termine rápido para ganhar 3 estrelas, usar checkpoints e desbloquear a próxima fase.", over:"🚵 O Tião capotou na descida!"}},
 
   {id:28, title:"Torre do Tião", cat:"Estratégia", emoji:"🏰", g:"linear-gradient(135deg,#123d2a,#b6ff3d)", players:"—", rating:5, tag:"NOVO", engine:"pixeltd",
-   opts:{hudUnit:"pts", desc:"Tower defense em pixel art em alta resolução com hub antes da partida: escolha até 8 entre 92 torres (ataque, fazendas de ouro e suportes). São 5 mapas com caminhos diferentes e duas dificuldades: no Normal são 150 ondas (30 por mapa, chefes a cada 5); no Extreme são 100 ondas (20 por mapa) com inimigos exclusivos, mais fortes, rápidos e numerosos, chefes a cada 4 e só 10 vidas. Botões de 2x e auto-ondas, clique direito vende a torre.", over:"🧟 Os zumbis tomaram o reino!"}}
+   opts:{hudUnit:"pts", desc:"Tower defense em pixel art em alta resolução com hub antes da partida: escolha até 8 entre 92 torres (ataque, fazendas de ouro e suportes). São 5 mapas com caminhos diferentes e duas dificuldades: no Normal são 150 ondas (30 por mapa, chefes a cada 5); no Extreme são 100 ondas (20 por mapa) com inimigos exclusivos, mais fortes, rápidos e numerosos, chefes a cada 4 e só 10 vidas. Botões de 2x e auto-ondas, clique direito vende a torre.", over:"🧟 Os zumbis tomaram o reino!"}},
+
+  {id:29, title:"Bolhas do Tião", cat:"Puzzle", emoji:"🫧", g:"linear-gradient(135deg,#0a6a8a,#4fe3e0)", players:"—", rating:5, tag:"NOVO", engine:"bubble",
+   opts:{hudUnit:"pts", desc:"Bubble shooter com mira, ricochete e combos: estoure grupos de 3 ou mais bolhas da mesma cor e derrube os cachos que ficarem soltos. A cada poucos tiros o teto desce, os níveis trazem mais cores e uma bolha especial limpa uma área enorme. Toque ou clique para mirar e atirar.", over:"🫧 As bolhas passaram do limite!"}},
+
+  {id:30, title:"Golfe do Tião", cat:"Esporte", emoji:"⛳", g:"linear-gradient(135deg,#1d5c33,#b6ff3d)", players:"—", rating:5, tag:"NOVO", engine:"golf",
+   opts:{hudUnit:"pts", desc:"Mini golfe de 18 buracos com física de verdade: a areia freia a bola, a água cobra uma tacada extra e paredes e moinhos fazem a bola ricochetear. Arraste para mirar e medir a força, solte para tacar. Faça birdies, eagles e hole-in-one para somar pontos e terminar a rodada abaixo do par.", over:"⛳ Rodada encerrada!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */
@@ -155,7 +161,7 @@ const COIN_MUL = {
   9:2.00, 10:2.20, 11:1.45, 12:2.40, 13:2.40, 14:2.20, 15:1.60,
   16:1.35, 17:1.80, 18:2.40, 19:1.40, 20:1.40,
   21:1.55, 22:1.65, 23:1.50, 24:2.10, 25:0.42,
-  26:1.35, 27:0.48, 28:1.45
+  26:1.35, 27:0.48, 28:1.45, 29:1.35, 30:1.30
 };
 
 function calculateCoins(game){

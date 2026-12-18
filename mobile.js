@@ -53,6 +53,8 @@
     castle:   { show:false },
     invaders: { pad:'x', analog:true, primary:{key:'Space', label:'TIRO', repeat:150}, secondary:{power:true, label:'PODER'}, s1:{key:'KeyQ', label:'CANHÃO'}, s2:{key:'KeyE', label:'MÍSSIL'} },
     pixeltd:  { show:false },
+    bubble:   { show:false },
+    golf:     { show:false },
     fishing:  { pad:'x', analog:true, primary:{key:'Space', label:'PUXAR'} },
     catch:    { pad:'xy', analog:true },
     mines:    { show:false },

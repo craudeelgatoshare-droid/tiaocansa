@@ -943,4 +943,66 @@ GAME_ART[28] = artSVG(28, '#0d2a18', '#04100a', '#b6ff3d', `
   <text x="24" y="34" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#e8ffc0">TORRE DO TIÃO</text>
 `);
 
+/* 29 — Bolhas do Tião */
+GAME_ART[29] = artSVG(29, '#07313d', '#0f7a8c', '#8ff3ff', `
+  <circle cx="262" cy="34" r="56" fill="#4fe3e0" opacity=".16"/>
+  <g stroke="#06161c" stroke-width="2.2">
+    <circle cx="58" cy="30" r="14" fill="#ff4f6d"/><circle cx="88" cy="22" r="14" fill="#4fa8ff"/>
+    <circle cx="118" cy="30" r="14" fill="#58e06b"/><circle cx="148" cy="22" r="14" fill="#ffd166"/>
+    <circle cx="178" cy="30" r="14" fill="#b48cff"/><circle cx="208" cy="22" r="14" fill="#4fe3e0"/>
+    <circle cx="238" cy="30" r="14" fill="#ff4f6d"/><circle cx="268" cy="22" r="14" fill="#ffd166"/>
+    <circle cx="298" cy="30" r="14" fill="#4fa8ff"/>
+    <circle cx="73" cy="56" r="14" fill="#58e06b"/><circle cx="103" cy="58" r="14" fill="#ff4f6d"/>
+    <circle cx="133" cy="56" r="14" fill="#4fe3e0"/><circle cx="163" cy="58" r="14" fill="#b48cff"/>
+    <circle cx="193" cy="56" r="14" fill="#ffd166"/><circle cx="223" cy="58" r="14" fill="#4fa8ff"/>
+    <circle cx="253" cy="56" r="14" fill="#58e06b"/><circle cx="283" cy="58" r="14" fill="#ff4f6d"/>
+  </g>
+  <g fill="rgba(255,255,255,.6)" stroke="none">
+    <circle cx="54" cy="25" r="3.4"/><circle cx="84" cy="17" r="3.4"/><circle cx="114" cy="25" r="3.4"/>
+    <circle cx="144" cy="17" r="3.4"/><circle cx="174" cy="25" r="3.4"/><circle cx="204" cy="17" r="3.4"/>
+    <circle cx="234" cy="25" r="3.4"/><circle cx="264" cy="17" r="3.4"/><circle cx="294" cy="25" r="3.4"/>
+  </g>
+  <g transform="translate(150 128)">
+    <rect x="-34" y="-6" width="68" height="16" rx="8" fill="#3f5b6b" stroke="#06161c" stroke-width="2.4"/>
+    <circle cx="-22" cy="12" r="7" fill="#12222c" stroke="#06161c" stroke-width="2"/>
+    <circle cx="22" cy="12" r="7" fill="#12222c" stroke="#06161c" stroke-width="2"/>
+    <rect x="18" y="-26" width="38" height="13" rx="6" fill="#7d96a8" stroke="#06161c" stroke-width="2.2" transform="rotate(-28 18 -10)"/>
+    <circle cx="10" cy="-30" r="17" fill="#ff4f6d" stroke="#06161c" stroke-width="2.4"/>
+    <ellipse cx="4" cy="-36" rx="5" ry="3.4" fill="rgba(255,255,255,.65)" stroke="none"/>
+  </g>
+  <g fill="#ffe9a8">
+    <path d="M206 100 l3 6 l6 1 l-4.6 4.4 l1.2 6.4 l-5.6 -3 l-5.6 3 l1.2 -6.4 l-4.6 -4.4 l6 -1Z" stroke="#6b4a00" stroke-width="1.2"/>
+  </g>
+  <text x="24" y="140" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#c8fffe">BOLHAS DO TIÃO</text>
+`);
+
+/* 30 — Golfe do Tião */
+GAME_ART[30] = artSVG(30, '#123a22', '#2f8f4e', '#c8ff9a', `
+  <circle cx="256" cy="30" r="46" fill="#ffe9a8" opacity=".45"/>
+  <path d="M-10 96 Q80 76 160 92 T330 84 L330 150 L-10 150Z" fill="#22663a"/>
+  <path d="M-10 112 Q90 96 190 110 T330 104 L330 150 L-10 150Z" fill="#1a5230"/>
+  <path d="M-10 132 Q110 120 220 130 T330 126 L330 150 L-10 150Z" fill="#154327"/>
+  <g stroke="#0b2414" stroke-width="2">
+    <ellipse cx="64" cy="88" rx="46" ry="15" fill="#d9b26a"/>
+    <ellipse cx="268" cy="106" rx="44" ry="14" fill="#2b8fc4"/>
+  </g>
+  <g fill="rgba(255,255,255,.35)">
+    <path d="M236 102 q10 -4 20 0 M250 108 q12 -4 24 0" fill="none" stroke="#bff3ff" stroke-width="1.6"/>
+  </g>
+  <g transform="translate(226 44)">
+    <rect x="-2" y="0" width="3.4" height="62" fill="#e8eef7" stroke="#0b141c" stroke-width="1.4"/>
+    <path d="M2 2 L34 10 L2 22Z" fill="#ff4f6d" stroke="#0b141c" stroke-width="1.8"/>
+    <ellipse cx="0" cy="64" rx="12" ry="4.5" fill="#07140c" stroke="#0b141c" stroke-width="1.6"/>
+    <circle cx="0" cy="-2" r="3" fill="#ffe9a8" stroke="#0b141c" stroke-width="1.2"/>
+  </g>
+  <circle cx="168" cy="112" r="7" fill="#f7fbff" stroke="#15202a" stroke-width="2"/>
+  <path d="M130 116 Q148 112 160 112" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="2" stroke-dasharray="3 4"/>
+  ${artMascot(36, 62, 1.0, {cap:'#ff4f6d'})}
+  <g transform="translate(88 118) rotate(-18)" stroke="#0b141c" stroke-width="2" stroke-linejoin="round">
+    <rect x="-10" y="-4" width="26" height="9" rx="3" fill="#7d96a8"/>
+    <rect x="14" y="-7" width="10" height="14" rx="2" fill="#c9d4e0"/>
+  </g>
+  <text x="24" y="40" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#e8ffc0">GOLFE DO TIÃO</text>
+`);
+
 window.GAME_ART = GAME_ART;
