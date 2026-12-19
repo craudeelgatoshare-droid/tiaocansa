@@ -1,6 +1,10 @@
 /* =========================================================
    CRIPTA DO TIÃO — roguelike de arena em ondas.
-   8 ondas com chefes na 4 (Rei Esqueleto) e na 8 (Devorador).
+   18 ondas em 4 regiões (Cripta Antiga, Geleira de Cristal,
+   Forja de Magma e Abismo do Vazio), cada uma com mapa, piso,
+   tochas, runas e partículas próprios, e 5 chefes:
+   Rei Esqueleto (4), Devorador (8), Lich Glacial (12),
+   Colosso de Magma (16) e Ceifador do Vazio (18).
    Tiro automático no inimigo mais próximo, dash com
    Espaço/Shift e, ao fim de cada onda, uma escolha entre
    3 melhorias (só uma!) com raridades (comum, rara, épica,
@@ -80,6 +84,7 @@ function createCrypt(meta){
 
   /* ---------- ondas ---------- */
   const WAVES = [
+    /* ---- Região 1: Cripta Antiga (ondas 1-8) ---- */
     { name:'PORTÕES DA CRIPTA', quota:10, batch:2, every:1.15, maxAlive:7,  elite:0, pool:[['slime',74],['bat',26]] },
     { name:'CORREDOR DOS OSSOS', quota:14, batch:2, every:1.00, maxAlive:8, elite:0, pool:[['slime',38],['bat',32],['skel',30]] },
     { name:'GALERIA DOS CULTOS', quota:18, batch:3, every:0.95, maxAlive:9, elite:0, pool:[['slime',24],['bat',26],['skel',26],['cultist',24]] },
@@ -87,7 +92,20 @@ function createCrypt(meta){
     { name:'TÚNEIS PROFUNDOS', quota:20, batch:3, every:0.92, maxAlive:10, elite:0, pool:[['slime',18],['bat',25],['skel',25],['cultist',17],['golem',15]] },
     { name:'FOSSA DOS GOLEMS', quota:20, batch:3, every:0.88, maxAlive:10, elite:2, pool:[['slime',16],['bat',21],['skel',22],['cultist',21],['golem',20]] },
     { name:'COROA DE OSSO', quota:24, batch:3, every:0.84, maxAlive:12, elite:2, pool:[['slime',14],['bat',26],['skel',24],['cultist',19],['golem',17]] },
-    { name:'DEVORADOR DA CRIPTA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'devourer' }
+    { name:'DEVORADOR DA CRIPTA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'devourer' },
+    /* ---- Região 2: Geleira de Cristal (ondas 9-12) ---- */
+    { name:'VENTOS GÉLIDOS', quota:22, batch:3, every:0.92, maxAlive:11, elite:1, zone:'ice', pool:[['bat',30],['slime',16],['skel',24],['cultist',14],['wisp',16]] },
+    { name:'LAGO CONGELADO', quota:24, batch:3, every:0.88, maxAlive:11, elite:2, zone:'ice', pool:[['bat',24],['slime',12],['skel',24],['cultist',14],['wisp',16],['golem',10]] },
+    { name:'SALÃO DAS ESTALACTITES', quota:26, batch:3, every:0.84, maxAlive:12, elite:2, zone:'ice', pool:[['bat',22],['skel',22],['cultist',14],['wisp',18],['golem',18],['slime',6]] },
+    { name:'LICH GLACIAL', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'lich', zone:'ice' },
+    /* ---- Região 3: Forja de Magma (ondas 13-16) ---- */
+    { name:'VEIAS DE MAGMA', quota:26, batch:4, every:0.84, maxAlive:12, elite:2, zone:'magma', pool:[['slime',18],['bat',18],['imp',18],['skel',18],['cultist',14],['golem',14]] },
+    { name:'FORJA INFERNAL', quota:28, batch:4, every:0.80, maxAlive:12, elite:3, zone:'magma', pool:[['slime',14],['bat',16],['imp',20],['skel',18],['cultist',14],['golem',18]] },
+    { name:'CORAÇÃO DO VULCÃO', quota:30, batch:4, every:0.78, maxAlive:13, elite:3, zone:'magma', pool:[['slime',12],['bat',16],['imp',20],['skel',16],['cultist',16],['golem',20]] },
+    { name:'COLOSSO DE MAGMA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'colossus', zone:'magma' },
+    /* ---- Região 4: Abismo do Vazio (ondas 17-18) ---- */
+    { name:'FENDA DO VAZIO', quota:30, batch:4, every:0.76, maxAlive:13, elite:3, zone:'void', pool:[['slime',8],['bat',22],['imp',14],['skel',16],['cultist',18],['wisp',12],['golem',16]] },
+    { name:'CEIFADOR DO VAZIO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'reaper', zone:'void' }
   ];
 
   /* ---------- inimigos comuns ---------- */
@@ -96,16 +114,78 @@ function createCrypt(meta){
     bat:     { name:'Morcego',   hp:10, spd:118, r:9,  score:10, color:'#b58cff', dark:'#2d1b55' },
     skel:    { name:'Esqueleto', hp:30, spd:74,  r:12, score:16, color:'#e8e2cf', dark:'#3a3323' },
     cultist: { name:'Cultista',  hp:26, spd:56,  r:12, score:22, color:'#d05a7a', dark:'#3a0f22' },
-    golem:   { name:'Golem',     hp:95, spd:40,  r:19, score:40, color:'#8d8aa8', dark:'#2a2740' }
+    golem:   { name:'Golem',     hp:95, spd:40,  r:19, score:40, color:'#8d8aa8', dark:'#2a2740' },
+    wisp:    { name:'Espectro Gélido', hp:24, spd:62, r:11, score:26, color:'#9be7ff', dark:'#173a55' },
+    imp:     { name:'Diabrete',  hp:32, spd:102, r:10, score:24, color:'#ff8a4a', dark:'#4a1808' }
   };
 
   /* ---------- chefes ---------- */
   const BOSSES = {
     king:     { name:'REI ESQUELETO',       hp:580,  spd:46, r:28, score:400,  color:'#f3ead2', accent:'#ffd166', bullet:'#ffd166', br:6,
-                adds:['bat','slime'], summon:3, seq:['ring','fan','charge','summon'] },
+                adds:['bat','slime'], summon:3, seq:['ring','fan','charge','summon'],
+                enrage:0.5, enrageTxt:'O REI SE ENFURECEU!', noSummonAct:'ring',
+                ringN:12, fanN:5, fanHalf:0.44, spiralN:7, chargeSpd:390, cd:1.0, cdEnr:0.72, aura:'255,190,90' },
     devourer: { name:'DEVORADOR DA CRIPTA', hp:1500, spd:44, r:34, score:1200, color:'#7b3fc4', accent:'#ff6bb5', bullet:'#e07bff', br:7,
-                adds:['cultist','bat'], summon:4, seq:['spiral','fan','charge','ring','summon'] }
+                adds:['cultist','bat'], summon:4, seq:['spiral','fan','charge','ring','summon'],
+                enrage:0.4, enrageTxt:'O DEVORADOR SE ENFURECEU!', noSummonAct:'fan',
+                ringN:15, fanN:7, fanHalf:0.52, spiralN:8, chargeSpd:430, cd:0.85, cdEnr:0.6, aura:'190,110,255' },
+    lich:     { name:'LICH GLACIAL',        hp:1900, spd:48, r:32, score:1900, color:'#bfe9ff', accent:'#7fe7ff', bullet:'#9be7ff', br:7,
+                adds:['wisp','bat'], summon:3, seq:['ring','rain','fan','summon','spiral'],
+                enrage:0.45, enrageTxt:'O LICH GLACIAL SE ENFURECEU!', noSummonAct:'ring',
+                ringN:14, fanN:7, fanHalf:0.5, spiralN:9, chargeSpd:405, cd:0.82, cdEnr:0.58, rainN:5, aura:'130,220,255' },
+    colossus: { name:'COLOSSO DE MAGMA',    hp:2400, spd:38, r:38, score:2800, color:'#ff8a3d', accent:'#ffb347', bullet:'#ff7a3d', br:8,
+                adds:['slime','cultist'], summon:3, seq:['charge','rain','fan','summon','ring'],
+                enrage:0.42, enrageTxt:'O COLOSSO DE MAGMA SE ENFURECEU!', noSummonAct:'fan',
+                ringN:16, fanN:9, fanHalf:0.58, spiralN:8, chargeSpd:370, cd:0.95, cdEnr:0.68, rainN:6, aura:'255,150,70' },
+    reaper:   { name:'CEIFADOR DO VAZIO',   hp:2900, spd:54, r:34, score:4200, color:'#c084ff', accent:'#ff5ad1', bullet:'#e07bff', br:7,
+                adds:['bat','cultist'], summon:4, seq:['spiral','rain','charge','fan','summon','ring'],
+                enrage:0.4, enrageTxt:'O CEIFADOR DO VAZIO SE ENFURECEU!', noSummonAct:'fan',
+                ringN:18, fanN:8, fanHalf:0.55, spiralN:10, chargeSpd:455, cd:0.76, cdEnr:0.52, rainN:7, aura:'255,110,220' }
   };
+
+  /* ---------- regiões / mapas da cripta ---------- */
+  const ZONES = {
+    crypt: {
+      name:'CRIPTA ANTIGA', seed:1337, bg:'#0a0616', floor:'#0d0819',
+      hue:[262, 18], sat:26, light:[12, 6], hiAdd:10, hiA:.35,
+      tw:36, th:34, crack:.16, crackCol:'rgba(5,2,12,.45)', crackGlow:false, moss:.1, spark:0, star:0,
+      runeCol:'170,130,255', circleCol:'160,120,255', spokes:8, runeSpots:[[70, 92], [568, 96], [84, 350], [556, 344], [320, 70], [320, 366]],
+      vignette:'6,3,14', border:'#2c1c52', borderHi:'rgba(255,209,102,.26)',
+      flameA:'#ff7a1a', flameB:'#ffd166', torchGlow:['rgba(255,170,70,.32)','rgba(255,120,40,.11)','rgba(255,120,40,0)'],
+      ambient:'dust', ambCol:'170,130,255'
+    },
+    ice: {
+      name:'GELEIRA DE CRISTAL', seed:2381, bg:'#030a14', floor:'#071523',
+      hue:[194, 20], sat:34, light:[15, 8], hiAdd:14, hiA:.4,
+      tw:44, th:38, crack:.24, crackCol:'rgba(200,244,255,.32)', crackGlow:true, moss:0, spark:.14, star:0,
+      runeCol:'150,228,255', circleCol:'120,212,255', spokes:6,
+      runeSpots:[[80, 88], [560, 92], [320, 64], [70, 230], [570, 230], [130, 352], [510, 350], [320, 374]],
+      vignette:'2,8,18', border:'#1c4a66', borderHi:'rgba(150,230,255,.32)',
+      flameA:'#3fc8ff', flameB:'#d4f8ff', torchGlow:['rgba(90,210,255,.34)','rgba(50,150,255,.12)','rgba(50,150,255,0)'],
+      ambient:'snow', ambCol:'205,242,255'
+    },
+    magma: {
+      name:'FORJA DE MAGMA', seed:3413, bg:'#100500', floor:'#1a0803',
+      hue:[12, 16], sat:30, light:[10, 5], hiAdd:9, hiA:.34,
+      tw:34, th:32, crack:.34, crackCol:'rgba(255,122,40,.5)', crackGlow:true, moss:0, spark:0, star:0,
+      runeCol:'255,146,76', circleCol:'255,112,52', spokes:6,
+      runeSpots:[[72, 86], [568, 86], [86, 346], [554, 346], [170, 216], [470, 216], [320, 70], [320, 364]],
+      vignette:'18,4,2', border:'#5a2414', borderHi:'rgba(255,170,90,.34)',
+      flameA:'#ff5a1a', flameB:'#ffe08a', torchGlow:['rgba(255,120,50,.4)','rgba(255,70,20,.14)','rgba(255,70,20,0)'],
+      ambient:'ember', ambCol:'255,156,66'
+    },
+    void: {
+      name:'ABISMO DO VAZIO', seed:4447, bg:'#05030c', floor:'#0a0718',
+      hue:[268, 22], sat:34, light:[8, 6], hiAdd:12, hiA:.3,
+      tw:40, th:40, crack:.12, crackCol:'rgba(255,94,214,.34)', crackGlow:true, moss:0, spark:0, star:.18,
+      runeCol:'255,116,224', circleCol:'224,96,255', spokes:5,
+      runeSpots:[[459, 263], [377, 327], [263, 327], [181, 263], [181, 173], [263, 109], [377, 109], [459, 173]],
+      vignette:'4,1,12', border:'#3a1a6a', borderHi:'rgba(255,120,230,.34)',
+      flameA:'#c04cff', flameB:'#ff9cf0', torchGlow:['rgba(200,90,255,.36)','rgba(160,50,255,.12)','rgba(160,50,255,0)'],
+      ambient:'void', ambCol:'210,128,255'
+    }
+  };
+  const zoneOf = w => (WAVES[w - 1] && WAVES[w - 1].zone) || 'crypt';
 
   /* ---------- melhorias (pool de 16) ---------- */
   const BASE_HP = 8;
@@ -176,7 +256,7 @@ function createCrypt(meta){
 
   return {
     id: meta.id, title: meta.title, emoji: meta.emoji,
-    unit: 'PONTOS', hudUnit: o.hudUnit || 'pts',
+    unit: 'PONTOS', hudUnit: o.hudUnit || 'pts', ownHud: true,
     desc: o.desc,
     ctrl: '<span class="key">WASD</span>/<span class="key">setas</span> mover · tiro automático · <span class="key">Espaço</span>/<span class="key">Shift</span> dash · <span class="key">1</span>-<span class="key">3</span> ou <span class="key">clique</span> escolher 1 de 3 melhorias',
     overTitle: o.over,
@@ -202,13 +282,15 @@ function createCrypt(meta){
       this.banner = null; this.waveIsBoss = false; this.waveClearing = false;
       this.toSpawn = 0; this.quota = 1; this.spawned = 0; this.eliteSet = new Set(); this.cfg = WAVES[0];
       this.overTitle = o.over; this.baseOver = o.over;
-      this.buildFloor();
+      this.zoneId = 'crypt'; this.zone = ZONES.crypt; this.floor = null;
+      this.buildFloor('crypt');
       this.startWave(1);
     },
 
-    /* ================= ARENA (piso pré-gerado) ================= */
-    buildFloor(){
-      let seed = 1337;
+    /* ================= ARENA (mapa da região, pré-gerado) ================= */
+    buildFloor(zoneId){
+      const Z = ZONES[zoneId] || ZONES.crypt;
+      let seed = Z.seed | 0;
       const rng = () => {
         seed = (seed + 0x6D2B79F5) | 0;
         let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -216,33 +298,49 @@ function createCrypt(meta){
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
       const stones = [];
-      const tw = 36, th = 34;
+      const tw = Z.tw, th = Z.th;
       const cols = Math.ceil((AX1 - AX0) / tw), rows = Math.ceil((AY1 - AY0) / th);
       for(let r = 0; r < rows; r++){
         for(let c = 0; c < cols; c++){
           const x = AX0 + c * tw, y = AY0 + r * th;
           const w = Math.min(tw, AX1 - x), h = Math.min(th, AY1 - y);
-          const l = 12 + rng() * 6;
-          const hue = 262 + rng() * 18;
+          const l = Z.light[0] + rng() * Z.light[1];
+          const hue = Z.hue[0] + rng() * Z.hue[1];
           stones.push({
             x, y, w, h,
-            col: 'hsl(' + hue.toFixed(0) + ',26%,' + l.toFixed(0) + '%)',
-            hi: 'hsla(' + hue.toFixed(0) + ',35%,' + (l + 10).toFixed(0) + '%,.35)',
-            crack: rng() < 0.16 ? (rng() < 0.5 ? 1 : 2) : 0,
-            moss: rng() < 0.1
+            col: 'hsl(' + hue.toFixed(0) + ',' + Z.sat + '%,' + l.toFixed(0) + '%)',
+            hi: 'hsla(' + hue.toFixed(0) + ',' + Math.min(90, Z.sat + 14) + '%,' + (l + Z.hiAdd).toFixed(0) + '%,' + Z.hiA + ')',
+            crack: rng() < Z.crack ? (rng() < 0.5 ? 1 : 2) : 0,
+            moss: rng() < Z.moss,
+            spark: rng() < Z.spark,
+            star: rng() < Z.star,
+            starP: rng() * TAU
           });
         }
       }
       const runes = [];
-      const spots = [[70, 92], [568, 96], [84, 350], [556, 344], [320, 70], [320, 366]];
-      for(const s of spots) runes.push({ x:s[0], y:s[1], k: rndi(3), s: 9 + rng() * 5, p: rng() * TAU });
-      this.floor = { stones, runes };
+      for(const s of Z.runeSpots) runes.push({ x:s[0], y:s[1], k: rndi(3), s: 9 + rng() * 5, p: rng() * TAU });
+      const motes = [];
+      if(Z.ambient !== 'none'){
+        for(let i = 0; i < 46; i++){
+          motes.push({ x: AX0 + 10 + rng() * (AX1 - AX0 - 20), y: AY0 + 10 + rng() * (AY1 - AY0 - 20), s: 1.1 + rng() * 1.7, p: rng() * TAU, k: 0.35 + rng() * 0.8 });
+        }
+      }
+      this.floor = { stones, runes, motes, zone: zoneId };
     },
 
     /* ================= ONDAS / SPAWN ================= */
     startWave(w){
       this.wave = w;
       const cfg = WAVES[w - 1];
+      const zid = cfg.zone || 'crypt';
+      let newZone = null;
+      if(this.zoneId !== zid || !this.floor){
+        if(this.wave > 1) newZone = ZONES[zid] || ZONES.crypt;
+        this.zoneId = zid;
+        this.zone = ZONES[zid] || ZONES.crypt;
+        this.buildFloor(zid);
+      }
       this.cfg = cfg;
       this.waveIsBoss = !!cfg.boss;
       this.waveClearing = false;
@@ -257,8 +355,12 @@ function createCrypt(meta){
       }
       this.spawnT = this.waveIsBoss ? 1.0 : 1.35;
       this.ebullets = []; this.bullets = [];
+      const Z = this.zone;
       const bossName = this.waveIsBoss ? BOSSES[cfg.boss].name : '';
-      const hint = w === 1 ? 'As lâminas atiram sozinhas · Dash: Espaço/Shift' : (this.waveIsBoss ? 'Chefe da onda ' + w + ' de ' + WAVES.length : (this.picked ? 'Nova melhoria: ' + this.picked.icon + ' ' + this.picked.name : 'Escolha 1 de 3 melhorias ao limpar a onda'));
+      const hint = w === 1 ? 'As lâminas atiram sozinhas · Dash: Espaço/Shift'
+        : (this.waveIsBoss ? 'Chefe da onda ' + w + ' de ' + WAVES.length + ' · ' + Z.name
+          : (newZone ? 'NOVA REGIÃO: ' + newZone.name
+            : (this.picked ? 'Nova melhoria: ' + this.picked.icon + ' ' + this.picked.name : 'Escolha 1 de 3 melhorias ao limpar a onda')));
       this.banner = {
         title: this.waveIsBoss ? 'CHEFE: ' + bossName : 'ONDA ' + w + ' DE ' + WAVES.length,
         sub: this.waveIsBoss ? bossName : cfg.name,
@@ -952,20 +1054,25 @@ function createCrypt(meta){
           const s = (Math.floor(e.phase) % 2) ? 1 : -1;
           mx = -ny * s * e.spd * 0.8; my = nx * s * e.spd * 0.8;
         }
+      } else if(e.type === 'imp'){
+        const sw = Math.sin(e.t * 9 + e.phase) * 0.62;
+        const s = 1 + 0.16 * Math.abs(Math.sin(e.t * 6 + e.phase));
+        mx = (nx - ny * sw) * e.spd * s; my = (ny + nx * sw) * e.spd * s;
       } else if(e.type === 'skel'){
         const s = 1 + 0.12 * Math.sin(e.t * 3 + e.phase);
         mx = nx * e.spd * s; my = ny * e.spd * s;
-      } else if(e.type === 'cultist'){
+      } else if(e.type === 'cultist' || e.type === 'wisp'){
+        const wisp = e.type === 'wisp';
         if(e.state === 'cast'){
           e.castT -= dt;
           if(e.castT > 0.26) e.aim = Math.atan2(dy, dx);
           if(e.castT <= 0){
-            const sp = 195 + this.wave * 5;
+            const sp = (wisp ? 165 : 195) + this.wave * 5;
             const ox = e.x + Math.cos(e.aim) * (e.r + 4), oy = e.y + Math.sin(e.aim) * (e.r + 4);
-            this.shootE(ox, oy, e.aim, sp, 1, e.elite ? '#ffb36b' : '#ff5e7a', 5);
+            this.shootE(ox, oy, e.aim, sp, 1, e.elite ? '#ffb36b' : (wisp ? '#7fd8ff' : '#ff5e7a'), wisp ? 6 : 5);
             e.state = 'move';
-            e.atkCd = (e.elite ? 1.7 : 2.3) + Math.random() * 0.5;
-            this.burst(ox, oy, '#ff7b9c', 4, 65);
+            e.atkCd = (e.elite ? 1.7 : 2.3) + Math.random() * 0.5 + (wisp ? 0.25 : 0);
+            this.burst(ox, oy, wisp ? '#7fd8ff' : '#ff7b9c', 4, 65);
           }
         } else {
           let tx, ty;
@@ -1048,13 +1155,20 @@ function createCrypt(meta){
     },
 
     bossStartAct(b, aimP){
-      const B = BOSSES[b.boss];
+      const B = BOSSES[b.boss], enr = b.enraged;
       let act = B.seq[b.actIdx % B.seq.length];
       b.actIdx++;
       const addsAlive = this.enemies.filter(e => e.add && !e.dead && e.spawnT <= 0).length;
-      if(act === 'summon' && addsAlive >= 6) act = b.boss === 'king' ? 'ring' : 'fan';
+      if(act === 'summon' && addsAlive >= 6) act = B.noSummonAct || 'fan';
       b.act = act; b.aim = aimP; b.state = 'tele';
-      b.actT = act === 'charge' ? (b.enraged ? 0.62 : 0.78) : act === 'summon' ? 0.55 : 0.62;
+      b.actT = act === 'charge' ? (enr ? 0.62 : 0.78) : act === 'summon' ? 0.55 : act === 'rain' ? (enr ? 0.76 : 0.9) : 0.62;
+      if(act === 'rain'){
+        // colunas de chuva (estalactites / rochas / orbes) espalhadas pela arena
+        const n = B.rainN || 5;
+        b.rainXs = [];
+        const span = AX1 - AX0 - 64;
+        for(let i = 0; i < n; i++) b.rainXs.push(AX0 + 32 + ((i + 0.5) / n) * span + rand(-13, 13));
+      }
       const col = act === 'summon' ? '#b07bff' : (act === 'fan' || act === 'charge' ? '#ff5e7a' : B.accent);
       this.ring(b.x, b.y, b.r + 26, col, 0.36);
     },
@@ -1062,7 +1176,7 @@ function createCrypt(meta){
     bossReleaseAct(b){
       const B = BOSSES[b.boss], enr = b.enraged, a = b.aim;
       if(b.act === 'ring'){
-        const n = (b.boss === 'king' ? 12 : 15) + (enr ? 4 : 0);
+        const n = (B.ringN || 14) + (enr ? 4 : 0);
         const sp = 132 + this.wave * 2 + (enr ? 16 : 0);
         const off = b.spiralOff; b.spiralOff += 0.27;
         for(let i = 0; i < n; i++){
@@ -1074,8 +1188,8 @@ function createCrypt(meta){
         this.shake = Math.max(this.shake, 0.14);
         b.state = 'recover'; b.actT = 0.36;
       } else if(b.act === 'fan'){
-        const n = (b.boss === 'king' ? 5 : 7) + (enr ? 2 : 0);
-        const half = (b.boss === 'king' ? 0.44 : 0.52) + (enr ? 0.08 : 0);
+        const n = (B.fanN || 6) + (enr ? 2 : 0);
+        const half = (B.fanHalf || 0.48) + (enr ? 0.08 : 0);
         const sp = 205 + this.wave * 3;
         for(let i = 0; i < n; i++){
           const ang = a + (n > 1 ? (i / (n - 1) - 0.5) * 2 * half : 0);
@@ -1085,13 +1199,23 @@ function createCrypt(meta){
         b.state = 'recover'; b.actT = 0.3;
       } else if(b.act === 'charge'){
         b.state = 'charge'; b.actT = enr ? 0.62 : 0.55;
-        this.burst(b.x, b.y, b.boss === 'king' ? '#ffd166' : '#e07bff', 14, 170);
+        this.burst(b.x, b.y, B.accent, 14, 170);
         this.shake = Math.max(this.shake, 0.22);
       } else if(b.act === 'spiral'){
         b.state = 'spiral'; b.spiralT = 0; b.actT = enr ? 1.0 : 0.86;
         b.spiralOff += 0.4;
         this.burst(b.x, b.y, B.bullet, 14, 150);
         this.shake = Math.max(this.shake, 0.16);
+      } else if(b.act === 'rain'){
+        const xs = b.rainXs || [];
+        const sp = 300 + this.wave * 6 + (enr ? 30 : 0);
+        for(const x of xs){
+          this.shootE(x + rand(-4, 4), AY0 + 9, Math.PI / 2 + rand(-0.045, 0.045), sp, 1, B.bullet, B.br + 1, 5);
+          this.burst(x, AY0 + 10, B.bullet, 4, 70, { angle: Math.PI / 2, spread: 0.5 });
+        }
+        b.rainXs = null;
+        this.shake = Math.max(this.shake, 0.14);
+        b.state = 'recover'; b.actT = 0.42;
       } else if(b.act === 'summon'){
         this.bossSummon(b, B.summon + (enr ? 2 : 0));
         b.state = 'recover'; b.actT = 0.45;
@@ -1102,10 +1226,10 @@ function createCrypt(meta){
       const B = BOSSES[b.boss], p = this.p;
       const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1;
       const aimP = Math.atan2(dy, dx);
-      if(!b.enraged && b.hp <= b.maxHp * (b.boss === 'king' ? 0.5 : 0.4)){
+      if(!b.enraged && b.hp <= b.maxHp * (B.enrage || 0.45)){
         b.enraged = true;
         this.banner = {
-          title: b.boss === 'king' ? 'O REI SE ENFURECEU!' : 'O DEVORADOR SE ENFURECEU!',
+          title: B.enrageTxt || 'O CHEFE SE ENFURECEU!',
           sub: 'Ataques mais rápidos e numerosos', sub2: '',
           t: 1.8, max: 1.8, color: '#ff5e7a'
         };
@@ -1129,22 +1253,22 @@ function createCrypt(meta){
         if(b.actT <= 0) this.bossReleaseAct(b);
       } else if(b.state === 'charge'){
         b.actT -= dt;
-        const sp = (b.boss === 'king' ? 390 : 430) * (enr ? 1.12 : 1);
+        const sp = (B.chargeSpd || 410) * (enr ? 1.12 : 1);
         b.x += Math.cos(b.aim) * sp * dt; b.y += Math.sin(b.aim) * sp * dt;
         if(Math.random() < 0.85){
-          this.parts.push({ x: b.x + rand(-b.r * 0.5, b.r * 0.5), y: b.y + b.r * 0.5 + rand(-4, 6), vx: rand(-25, 25), vy: rand(-40, -8), life: 0.34, max: 0.34, color: b.boss === 'king' ? '#c9b78a' : '#b07bff', size: rand(2.5, 5), grav: 0 });
+          this.parts.push({ x: b.x + rand(-b.r * 0.5, b.r * 0.5), y: b.y + b.r * 0.5 + rand(-4, 6), vx: rand(-25, 25), vy: rand(-40, -8), life: 0.34, max: 0.34, color: B.accent, size: rand(2.5, 5), grav: 0 });
         }
         if(this.clampEnemy(b)) b.actT = 0;
         if(b.actT <= 0){
           b.state = 'recover'; b.actT = 0.4;
-          this.ring(b.x, b.y, b.r + 22, b.boss === 'king' ? '#ffd166' : '#e07bff', 0.3);
+          this.ring(b.x, b.y, b.r + 22, B.accent, 0.3);
           this.shake = Math.max(this.shake, 0.18);
         }
       } else if(b.state === 'spiral'){
         b.actT -= dt; b.spiralT -= dt;
         if(b.spiralT <= 0){
           b.spiralT = enr ? 0.165 : 0.21;
-          const n = (b.boss === 'king' ? 7 : 8) + (enr ? 3 : 0);
+          const n = (B.spiralN || 8) + (enr ? 3 : 0);
           const sp = 138 + this.wave * 2 + (enr ? 18 : 0);
           for(let i = 0; i < n; i++){
             const a = b.spiralOff + i * TAU / n;
@@ -1158,7 +1282,7 @@ function createCrypt(meta){
         b.actT -= dt;
         if(b.actT <= 0){
           b.state = 'move';
-          b.actCd = b.boss === 'king' ? (enr ? 0.72 : 1.0) : (enr ? 0.6 : 0.85);
+          b.actCd = enr ? (B.cdEnr || 0.66) : (B.cd || 0.9);
         }
       }
     },
@@ -1190,13 +1314,14 @@ function createCrypt(meta){
     },
 
     drawTorch(x, y){
+      const Z = this.zone || ZONES.crypt;
       const fl = 0.8 + 0.2 * Math.sin(this.t * 9 + x * 0.7 + y);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       const g = ctx.createRadialGradient(x, y - 4, 2, x, y - 4, 56 * fl);
-      g.addColorStop(0, 'rgba(255,170,70,.32)');
-      g.addColorStop(0.4, 'rgba(255,120,40,.11)');
-      g.addColorStop(1, 'rgba(255,120,40,0)');
+      g.addColorStop(0, Z.torchGlow[0]);
+      g.addColorStop(0.4, Z.torchGlow[1]);
+      g.addColorStop(1, Z.torchGlow[2]);
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(x, y - 4, 56 * fl, 0, TAU); ctx.fill();
       ctx.restore();
@@ -1204,13 +1329,13 @@ function createCrypt(meta){
       ctx.fillRect(x - 5, y + 5, 10, 6);
       ctx.fillStyle = '#3a2a58';
       ctx.fillRect(x - 3, y + 2, 6, 5);
-      ctx.fillStyle = '#ff7a1a';
+      ctx.fillStyle = Z.flameA;
       ctx.beginPath();
       ctx.moveTo(x - 4, y + 2);
       ctx.quadraticCurveTo(x - 6, y - 6, x + Math.sin(this.t * 11 + x) * 2, y - 13 * fl);
       ctx.quadraticCurveTo(x + 6, y - 5, x + 4, y + 2);
       ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#ffd166';
+      ctx.fillStyle = Z.flameB;
       ctx.beginPath();
       ctx.moveTo(x - 2, y + 2);
       ctx.quadraticCurveTo(x - 2.5, y - 4, x + Math.sin(this.t * 13 + x) * 1.2, y - 8 * fl);
@@ -1219,50 +1344,90 @@ function createCrypt(meta){
     },
 
     drawArena(){
-      ctx.fillStyle = '#0a0616';
-      ctx.fillRect(0, 0, W, H);
+      const Z = this.zone || ZONES.crypt;
       const F = this.floor;
-      ctx.fillStyle = '#0d0819';
+      ctx.fillStyle = Z.bg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = Z.floor;
       ctx.fillRect(AX0, AY0, AX1 - AX0, AY1 - AY0);
+      const pulse = 0.55 + 0.35 * Math.sin(this.t * 2.4);
       for(const s of F.stones){
         ctx.fillStyle = s.col;
         ctx.fillRect(s.x + 1, s.y + 1, s.w - 2, s.h - 2);
         ctx.fillStyle = s.hi;
         ctx.fillRect(s.x + 1, s.y + 1, s.w - 2, 1.5);
         if(s.crack){
-          ctx.strokeStyle = 'rgba(5,2,12,.45)'; ctx.lineWidth = 1;
-          ctx.beginPath();
-          if(s.crack === 1){
-            ctx.moveTo(s.x + s.w * 0.25, s.y + s.h * 0.3);
-            ctx.lineTo(s.x + s.w * 0.5, s.y + s.h * 0.55);
-            ctx.lineTo(s.x + s.w * 0.45, s.y + s.h * 0.8);
+          const drawCrack = () => {
+            ctx.beginPath();
+            if(s.crack === 1){
+              ctx.moveTo(s.x + s.w * 0.25, s.y + s.h * 0.3);
+              ctx.lineTo(s.x + s.w * 0.5, s.y + s.h * 0.55);
+              ctx.lineTo(s.x + s.w * 0.45, s.y + s.h * 0.8);
+            } else {
+              ctx.moveTo(s.x + s.w * 0.2, s.y + s.h * 0.65);
+              ctx.lineTo(s.x + s.w * 0.55, s.y + s.h * 0.45);
+              ctx.lineTo(s.x + s.w * 0.85, s.y + s.h * 0.7);
+            }
+            ctx.stroke();
+          };
+          if(Z.crackGlow){
+            ctx.save();
+            ctx.strokeStyle = Z.crackCol; ctx.lineWidth = 3.2; ctx.globalAlpha = pulse * 0.45;
+            drawCrack();
+            ctx.globalAlpha = 0.65 + 0.3 * pulse;
+            ctx.strokeStyle = Z.crackCol; ctx.lineWidth = 1.3;
+            drawCrack();
+            ctx.restore();
           } else {
-            ctx.moveTo(s.x + s.w * 0.2, s.y + s.h * 0.65);
-            ctx.lineTo(s.x + s.w * 0.55, s.y + s.h * 0.45);
-            ctx.lineTo(s.x + s.w * 0.85, s.y + s.h * 0.7);
+            ctx.strokeStyle = Z.crackCol; ctx.lineWidth = 1;
+            drawCrack();
           }
-          ctx.stroke();
         }
         if(s.moss){
           ctx.fillStyle = 'rgba(90,150,110,.15)';
           ctx.fillRect(s.x + 2, s.y + s.h - 7, s.w * 0.4, 4);
         }
+        if(s.spark){
+          const sx = s.x + s.w * 0.68, sy = s.y + s.h * 0.3;
+          const sp = 0.25 + 0.25 * Math.sin(this.t * 3 + s.starP);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(220,248,255,' + (0.3 + sp).toFixed(3) + ')'; ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(sx - 4, sy); ctx.lineTo(sx + 4, sy);
+          ctx.moveTo(sx, sy - 4); ctx.lineTo(sx, sy + 4);
+          ctx.stroke();
+          ctx.restore();
+        }
+        if(s.star){
+          const tw = 0.3 + 0.5 * Math.abs(Math.sin(this.t * 1.6 + s.starP));
+          ctx.fillStyle = 'rgba(232,196,255,' + tw.toFixed(3) + ')';
+          dot(s.x + s.w * 0.5 + Math.sin(s.starP) * s.w * 0.22, s.y + s.h * 0.5 + Math.cos(s.starP) * s.h * 0.22, 0.9 + 0.9 * tw);
+        }
       }
-      // circulo arcano central
+      // circulo arcano central (varia por regiao)
       const cx = W / 2, cy = (AY0 + AY1) / 2;
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.strokeStyle = 'rgba(160,120,255,.10)'; ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(' + Z.circleCol + ',.10)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(0, 0, 96, 0, TAU); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, 72, 0, TAU); ctx.stroke();
-      ctx.rotate(this.t * 0.08);
-      ctx.strokeStyle = 'rgba(160,120,255,.09)'; ctx.lineWidth = 1.4;
-      for(let i = 0; i < 8; i++){
-        const a = i * TAU / 8;
+      if(Z.ambient === 'ember' || Z.ambient === 'void'){
+        ctx.beginPath(); ctx.arc(0, 0, 54, 0, TAU); ctx.stroke();
+      }
+      ctx.rotate(this.t * (Z.ambient === 'void' ? 0.16 : 0.08));
+      ctx.strokeStyle = 'rgba(' + Z.circleCol + ',.09)'; ctx.lineWidth = 1.4;
+      const NS = Z.spokes || 8;
+      for(let i = 0; i < NS; i++){
+        const a = i * TAU / NS;
         ctx.beginPath();
         ctx.moveTo(Math.cos(a) * 72, Math.sin(a) * 72);
         ctx.lineTo(Math.cos(a) * 96, Math.sin(a) * 96);
         ctx.stroke();
+        if(Z.ambient === 'void'){
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * 54, Math.sin(a) * 54, 3, 0, TAU);
+          ctx.stroke();
+        }
       }
       ctx.restore();
       // runas no piso
@@ -1270,7 +1435,7 @@ function createCrypt(meta){
         const a = 0.2 + 0.14 * Math.sin(this.t * 1.6 + rune.p);
         ctx.save();
         ctx.translate(rune.x, rune.y);
-        ctx.strokeStyle = 'rgba(170,130,255,' + a.toFixed(3) + ')';
+        ctx.strokeStyle = 'rgba(' + Z.runeCol + ',' + a.toFixed(3) + ')';
         ctx.lineWidth = 1.6;
         const s = rune.s;
         ctx.beginPath();
@@ -1282,19 +1447,49 @@ function createCrypt(meta){
       }
       // vinheta interna
       const vg = ctx.createRadialGradient(cx, cy, 110, cx, cy, 380);
-      vg.addColorStop(0, 'rgba(6,3,14,0)');
-      vg.addColorStop(1, 'rgba(6,3,14,.6)');
+      vg.addColorStop(0, 'rgba(' + Z.vignette + ',0)');
+      vg.addColorStop(1, 'rgba(' + Z.vignette + ',.6)');
       ctx.fillStyle = vg;
       ctx.fillRect(AX0, AY0, AX1 - AX0, AY1 - AY0);
+      // particulas ambientais da regiao
+      if(F.motes && F.motes.length){
+        const aw = AX1 - AX0, ah = AY1 - AY0, t = this.t;
+        ctx.save();
+        if(Z.ambient === 'ember' || Z.ambient === 'void') ctx.globalCompositeOperation = 'lighter';
+        for(const m of F.motes){
+          let px, py, al, sz = m.s;
+          if(Z.ambient === 'snow'){
+            px = AX0 + ((m.x - AX0 + Math.sin(t * 0.9 + m.p) * 18) % aw + aw) % aw;
+            py = AY0 + ((m.y - AY0 + t * 22 * m.k) % ah);
+            al = 0.3 + 0.3 * Math.sin(t * 2 + m.p);
+          } else if(Z.ambient === 'ember'){
+            px = AX0 + ((m.x - AX0 + Math.sin(t * 1.4 + m.p) * 16) % aw + aw) % aw;
+            py = AY0 + ((m.y - AY0 - t * 30 * m.k) % ah + ah) % ah;
+            al = 0.25 + 0.5 * Math.abs(Math.sin(t * 3 + m.p));
+          } else if(Z.ambient === 'void'){
+            px = AX0 + ((m.x - AX0 + Math.sin(t * 0.5 + m.p) * 10) % aw + aw) % aw;
+            py = AY0 + ((m.y - AY0 - t * 12 * m.k) % ah + ah) % ah;
+            al = 0.22 + 0.45 * Math.abs(Math.sin(t * 1.8 + m.p));
+            sz = m.s * 1.15;
+          } else {
+            px = AX0 + ((m.x + Math.sin(t * 0.4 + m.p) * 12) % aw + aw) % aw;
+            py = AY0 + ((m.y - AY0 - t * 8 * m.k) % ah + ah) % ah;
+            al = 0.12 + 0.2 * Math.abs(Math.sin(t + m.p));
+          }
+          ctx.fillStyle = 'rgba(' + Z.ambCol + ',' + al.toFixed(3) + ')';
+          dot(px, py, sz);
+        }
+        ctx.restore();
+      }
       // tochas
       this.drawTorch(AX0 + 24, AY0 + 22);
       this.drawTorch(AX1 - 24, AY0 + 22);
       this.drawTorch(AX0 + 24, AY1 - 22);
       this.drawTorch(AX1 - 24, AY1 - 22);
       // moldura
-      ctx.strokeStyle = '#2c1c52'; ctx.lineWidth = 5;
+      ctx.strokeStyle = Z.border; ctx.lineWidth = 5;
       ctx.strokeRect(AX0, AY0, AX1 - AX0, AY1 - AY0);
-      ctx.strokeStyle = 'rgba(255,209,102,.26)'; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = Z.borderHi; ctx.lineWidth = 1.2;
       ctx.strokeRect(AX0 + 3.5, AY0 + 3.5, AX1 - AX0 - 7, AY1 - AY0 - 7);
       ctx.strokeStyle = 'rgba(5,2,12,.8)'; ctx.lineWidth = 2;
       ctx.strokeRect(AX0 - 2, AY0 - 2, AX1 - AX0 + 4, AY1 - AY0 + 4);
@@ -1325,13 +1520,13 @@ function createCrypt(meta){
       for(const e of this.enemies){
         if(e.dead || e.spawnT > 0) continue;
         if(e.boss){ this.drawBossTelegraph(e); continue; }
-        if(e.type === 'cultist' && e.state === 'cast'){
+        if((e.type === 'cultist' || e.type === 'wisp') && e.state === 'cast'){
           const k = 1 - clamp(e.castT / 0.55, 0, 1);
           const len = 74;
           const ex = e.x + Math.cos(e.aim) * len, ey = e.y + Math.sin(e.aim) * len;
           ctx.save();
           ctx.globalAlpha = 0.28 + 0.5 * k;
-          ctx.strokeStyle = e.elite ? '#ffb36b' : '#ff5e7a';
+          ctx.strokeStyle = e.elite ? '#ffb36b' : (e.type === 'wisp' ? '#7fd8ff' : '#ff5e7a');
           ctx.lineWidth = 1.6 + k * 1.4;
           ctx.setLineDash([6, 4]);
           ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(ex, ey); ctx.stroke();
@@ -1364,7 +1559,7 @@ function createCrypt(meta){
       if(b.state !== 'tele') return;
       const B = BOSSES[b.boss];
       const enr = b.enraged;
-      const dur = b.act === 'charge' ? (enr ? 0.62 : 0.78) : (b.act === 'summon' ? 0.55 : 0.62);
+      const dur = b.act === 'charge' ? (enr ? 0.62 : 0.78) : b.act === 'summon' ? 0.55 : b.act === 'rain' ? (enr ? 0.76 : 0.9) : 0.62;
       const k = 1 - clamp(b.actT / dur, 0, 1);
       ctx.save();
       const col = b.act === 'summon' ? '#b07bff' : (b.act === 'fan' || b.act === 'charge' ? '#ff5e7a' : B.accent);
@@ -1374,7 +1569,7 @@ function createCrypt(meta){
       ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 30 - 10 * k, 0, TAU); ctx.stroke();
       ctx.setLineDash([]);
       if(b.act === 'fan' || b.act === 'charge'){
-        const half = b.act === 'charge' ? 0.05 : (b.boss === 'king' ? 0.44 : 0.52) + (enr ? 0.08 : 0);
+        const half = b.act === 'charge' ? 0.05 : (B.fanHalf || 0.48) + (enr ? 0.08 : 0);
         const len = b.act === 'charge' ? 300 : 250;
         ctx.strokeStyle = b.act === 'charge' ? '#ff6b5e' : (enr ? '#ff7b9c' : B.bullet);
         if(b.act === 'charge'){
@@ -1409,6 +1604,27 @@ function createCrypt(meta){
         ctx.beginPath(); ctx.arc(b.x, b.y, 44 + 24 * k, 0, TAU); ctx.fill();
         ctx.strokeStyle = '#d8a6ff'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(b.x, b.y, 46 + 24 * k, 0, TAU); ctx.stroke();
+      } else if(b.act === 'rain'){
+        // colunas de ataque caindo do topo
+        const xs = b.rainXs || [];
+        const bh = AY1 - AY0;
+        for(const x of xs){
+          ctx.globalAlpha = 0.1 + 0.2 * k;
+          ctx.fillStyle = B.bullet;
+          ctx.fillRect(x - 13, AY0, 26, bh);
+          ctx.globalAlpha = 0.35 + 0.5 * k;
+          ctx.strokeStyle = B.bullet; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(x - 13, AY0 + 6); ctx.lineTo(x - 13, AY1);
+          ctx.moveTo(x + 13, AY0 + 6); ctx.lineTo(x + 13, AY1); ctx.stroke();
+          ctx.globalAlpha = 0.55 + 0.45 * k;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(x - 6, AY0 + 4); ctx.lineTo(x + 6, AY0 + 4);
+          ctx.lineTo(x, AY0 + 18 + 10 * k + bh * 0.22 * k); ctx.closePath(); ctx.fill();
+          ctx.globalAlpha = (0.3 + 0.4 * k) * (0.4 + 0.6 * k);
+          ctx.fillStyle = B.bullet;
+          ctx.beginPath(); ctx.arc(x, AY0 + 20 + (bh - 24) * k, 5, 0, TAU); ctx.fill();
+        }
       }
       ctx.restore();
     },
@@ -1668,6 +1884,68 @@ function createCrypt(meta){
           ctx.strokeStyle = 'rgba(255,209,102,.6)'; ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.arc(sx, sy - 2, orbR + 4, 0, TAU); ctx.stroke();
         }
+      } else if(e.type === 'wisp'){
+        // espectro gélido: alma flutuante com cristal
+        const bob = Math.sin(t * 3 + ph) * 2.5;
+        const cast = e.state === 'cast';
+        const body = flash ? '#ffffff' : (gold ? '#ffd166' : '#9be7ff');
+        const bodyD = flash ? '#d0e0e6' : (gold ? '#a66a12' : '#3a8fbf');
+        ctx.fillStyle = bodyD;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.85, 0);
+        ctx.quadraticCurveTo(-r * 1.15, r * 1.15 + bob * 0.4, -r * 0.25, r * 1.35 - bob * 0.3);
+        ctx.quadraticCurveTo(0, r * 0.75, r * 0.25, r * 1.35 + bob * 0.3);
+        ctx.quadraticCurveTo(r * 1.15, r * 1.15 - bob * 0.4, r * 0.85, 0);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = body;
+        ctx.beginPath(); ctx.arc(0, -r * 0.15 + bob * 0.9, r * 0.88, 0, TAU); ctx.fill();
+        if(!flash){
+          ctx.fillStyle = 'rgba(255,255,255,.45)';
+          ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.5 + bob * 0.9, r * 0.28, r * 0.16, -0.5, 0, TAU); ctx.fill();
+        }
+        ctx.fillStyle = flash ? '#888' : '#0f2c44';
+        oval(-r * 0.3, -r * 0.2 + bob * 0.9, r * 0.15, r * 0.22, 0.15);
+        oval(r * 0.3, -r * 0.2 + bob * 0.9, r * 0.15, r * 0.22, -0.15);
+        if(!flash){
+          ctx.fillStyle = gold ? '#ff7a1a' : '#e8fbff';
+          dot(-r * 0.3, -r * 0.2 + bob * 0.9, r * 0.07);
+          dot(r * 0.3, -r * 0.2 + bob * 0.9, r * 0.07);
+        }
+        ctx.fillStyle = flash ? '#fff' : '#d4f6ff';
+        ctx.strokeStyle = '#1c4a66'; ctx.lineWidth = 1.2;
+        const cy = -r * 1.15 + bob * 0.9;
+        ctx.beginPath(); ctx.moveTo(0, cy - r * 0.5); ctx.lineTo(r * 0.28, cy); ctx.lineTo(0, cy + r * 0.35); ctx.lineTo(-r * 0.28, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        if(cast){
+          ctx.strokeStyle = 'rgba(127,216,255,.75)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(0, -r * 0.15 + bob * 0.9, r + 4 + Math.sin(t * 18) * 1.5, 0, TAU); ctx.stroke();
+        }
+      } else if(e.type === 'imp'){
+        // diabrete de magma: corredor saltitante com chifres
+        const bob = Math.abs(Math.sin(t * 8 + ph)) * 2;
+        const body = flash ? '#ffffff' : (gold ? '#ffd166' : '#ff8a4a');
+        const bodyD = flash ? '#d8d8d8' : (gold ? '#9c6a1a' : '#8a2f14');
+        ctx.strokeStyle = bodyD; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-r * 0.5, r * 0.45); ctx.quadraticCurveTo(-r * 1.35, r * 0.5 + Math.sin(t * 9 + ph) * r * 0.3, -r * 1.1, -r * 0.25); ctx.stroke();
+        ctx.fillStyle = flash ? '#eee' : '#ffe9c9';
+        ctx.beginPath(); ctx.moveTo(-r * 0.5, -r * 0.62); ctx.lineTo(-r * 0.72, -r * 1.28); ctx.lineTo(-r * 0.18, -r * 0.78); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(r * 0.5, -r * 0.62); ctx.lineTo(r * 0.72, -r * 1.28); ctx.lineTo(r * 0.18, -r * 0.78); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = bodyD;
+        ctx.beginPath(); ctx.ellipse(0, -bob * 0.5, r * 0.95, r * 0.92, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = body;
+        ctx.beginPath(); ctx.ellipse(0, -r * 0.08 - bob * 0.5, r * 0.8, r * 0.76, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = bodyD;
+        ctx.beginPath(); ctx.moveTo(-r * 0.75, -r * 0.15); ctx.lineTo(-r * 1.5, -r * 0.55 + Math.sin(t * 20 + ph) * 2.5); ctx.lineTo(-r * 0.75, r * 0.35); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(r * 0.75, -r * 0.15); ctx.lineTo(r * 1.5, -r * 0.55 + Math.sin(t * 20 + ph) * 2.5); ctx.lineTo(r * 0.75, r * 0.35); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = flash ? '#888' : '#2a0c04';
+        oval(-r * 0.3, -r * 0.12 - bob * 0.5, r * 0.2, r * 0.16, 0.2);
+        oval(r * 0.3, -r * 0.12 - bob * 0.5, r * 0.2, r * 0.16, -0.2);
+        if(!flash){
+          ctx.fillStyle = '#ffe066';
+          dot(-r * 0.28, -r * 0.12 - bob * 0.5, r * 0.09);
+          dot(r * 0.28, -r * 0.12 - bob * 0.5, r * 0.09);
+        }
+        ctx.strokeStyle = flash ? '#aaa' : '#2a0c04'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(0, r * 0.12 - bob * 0.5, r * 0.34, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
       } else {
         // golem de pedra
         const stomp = Math.abs(Math.sin(t * 4 + ph)) * 2;
@@ -1726,14 +2004,17 @@ function createCrypt(meta){
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       const ag = ctx.createRadialGradient(0, 4, b.r * 0.3, 0, 4, b.r * 2.1);
-      const ac = enr ? '255,70,90' : (b.boss === 'king' ? '255,190,90' : '190,110,255');
+      const ac = enr ? '255,70,90' : (B.aura || '190,110,255');
       ag.addColorStop(0, 'rgba(' + ac + ',.26)');
       ag.addColorStop(1, 'rgba(' + ac + ',0)');
       ctx.fillStyle = ag;
       ctx.beginPath(); ctx.arc(0, 4, b.r * 2.1, 0, TAU); ctx.fill();
       ctx.restore();
       if(b.boss === 'king') this.drawKing(b, flash, enr);
-      else this.drawDevourer(b, flash, enr);
+      else if(b.boss === 'devourer') this.drawDevourer(b, flash, enr);
+      else if(b.boss === 'lich') this.drawLich(b, flash, enr);
+      else if(b.boss === 'colossus') this.drawColossus(b, flash, enr);
+      else this.drawReaper(b, flash, enr);
       if(flash){
         ctx.globalAlpha = clamp(b.hitT / 0.1, 0, 1) * 0.3;
         ctx.fillStyle = '#ffffff';
@@ -1913,6 +2194,286 @@ function createCrypt(meta){
           const a = t * 2.6 + i * TAU / 5;
           ctx.fillStyle = 'rgba(255,94,122,.5)';
           dot(Math.cos(a) * r * 1.05, Math.sin(a) * r * 0.85, 3.2 + Math.sin(t * 9 + i) * 1.1);
+        }
+      }
+    },
+
+    drawLich(b, flash, enr){
+      const r = b.r, t = b.t;
+      const outline = '#0a1f38';
+      const robe = flash ? '#ffffff' : (enr ? '#6fb7e8' : '#2f7ab5');
+      const robeD = flash ? '#d4e4ee' : (enr ? '#2c5a8a' : '#173f66');
+      const bone = flash ? '#ffffff' : (enr ? '#ffe0e6' : '#e8f8ff');
+      const glow = flash ? '#ffffff' : (enr ? '#ff6b8a' : '#7fe7ff');
+      const float = Math.sin(t * 2.4) * r * 0.09;
+      // manto esvoaçante
+      ctx.fillStyle = robeD;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.72, -r * 0.2 + float);
+      ctx.quadraticCurveTo(-r * 1.25, r * 0.55, -r * 0.95, r * 1.25 + float);
+      ctx.quadraticCurveTo(-r * 0.55, r * 0.95, -r * 0.3, r * 1.38 + float + Math.sin(t * 3) * 3);
+      ctx.quadraticCurveTo(0, r * 1.02, r * 0.3, r * 1.38 + float - Math.sin(t * 3) * 3);
+      ctx.quadraticCurveTo(r * 0.55, r * 0.95, r * 0.95, r * 1.25 + float);
+      ctx.quadraticCurveTo(r * 1.25, r * 0.55, r * 0.72, -r * 0.2 + float);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = outline; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = robe;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.55, -r * 0.15 + float);
+      ctx.quadraticCurveTo(-r * 0.85, r * 0.5, -r * 0.62, r * 1.0 + float);
+      ctx.quadraticCurveTo(0, r * 0.75, r * 0.62, r * 1.0 + float);
+      ctx.quadraticCurveTo(r * 0.85, r * 0.5, r * 0.55, -r * 0.15 + float);
+      ctx.closePath(); ctx.fill();
+      // cranio
+      const hy = -r * 0.42 + float;
+      ctx.fillStyle = outline; dot(0, hy, r * 0.68);
+      ctx.fillStyle = bone; dot(0, hy - 1, r * 0.6);
+      ctx.fillStyle = bone; rr(-r * 0.3, hy + r * 0.35, r * 0.6, r * 0.3, 4); ctx.fill();
+      ctx.strokeStyle = outline; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.beginPath();
+      for(let i = -1; i <= 1; i++){ ctx.moveTo(i * r * 0.14, hy + r * 0.36); ctx.lineTo(i * r * 0.14, hy + r * 0.6); }
+      ctx.stroke();
+      // olhos
+      ctx.fillStyle = '#0c2438';
+      oval(-r * 0.24, hy - r * 0.06, r * 0.17, r * 0.2, 0.15);
+      oval(r * 0.24, hy - r * 0.06, r * 0.17, r * 0.2, -0.15);
+      ctx.fillStyle = glow;
+      dot(-r * 0.22, hy - r * 0.05, r * 0.085 + 0.02 * r * Math.sin(t * 6));
+      dot(r * 0.22, hy - r * 0.05, r * 0.085 + 0.02 * r * Math.sin(t * 6 + 1));
+      // coroa de gelo
+      ctx.save();
+      ctx.translate(0, hy - r * 0.5 + Math.sin(t * 3) * 1.2);
+      ctx.fillStyle = flash ? '#fff' : '#bfefff';
+      ctx.strokeStyle = '#16405e'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.55, 0);
+      ctx.lineTo(-r * 0.68, -r * 0.5); ctx.lineTo(-r * 0.34, -r * 0.22);
+      ctx.lineTo(-r * 0.18, -r * 0.72);
+      ctx.lineTo(0, -r * 0.3);
+      ctx.lineTo(r * 0.18, -r * 0.72);
+      ctx.lineTo(r * 0.34, -r * 0.22); ctx.lineTo(r * 0.68, -r * 0.5); ctx.lineTo(r * 0.55, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = enr ? '#ff6b8a' : '#4fd4ff';
+      dot(0, -r * 0.14, r * 0.08);
+      ctx.restore();
+      // cajado de gelo
+      const raise = b.state === 'tele' && (b.act === 'fan' || b.act === 'ring' || b.act === 'rain' || b.act === 'spiral');
+      const sx = r * 1.05, sy = (raise ? -r * 0.5 : r * 0.45) + float;
+      ctx.strokeStyle = outline; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(r * 0.85, r * 0.95 + float); ctx.lineTo(sx, sy); ctx.stroke();
+      ctx.strokeStyle = '#8a6a4a'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(r * 0.85, r * 0.95 + float); ctx.lineTo(sx, sy); ctx.stroke();
+      const og = raise ? 1.25 : 1;
+      ctx.save();
+      ctx.translate(sx, sy - r * 0.16);
+      ctx.rotate(t * (raise ? 3 : 1));
+      ctx.fillStyle = flash ? '#fff' : glow;
+      ctx.beginPath();
+      for(let i = 0; i < 6; i++){
+        const a = i * TAU / 6;
+        const rr2 = (i % 2 === 0 ? r * 0.34 : r * 0.16) * og;
+        if(i === 0) ctx.moveTo(Math.cos(a) * rr2, Math.sin(a) * rr2);
+        else ctx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = outline; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.restore();
+      // cristais orbitais
+      for(let i = 0; i < 3; i++){
+        const a = t * 1.5 + i * TAU / 3;
+        const ox = Math.cos(a) * r * 1.45, oy = Math.sin(a) * r * 0.62 - r * 0.1 + float;
+        ctx.save();
+        ctx.translate(ox, oy); ctx.rotate(a + Math.PI / 2);
+        ctx.fillStyle = flash ? '#fff' : (enr ? '#ffb0c0' : '#bff4ff');
+        ctx.beginPath(); ctx.moveTo(0, -r * 0.24); ctx.lineTo(r * 0.11, 0); ctx.lineTo(0, r * 0.24); ctx.lineTo(-r * 0.11, 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#16405e'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.restore();
+      }
+      if(enr){
+        for(let i = 0; i < 4; i++){
+          const a = t * 3 + i * TAU / 4;
+          ctx.fillStyle = 'rgba(255,94,122,.5)';
+          dot(Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.8, 3 + Math.sin(t * 10 + i) * 1.1);
+        }
+      }
+    },
+
+    drawColossus(b, flash, enr){
+      const r = b.r, t = b.t;
+      const outline = '#1c0a06';
+      const rock = flash ? '#ffffff' : (enr ? '#7a3324' : '#4a241c');
+      const rockHi = flash ? '#e0e0e0' : (enr ? '#a8482e' : '#7a3d2a');
+      const lava = flash ? '#ffffff' : (enr ? '#ff4f4f' : '#ff9a3d');
+      const lavaHi = flash ? '#ffffff' : '#ffe08a';
+      const chg = b.state === 'charge' || (b.state === 'tele' && b.act === 'charge');
+      // pernas
+      ctx.fillStyle = outline;
+      rr(-r * 0.78, r * 0.35, r * 0.62, r * 0.88, 8); ctx.fill();
+      rr(r * 0.16, r * 0.35, r * 0.62, r * 0.88, 8); ctx.fill();
+      ctx.fillStyle = rock;
+      rr(-r * 0.72, r * 0.4, r * 0.48, r * 0.74, 6); ctx.fill();
+      rr(r * 0.24, r * 0.4, r * 0.48, r * 0.74, 6); ctx.fill();
+      // bracos gigantes
+      const armA = chg ? -0.9 : Math.sin(t * 2 + 1) * 0.12;
+      for(let s = -1; s <= 1; s += 2){
+        ctx.save();
+        ctx.translate(s * r * 0.9, -r * 0.15);
+        ctx.rotate(s * (0.25 + armA));
+        ctx.fillStyle = outline;
+        rr(-r * 0.3, -r * 0.2, r * 0.6, r * 1.15, 9); ctx.fill();
+        ctx.fillStyle = rockHi;
+        rr(-r * 0.24, -r * 0.16, r * 0.48, r * 1.05, 7); ctx.fill();
+        ctx.fillStyle = outline; dot(0, r * 1.0, r * 0.42);
+        ctx.fillStyle = rock; dot(0, r * 1.0, r * 0.34);
+        ctx.fillStyle = lava; dot(0, r * 1.0, r * 0.14);
+        ctx.restore();
+      }
+      // torso
+      ctx.fillStyle = outline;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.95, -r * 0.75);
+      ctx.lineTo(-r * 1.05, r * 0.5);
+      ctx.quadraticCurveTo(0, r * 0.95, r * 1.05, r * 0.5);
+      ctx.lineTo(r * 0.95, -r * 0.75);
+      ctx.quadraticCurveTo(0, -r * 1.05, -r * 0.95, -r * 0.75);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = rock;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.85, -r * 0.68);
+      ctx.lineTo(-r * 0.94, r * 0.42);
+      ctx.quadraticCurveTo(0, r * 0.82, r * 0.94, r * 0.42);
+      ctx.lineTo(r * 0.85, -r * 0.68);
+      ctx.quadraticCurveTo(0, -r * 0.95, -r * 0.85, -r * 0.68);
+      ctx.closePath(); ctx.fill();
+      // rachaduras de magma
+      ctx.strokeStyle = flash ? '#ddd' : lava; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+      const pulse = 0.65 + 0.35 * Math.sin(t * 5.5);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.5, -r * 0.5); ctx.lineTo(-r * 0.2, -r * 0.15); ctx.lineTo(-r * 0.42, r * 0.18); ctx.lineTo(-r * 0.1, r * 0.5);
+      ctx.moveTo(r * 0.55, -r * 0.42); ctx.lineTo(r * 0.22, -r * 0.05); ctx.lineTo(r * 0.48, r * 0.3);
+      ctx.stroke();
+      ctx.restore();
+      // nucleo de magma
+      const core = ctx.createRadialGradient(0, r * 0.05, 1, 0, r * 0.05, r * 0.34);
+      core.addColorStop(0, lavaHi);
+      core.addColorStop(0.5, lava);
+      core.addColorStop(1, 'rgba(255,90,30,0)');
+      ctx.fillStyle = core;
+      dot(0, r * 0.05, r * 0.36 * (0.85 + 0.15 * pulse));
+      // cabeca
+      const hy = -r * 0.92;
+      ctx.fillStyle = outline; rr(-r * 0.42, hy - r * 0.28, r * 0.84, r * 0.62, 8); ctx.fill();
+      ctx.fillStyle = rockHi; rr(-r * 0.35, hy - r * 0.22, r * 0.7, r * 0.5, 6); ctx.fill();
+      // chifres de obsidiana
+      ctx.fillStyle = outline;
+      for(let s = -1; s <= 1; s += 2){
+        ctx.beginPath();
+        ctx.moveTo(s * r * 0.3, hy - r * 0.18);
+        ctx.lineTo(s * r * 0.62, hy - r * 0.62);
+        ctx.lineTo(s * r * 0.4, hy - r * 0.02);
+        ctx.closePath(); ctx.fill();
+      }
+      // olhos
+      ctx.fillStyle = flash ? '#fff' : lavaHi;
+      dot(-r * 0.16, hy - r * 0.02, r * 0.065);
+      dot(r * 0.16, hy - r * 0.02, r * 0.065);
+      // ombreiras de rocha
+      for(let s = -1; s <= 1; s += 2){
+        ctx.fillStyle = outline; rr(s * r * 0.92 - r * 0.26, -r * 0.86, r * 0.52, r * 0.44, 7); ctx.fill();
+        ctx.fillStyle = rockHi; rr(s * r * 0.92 - r * 0.2, -r * 0.8, r * 0.4, r * 0.32, 5); ctx.fill();
+      }
+      if(enr){
+        for(let i = 0; i < 5; i++){
+          const a = t * 2.5 + i * TAU / 5;
+          ctx.fillStyle = 'rgba(255,140,60,.55)';
+          dot(Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.85, 3.4 + Math.sin(t * 10 + i) * 1.2);
+        }
+      }
+    },
+
+    drawReaper(b, flash, enr){
+      const r = b.r, t = b.t;
+      const outline = '#0b0518';
+      const cloak = flash ? '#ffffff' : (enr ? '#7a1f4a' : '#3a1766');
+      const cloakD = flash ? '#d8d0e0' : (enr ? '#4a1030' : '#241040');
+      const glow = flash ? '#ffffff' : (enr ? '#ff4f6b' : '#ff5ad1');
+      const float = Math.sin(t * 2.6) * r * 0.1;
+      // manto do vazio
+      ctx.fillStyle = cloakD;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.8, -r * 0.5 + float);
+      ctx.quadraticCurveTo(-r * 1.35, r * 0.35, -r * 1.0, r * 1.25 + float);
+      ctx.quadraticCurveTo(-r * 0.62, r * 0.78 + Math.sin(t * 4) * 4, -r * 0.32, r * 1.38 + float);
+      ctx.quadraticCurveTo(0, r * 0.85, r * 0.32, r * 1.38 + float);
+      ctx.quadraticCurveTo(r * 0.62, r * 0.78 - Math.sin(t * 4) * 4, r * 1.0, r * 1.25 + float);
+      ctx.quadraticCurveTo(r * 1.35, r * 0.35, r * 0.8, -r * 0.5 + float);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = outline; ctx.lineWidth = 2; ctx.stroke();
+      // manto interno
+      ctx.fillStyle = cloak;
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.62, -r * 0.45 + float);
+      ctx.quadraticCurveTo(-r * 0.95, r * 0.3, -r * 0.7, r * 0.98 + float);
+      ctx.quadraticCurveTo(0, r * 0.7, r * 0.7, r * 0.98 + float);
+      ctx.quadraticCurveTo(r * 0.95, r * 0.3, r * 0.62, -r * 0.45 + float);
+      ctx.closePath(); ctx.fill();
+      // capuz
+      const hy = -r * 0.55 + float;
+      ctx.fillStyle = outline;
+      ctx.beginPath();
+      ctx.moveTo(0, hy - r * 0.72);
+      ctx.quadraticCurveTo(r * 0.62, hy - r * 0.35, r * 0.5, hy + r * 0.42);
+      ctx.quadraticCurveTo(0, hy + r * 0.72, -r * 0.5, hy + r * 0.42);
+      ctx.quadraticCurveTo(-r * 0.62, hy - r * 0.35, 0, hy - r * 0.72);
+      ctx.closePath(); ctx.fill();
+      // vazio dentro do capuz
+      const vg = ctx.createRadialGradient(0, hy, 1, 0, hy, r * 0.5);
+      vg.addColorStop(0, enr ? '#5a1030' : '#2a0f52');
+      vg.addColorStop(1, '#05020c');
+      ctx.fillStyle = vg;
+      ctx.beginPath(); ctx.ellipse(0, hy + r * 0.02, r * 0.4, r * 0.44, 0, 0, TAU); ctx.fill();
+      // olhos
+      const blink = Math.sin(t * 2.6) > 0.9 ? 0.2 : 1;
+      ctx.fillStyle = glow;
+      oval(-r * 0.15, hy, r * 0.085, r * 0.13 * blink, 0.25);
+      oval(r * 0.15, hy, r * 0.085, r * 0.13 * blink, -0.25);
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      dot(-r * 0.16, hy - r * 0.03, r * 0.03 * blink); dot(r * 0.14, hy - r * 0.03, r * 0.03 * blink);
+      // foice
+      const swing = b.state === 'tele' ? -0.55 + 0.3 * Math.sin(t * 14) : b.state === 'charge' ? 0.4 : Math.sin(t * 2.2) * 0.08;
+      ctx.save();
+      ctx.translate(r * 1.0, r * 0.4 + float * 0.5);
+      ctx.rotate(swing - 0.35);
+      ctx.strokeStyle = outline; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, r * 1.0); ctx.lineTo(0, -r * 1.55); ctx.stroke();
+      ctx.strokeStyle = '#7a5aa8'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(0, r * 1.0); ctx.lineTo(0, -r * 1.55); ctx.stroke();
+      ctx.fillStyle = flash ? '#ffffff' : (enr ? '#ff9ab0' : '#e6b8ff');
+      ctx.strokeStyle = outline; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 1.55);
+      ctx.quadraticCurveTo(r * 1.15, -r * 1.85, r * 1.5, -r * 0.9);
+      ctx.quadraticCurveTo(r * 0.95, -r * 1.45, 0, -r * 1.25);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = glow;
+      dot(0, -r * 1.5, r * 0.1);
+      ctx.restore();
+      // orbes do vazio
+      for(let i = 0; i < 3; i++){
+        const a = -t * 1.8 + i * TAU / 3;
+        const ox = Math.cos(a) * r * 1.25, oy = Math.sin(a) * r * 0.55 - r * 0.15 + float;
+        ctx.fillStyle = 'rgba(' + (enr ? '255,90,110' : '255,90,209') + ',.25)';
+        dot(ox, oy, r * 0.22);
+        ctx.fillStyle = flash ? '#fff' : glow;
+        dot(ox, oy, r * 0.1);
+      }
+      if(enr){
+        for(let i = 0; i < 5; i++){
+          const a = t * 3.4 + i * TAU / 5;
+          ctx.fillStyle = 'rgba(255,94,122,.55)';
+          dot(Math.cos(a) * r * 1.12, Math.sin(a) * r * 0.82, 3 + Math.sin(t * 11 + i) * 1.2);
         }
       }
     },
@@ -2108,9 +2669,15 @@ function createCrypt(meta){
       ctx.font = 'bold 15px ' + FONT;
       ctx.fillStyle = '#ffd166';
       ctx.fillText('ONDA ' + this.wave + '/' + WAVES.length, 14, 19);
+      let rec = 0;
+      try{
+        if(typeof hudRecord === 'function') rec = hudRecord() || 0;
+        else if(typeof bests === 'object' && bests) rec = bests[this.id] || 0;
+      }catch(e){ rec = 0; }
+      const sc = Math.floor(this.score);
       ctx.font = 'bold 8.5px ' + FONT;
       ctx.fillStyle = '#b9a8e8';
-      ctx.fillText(this.cfg.name, 14, 34);
+      ctx.fillText('PTS ' + sc + ' · REC ' + Math.max(rec, sc), 14, 36);
 
       // barra central: horda ou chefe
       const bx = 196, bw = 236, by = 19, bh = 11;
@@ -2133,20 +2700,20 @@ function createCrypt(meta){
           else { fg.addColorStop(0, B.accent); fg.addColorStop(1, B.bullet); }
           ctx.fillStyle = fg; ctx.fillRect(bx, by, bw * frac, bh);
           ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(bx, by + 1.5, bw * frac, 2.5);
-          ctx.fillStyle = 'rgba(8,4,18,.65)'; ctx.fillRect(bx + bw * (boss.boss === 'king' ? 0.5 : 0.4) - 1, by, 2, bh);
+          ctx.fillStyle = 'rgba(8,4,18,.65)'; ctx.fillRect(bx + bw * (B.enrage || 0.45) - 1, by, 2, bh);
           ctx.restore();
         }
         rr(bx, by, bw, bh, 5.5); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.stroke();
         ctx.textAlign = 'left';
         ctx.font = '8px ' + FONT; ctx.fillStyle = boss.enraged ? '#ff8a9b' : '#b9a8e8';
-        ctx.fillText(boss.enraged ? 'FÚRIA ATIVA · CUIDADO COM OS ATAQUES' : 'FÚRIA EM ' + Math.ceil((boss.boss === 'king' ? 0.5 : 0.4) * 100) + '%', bx + 2, 40);
+        ctx.fillText(boss.enraged ? 'FÚRIA ATIVA · CUIDADO COM OS ATAQUES' : 'FÚRIA EM ' + Math.ceil((B.enrage || 0.45) * 100) + '%', bx + 2, 40);
       } else {
         const kills = Math.min(this.quota, this.waveKills);
         const frac = clamp(kills / this.quota, 0, 1);
         ctx.font = 'bold 9px ' + FONT;
         ctx.textAlign = 'left';
         ctx.fillStyle = '#cfc4ea';
-        ctx.fillText('HORDA', bx + 2, 14);
+        ctx.fillText(this.cfg.name, bx + 2, 14);
         ctx.textAlign = 'right'; ctx.fillStyle = '#ffffff';
         ctx.fillText(kills + '/' + this.quota, bx + bw - 2, 14);
         rr(bx, by, bw, bh, 5.5); ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fill();
@@ -2316,9 +2883,9 @@ function createCrypt(meta){
       const build = this.buildNames();
       let head;
       if(this.state === 'win'){
-        head = 'Você selou a <b>Cripta do Tião</b>: venceu as <b>' + WAVES.length + ' ondas</b>, derrotou o <b>Rei Esqueleto</b> e o <b>Devorador da Cripta</b>, com <b>' + this.kills + ' abates</b> e <b>' + this.wave + ' ondas</b> completas.';
+        head = 'Você selou a <b>Cripta do Tião</b>: venceu as <b>' + WAVES.length + ' ondas</b> em 4 regiões, derrotou o <b>Rei Esqueleto</b>, o <b>Devorador da Cripta</b>, o <b>Lich Glacial</b>, o <b>Colosso de Magma</b> e o <b>Ceifador do Vazio</b>, com <b>' + this.kills + ' abates</b> e <b>' + this.wave + ' ondas</b> completas.';
       } else {
-        head = 'Você caiu na <b>onda ' + this.wave + '/' + WAVES.length + '</b>, com <b>' + this.kills + ' abates</b> e <b>' + Math.max(0, this.wave - 1) + ' onda(s)</b> concluída(s).';
+        head = 'Você caiu na <b>onda ' + this.wave + '/' + WAVES.length + '</b> (' + (this.zone ? this.zone.name : 'CRIPTA ANTIGA') + '), com <b>' + this.kills + ' abates</b> e <b>' + Math.max(0, this.wave - 1) + ' onda(s)</b> concluída(s).';
       }
       return head + '<br>Build: <b>' + build + '</b><br>' +
         'Pontos: <b>' + Math.floor(this.score) + '</b> · Recorde: <b>' + (bests[this.id] || 0) + '</b>';
