@@ -56,6 +56,8 @@
     bubble:   { show:false },
     golf:     { show:false },
     crypt:    { pad:'xy', analog:true, secondary:{key:'ShiftLeft', label:'DASH'} },
+    frogger:  { pad:'xy', padRepeat:150, padDiag:false },
+    fruit:    { show:false },
     fishing:  { pad:'x', analog:true, primary:{key:'Space', label:'PUXAR'} },
     catch:    { pad:'xy', analog:true },
     mines:    { show:false },

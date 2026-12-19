@@ -94,7 +94,13 @@ const GAMES = [
    opts:{hudUnit:"pts", desc:"Mini golfe de 18 buracos desenhados à mão, com física de verdade: a areia freia a bola, a água cobra uma tacada extra, paredes e moinhos ricocheteiam e bumpers dão um empurrão pinball. A linha pontilhada simula a tacada real, mostrando o alcance conforme a força. Arraste para mirar e medir a força, solte para tacar. Faça birdies, eagles e hole-in-one para terminar a rodada abaixo do par.", over:"⛳ Rodada encerrada!"}},
 
   {id:31, title:"Cripta do Tião", cat:"Roguelike", emoji:"⚔️", g:"linear-gradient(135deg,#1f1147,#e94f37)", players:"—", rating:5, tag:"NOVO", engine:"crypt",
-   opts:{hudUnit:"pts", desc:"Roguelike de arena em 18 ondas por 4 regiões com mapas próprios: Cripta Antiga, Geleira de Cristal, Forja de Magma e Abismo do Vazio. Enfrente slimes, morcegos, esqueletos, cultistas, golems, espectros gélidos e diabretes, com 5 chefes: Rei Esqueleto (onda 4), Devorador da Cripta (onda 8), Lich Glacial (onda 12), Colosso de Magma (onda 16) e Ceifador do Vazio (onda 18). O tiro é automático no inimigo mais próximo: mova com WASD/setas/joystick e use o dash com Espaço/Shift. Ao fim de cada onda você escolhe 1 entre 3 melhorias (só uma!) de raridade comum, rara, épica, lendária ou mítica (lendárias e míticas são bem raras!), com 16 melhorias, sinergias entre si e sorte ponderada com pity. 8 corações.", over:"💀 A cripta te devorou!"}}
+   opts:{hudUnit:"pts", desc:"Roguelike de arena em 18 ondas por 4 regiões com mapas próprios: Cripta Antiga, Geleira de Cristal, Forja de Magma e Abismo do Vazio. Enfrente slimes, morcegos, esqueletos, cultistas, golems, espectros gélidos e diabretes, com 5 chefes: Rei Esqueleto (onda 4), Devorador da Cripta (onda 8), Lich Glacial (onda 12), Colosso de Magma (onda 16) e Ceifador do Vazio (onda 18). O tiro é automático no inimigo mais próximo: mova com WASD/setas/joystick e use o dash com Espaço/Shift. Ao fim de cada onda você escolhe 1 entre 3 melhorias (só uma!) de raridade comum, rara, épica, lendária ou mítica (lendárias e míticas são bem raras!), com 16 melhorias, sinergias entre si e sorte ponderada com pity. 8 corações.", over:"💀 A cripta te devorou!"}},
+
+  {id:32, title:"Travessia do Tião", cat:"Arcade", emoji:"🐸", g:"linear-gradient(135deg,#0e6f8f,#1d6b3a)", players:"—", rating:5, tag:"NOVO", engine:"frogger",
+   opts:{hudUnit:"pts", desc:"Ajude o Tião-sapo a atravessar 3 faixas de carros, caminhões e ônibus e depois o rio em cima de troncos e tartarugas. Chegue às 5 casas antes do tempo acabar: cada casa dá pontos e o tempo restante vira bônus. São 3 vidas, e a cada nível o trânsito e a correnteza ficam mais rápidos. Use as setas/WASD, o joystick ou toque no canvas para pular de casa em casa; segure a direção para pular várias.", over:"🐸 O Tião ficou sem vidas!"}},
+
+  {id:33, title:"Ninja da Fruta", cat:"Ação", emoji:"🍉", g:"linear-gradient(135deg,#3a1430,#2f9e44)", players:"—", rating:5, tag:"NOVO", engine:"fruit",
+   opts:{hudUnit:"pts", desc:"Corte melancias, laranjas, limões, maçãs e kiwis lançados para o alto arrastando o mouse ou o dedo. Corte várias frutas em um único golpe para montar combos e ganhar bônus crescentes. Frutas que caem sem serem cortadas custam 1 coração, e as bombas explodem tirando 1 coração: comece com 3 corações. A fruta dourada rara vale 100 pontos e devolve 1 coração. Os lançamentos ficam mais rápidos e numerosos com o tempo.", over:"🍉 As frutas caíram!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */
@@ -164,7 +170,7 @@ const COIN_MUL = {
   9:2.00, 10:2.20, 11:1.45, 12:2.40, 13:2.40, 14:2.20, 15:1.60,
   16:1.35, 17:1.80, 18:2.40, 19:1.40, 20:1.40,
   21:1.55, 22:1.65, 23:1.50, 24:2.10, 25:0.42,
-  26:1.35, 27:0.48, 28:1.45, 29:1.35, 30:1.30, 31:1.30
+  26:1.35, 27:0.48, 28:1.45, 29:1.35, 30:1.30, 31:1.30, 32:1.30, 33:1.35
 };
 
 function calculateCoins(game){

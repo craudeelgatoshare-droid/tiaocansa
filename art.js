@@ -1052,4 +1052,131 @@ GAME_ART[31] = artSVG(31, '#1c0e3d', '#5c1a33', '#ff9f43', `
   <text x="24" y="26" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#ffe9a8">CRIPTA DO TIÃO</text>
 `);
 
+/* 32 — Travessia do Tião */
+GAME_ART[32] = artSVG(32, '#0b3b5a', '#123f26', '#8affd0', `
+  <g opacity=".85">
+    <rect x="0" y="34" width="320" height="46" fill="#0a1220"/>
+    <g fill="#1c3348">
+      <rect x="14" y="44" width="26" height="36"/><rect x="46" y="54" width="20" height="26"/>
+      <rect x="74" y="38" width="30" height="42"/><rect x="112" y="50" width="22" height="30"/>
+      <rect x="182" y="42" width="28" height="38"/><rect x="216" y="52" width="24" height="28"/>
+      <rect x="250" y="36" width="34" height="44"/>
+    </g>
+    <g fill="#ffd166" opacity=".85">
+      <rect x="20" y="50" width="4" height="5"/><rect x="30" y="50" width="4" height="5"/>
+      <rect x="82" y="46" width="4" height="5"/><rect x="92" y="56" width="4" height="5"/>
+      <rect x="256" y="44" width="4" height="5"/><rect x="268" y="54" width="4" height="5"/>
+      <rect x="190" y="50" width="4" height="5"/>
+    </g>
+    <circle cx="288" cy="22" r="12" fill="#ffe9a8"/>
+  </g>
+  <rect x="0" y="78" width="320" height="30" fill="#0e6f8f"/>
+  <g fill="none" stroke="#8fe6ff" stroke-width="1.4" opacity=".45">
+    <path d="M4 86 q12 -4 24 0 t24 0 t24 0 t24 0"/>
+    <path d="M120 98 q12 -4 24 0 t24 0 t24 0 t24 0"/>
+  </g>
+  <g transform="translate(150 86)">
+    <rect x="-34" y="-7" width="68" height="15" rx="7" fill="#8a5a2e" stroke="#2e1808" stroke-width="2"/>
+    <ellipse cx="0" cy="9" rx="30" ry="3" fill="rgba(0,0,0,.3)" stroke="none"/>
+    <path d="M-22 -2 h10 M-4 -2 h8 M14 -2 h10" stroke="#4e2c12" stroke-width="1.6"/>
+  </g>
+  <rect x="0" y="108" width="320" height="20" fill="#262b36"/>
+  <g stroke="#dbe4f0" stroke-width="1.6" stroke-dasharray="10 8" opacity=".6">
+    <path d="M0 118 H320"/>
+  </g>
+  <g transform="translate(36 120)">
+    <rect x="0" y="-11" width="56" height="16" rx="6" fill="#ff4f6d" stroke="#0b1018" stroke-width="2"/>
+    <rect x="14" y="-17" width="28" height="9" rx="4" fill="#a3122f" stroke="#0b1018" stroke-width="2"/>
+    <rect x="18" y="-15" width="9" height="5" fill="#bfe9ff"/><rect x="30" y="-15" width="9" height="5" fill="#bfe9ff"/>
+    <circle cx="12" cy="6" r="5" fill="#0c0f16"/><circle cx="44" cy="6" r="5" fill="#0c0f16"/>
+    <circle cx="55" cy="-3" r="2.6" fill="#fff3a8"/>
+  </g>
+  <g transform="translate(206 130)">
+    <rect x="0" y="-12" width="78" height="17" rx="6" fill="#ffd166" stroke="#0b1018" stroke-width="2"/>
+    <rect x="6" y="-16" width="48" height="14" rx="4" fill="#b57a12" stroke="#0b1018" stroke-width="2"/>
+    <rect x="58" y="-16" width="16" height="17" rx="5" fill="#ffd166" stroke="#0b1018" stroke-width="2"/>
+    <rect x="62" y="-13" width="8" height="6" fill="#bfe9ff"/>
+    <circle cx="14" cy="6" r="5.5" fill="#0c0f16"/><circle cx="62" cy="6" r="5.5" fill="#0c0f16"/>
+    <circle cx="3" cy="-3" r="2.6" fill="#fff3a8"/>
+  </g>
+  <g transform="translate(112 54)">
+    <ellipse cx="0" cy="16" rx="22" ry="7" fill="#c8ffb0" stroke="#0b2a16" stroke-width="2"/>
+    <ellipse cx="0" cy="16" rx="15" ry="4" fill="#2f7d2c"/>
+    <circle cx="0" cy="2" r="15" fill="#57c84d" stroke="#1d5a22" stroke-width="2.2"/>
+    <circle cx="-6" cy="-6" r="5" fill="#f4fff0" stroke="#1d5a22" stroke-width="1.5"/>
+    <circle cx="6" cy="-6" r="5" fill="#f4fff0" stroke="#1d5a22" stroke-width="1.5"/>
+    <circle cx="-5" cy="-6" r="2.2" fill="#14201a"/><circle cx="7" cy="-6" r="2.2" fill="#14201a"/>
+    <path d="M-8 -10 Q0 -22 8 -10Z" fill="#f2901e" stroke="#7a3d06" stroke-width="1.6"/>
+    <rect x="2" y="-12" width="13" height="4" rx="2" fill="#d9770f" stroke="#7a3d06" stroke-width="1.3"/>
+    <path d="M-5 5 Q0 10 5 5" fill="none" stroke="#1d4a20" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <g fill="#ffe066">
+    <path d="M196 124 l2.4 5 l5 .7 l-3.8 3.6 l1 5.2 l-4.6 -2.5 l-4.6 2.5 l1 -5.2 l-3.8 -3.6 l5 -.7Z"/>
+  </g>
+  <text x="24" y="26" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#d8fff2">TRAVESSIA DO TIÃO</text>
+`);
+
+/* 33 — Ninja da Fruta */
+GAME_ART[33] = artSVG(33, '#1a0f2e', '#3a1430', '#ff6b8a', `
+  <circle cx="72" cy="54" r="30" fill="#ffe9a8" opacity=".9"/>
+  <circle cx="84" cy="48" r="27" fill="#1d1134"/>
+  <g fill="#dfe8ff" opacity=".7">
+    <circle cx="150" cy="22" r="1.6"/><circle cx="196" cy="38" r="1.2"/><circle cx="120" cy="42" r="1.2"/>
+    <circle cx="260" cy="24" r="1.6"/><circle cx="286" cy="60" r="1.2"/><circle cx="36" cy="24" r="1.3"/>
+  </g>
+  <g stroke="#1d4a2c" stroke-width="6" fill="none">
+    <path d="M18 150 Q24 80 16 10"/><path d="M304 150 Q296 76 306 6"/>
+  </g>
+  <g stroke="#ff6b6b" stroke-width="1.4" fill="none" opacity=".7">
+    <path d="M150 0 V18"/><path d="M196 0 V14"/>
+  </g>
+  <g transform="translate(150 26)">
+    <rect x="-12" y="-14" width="24" height="28" rx="10" fill="#ff6b6b" stroke="#2a0b13" stroke-width="2"/>
+    <path d="M-9 -4 H9 M-9 5 H9" stroke="rgba(40,10,20,.5)" stroke-width="1.4"/>
+    <path d="M0 14 V20" stroke="#ffd166" stroke-width="2.4"/>
+  </g>
+  <g transform="translate(150 96) rotate(-24)">
+    <path d="M-44 0 A44 44 0 0 1 44 0 Z" fill="#2f9e44" stroke="#123f20" stroke-width="2.6"/>
+    <path d="M-35 0 A35 35 0 0 1 35 0 Z" fill="#ff5f78"/>
+    <g fill="#2b1a12">
+      <ellipse cx="-18" cy="-12" rx="2.6" ry="4.4" transform="rotate(-24 -18 -12)"/>
+      <ellipse cx="-2" cy="-20" rx="2.6" ry="4.4"/>
+      <ellipse cx="15" cy="-13" rx="2.6" ry="4.4" transform="rotate(24 15 -13)"/>
+    </g>
+  </g>
+  <g transform="translate(232 72) rotate(28)">
+    <path d="M-30 0 A30 30 0 0 1 30 0 Z" fill="#ff8c1a" stroke="#8a4400" stroke-width="2.4"/>
+    <path d="M-23 0 A23 23 0 0 1 23 0 Z" fill="#ffb347"/>
+    <path d="M0 0 V-21 M-14 -8 L-4 -19 M14 -8 L4 -19" stroke="rgba(255,255,255,.65)" stroke-width="1.6"/>
+  </g>
+  <g transform="translate(82 104) rotate(-36)">
+    <circle cx="0" cy="0" r="22" fill="#2f9e44" stroke="#134f22" stroke-width="2.4"/>
+    <path d="M-14 -16 Q0 -2 -44 0 M-2 -21 Q2 -4 -24 6 M10 -20 Q6 -2 0 18 M18 -10 Q8 0 30 8" fill="none" stroke="#175a28" stroke-width="3" opacity=".8"/>
+    <ellipse cx="-8" cy="-10" rx="6" ry="3.6" fill="rgba(255,255,255,.45)" transform="rotate(-32 -8 -10)"/>
+  </g>
+  <g transform="translate(196 116) rotate(14)">
+    <circle cx="0" cy="0" r="16" fill="#7a5230" stroke="#3b2412" stroke-width="2.2"/>
+    <circle cx="0" cy="0" r="11" fill="#8bd450"/>
+    <circle cx="0" cy="0" r="4" fill="#f2ffe0"/>
+    <g fill="#20301a"><circle cx="0" cy="-7" r="1.2"/><circle cx="6" cy="-3" r="1.2"/><circle cx="4" cy="5" r="1.2"/><circle cx="-4" cy="5" r="1.2"/><circle cx="-6" cy="-3" r="1.2"/></g>
+  </g>
+  <circle cx="272" cy="108" r="19" fill="#ffd75e" opacity=".22"/>
+  <path d="M272 92 l5 10 l11 1.6 l-8 7.8 l2 11 l-10 -5.4 l-10 5.4 l2 -11 l-8 -7.8 l11 -1.6Z" fill="#ffd75e" stroke="#8a6208" stroke-width="2"/>
+  <circle cx="268" cy="102" r="3" fill="#fff8c8"/>
+  <g transform="translate(150 128)">
+    <rect x="-34" y="-4" width="68" height="14" rx="5" fill="#3d2414" stroke="#150b06" stroke-width="2.2"/>
+    <rect x="-34" y="-7" width="68" height="5" rx="2.5" fill="#7a4d2a"/>
+  </g>
+  ${artMascot(22, 76, 1.0, {cap:'#ff4f6d'})}
+  <g fill="none" stroke="#7ff3ff" stroke-width="3" stroke-linecap="round" opacity=".85">
+    <path d="M250 46 Q210 34 176 52" stroke-dasharray="2 7"/>
+    <path d="M156 66 Q118 92 72 118" stroke-dasharray="2 7"/>
+  </g>
+  <g transform="translate(166 58) rotate(40)">
+    <rect x="-2" y="0" width="4" height="26" rx="2" fill="#dfe8f5" stroke="#16202c" stroke-width="1.4"/>
+    <rect x="-7" y="24" width="14" height="5" rx="2" fill="#f2901e" stroke="#16202c" stroke-width="1.4"/>
+  </g>
+  <text x="24" y="26" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#ffe0ea">NINJA DA FRUTA</text>
+`);
+
 window.GAME_ART = GAME_ART;
