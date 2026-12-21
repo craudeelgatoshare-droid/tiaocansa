@@ -380,7 +380,7 @@ function createCrypt(meta){
   };
   const zoneOf = w => (WAVES[w - 1] && WAVES[w - 1].zone) || 'crypt';
 
-  /* ---------- melhorias (pool de 92: 24 comuns, 25 raras, 20 épicas, 14 lendárias, 7 míticas e 2 secretas) ---------- */
+  /* ---------- melhorias (pool de 93: 24 comuns, 26 raras, 20 épicas, 14 lendárias, 7 míticas e 2 secretas) ---------- */
   const BASE_HP = 8;
   const STORM_EVERY = 4, STORM_MULT = 1.5;
   const dashS = lv => 1.25 * Math.pow(0.75, lv);
@@ -531,7 +531,7 @@ function createCrypt(meta){
     U('frost','ORVALHO GELADO',4,'arcano',{frost:5},'Tiros resfriam')
   ];
 
-  /* ===== RARAS (25 = 21 cartas + 4 cartas de troca de arma) ===== */
+  /* ===== RARAS (26 = 21 cartas + 5 cartas de troca de arma) ===== */
   const UP_RARE = [
     U('multi','LÂMINA DUPLA',3,'lamina,dano',{count:1},'Tiro em leque'),
     U('r_precisao','MIRA DE PRECISÃO',2,'critico,dano',{crit:0.08,critDmg:0.15},'Mira e dano crítico'),
@@ -561,7 +561,9 @@ function createCrypt(meta){
     { id:'w_espada', name:'ESPADA ORBITAL', rarity:'rara', max:1, tags:['arma','lamina'], weapon:'sword',
       lines: () => ['Troca a arma para espada', 'Corte orbital a cada 2s'] },
     { id:'w_pistola', name:'PISTOLA DE VOLTA', rarity:'rara', max:1, tags:['arma','lamina'], weapon:'gun',
-      lines: () => ['Troca a arma para pistola', 'Tiro equilibrado'] }
+      lines: () => ['Troca a arma para pistola', 'Tiro equilibrado'] },
+    { id:'w_bastao', name:'BASTÃO BRUTAL', rarity:'rara', max:1, tags:['arma','brutal'], weapon:'club',
+      lines: () => ['Troca a arma para bastão', 'Golpe em área poderoso'] }
   ];
 
   /* ===== ÉPICAS (20 = 3 especiais + 17 novas) ===== */
@@ -653,7 +655,8 @@ function createCrypt(meta){
     gun:    { name:'PISTOLA', cad:1.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.0,  col:'#ffe08a' },
     staff:  { name:'CAJADO',  cad:1.3, range:1.15, size:1.6, spd:0.95, dmg:1.35, col:'#b07bff' },
     dagger: { name:'ADAGA',   cad:0.6, range:0.62, size:0.8, spd:1.15, dmg:0.8,  col:'#9be7ff' },
-    sword:  { name:'ESPADA',  cad:1.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.0,  col:'#ffe9a8' }
+    sword:  { name:'ESPADA',  cad:1.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.0,  col:'#ffe9a8' },
+    club:   { name:'BASTÃO',  cad:2.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.7,  col:'#d9b27c' }
   };
   const CLASSES = {
     normal:    { name:'SOBREVIVENTE', icon:'gun',    hpM:1,    dmgM:1,   speedM:1,    weapon:'gun',
@@ -664,8 +667,8 @@ function createCrypt(meta){
                  desc:['Adagas velozes','Alcance curto,','tiro rápido'] },
     guerreiro: { name:'GUERREIRO',    icon:'sword',  hpM:1.3,  dmgM:1.0, speedM:0.95, weapon:'sword',
                  desc:['Espada orbital','Corta em volta','a cada 2s'] },
-    ogro:      { name:'OGRO',         icon:'club',   hpM:2,    dmgM:1.5, speedM:0.25, weapon:'gun',
-                 desc:['Brutamontes lento','2× vida · 1,5× dano','¼ da velocidade'] }
+    ogro:      { name:'OGRO',         icon:'club',   hpM:2,    dmgM:1.5, speedM:0.25, weapon:'club',
+                 desc:['Bastão esmagador','Golpe em área lento','¼ da velocidade'] }
   };
   const CLASS_ORDER = ['normal', 'mago', 'assassino', 'guerreiro', 'ogro'];
   const CLS_W = 112, CLS_GAP = 10, CLS_H = 200, CLS_Y = 104;
@@ -926,7 +929,7 @@ function createCrypt(meta){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
       this.state = 'class';
       this.classId = 'normal'; this.cls = CLASSES.normal; this.classSel = 0; this.weaponOverride = null;
-      this.aimA = 0; this.swordT = 0; this.swordA = 0; this.swordFlash = 0;
+      this.aimA = 0; this.swordT = 0; this.swordA = 0; this.swordFlash = 0; this.clubFlash = 0;
       this.p = { x: W / 2, y: (AY0 + AY1) / 2 + 12, vx: 0, vy: 0, face: 1 };
       this.inX = 0; this.inY = 0; this.moving = false; this.held = {};
       this.maxHp = BASE_HP; this.hp = BASE_HP; this.invuln = 1.6;
@@ -1293,7 +1296,7 @@ function createCrypt(meta){
         if(this.maxHp > prevMax) this.hp = Math.min(this.maxHp, this.hp + (this.maxHp - prevMax));
         if(this.shieldMax > prevShieldMax){ this.shield = this.shieldMax; this.shieldT = 0; }
         if(up.id === 'dash') this.dashCd = Math.min(this.dashCd, this.dashCdMax);
-        if(up.weapon){ this.swordT = 0.3; this.swordFlash = 0; this.fireCd = 0.2; }
+        if(up.weapon){ this.swordT = 0.3; this.swordFlash = 0; this.clubFlash = 0; this.fireCd = 0.2; }
       }
       this.score += 25; hudUpdate();
       this.picked = { id: up.id, name: up.name, rarity: up.rarity };
@@ -1442,8 +1445,9 @@ function createCrypt(meta){
         }
       }
 
-      // ----- arma automatica: tiro no inimigo mais proximo ou espada orbital -----
+      // ----- arma automatica: tiro no inimigo mais proximo, espada orbital ou bastao -----
       const tgt = this.nearestEnemy();
+      if(this.clubFlash > 0) this.clubFlash -= dt;
       if(this.weapon === 'sword'){
         this.swordA += dt * 2.4;
         if(tgt) this.aimA = Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x);
@@ -1465,6 +1469,12 @@ function createCrypt(meta){
           this.swordSwing();
         }
         if(this.swordFlash > 0) this.swordFlash -= dt;
+      } else if(this.weapon === 'club'){
+        if(tgt) this.aimA = Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x);
+        if(tgt && this.fireCd <= 0){
+          this.clubSwing(tgt);
+          this.fireCd = this.fireInt;
+        }
       } else if(tgt && this.fireCd <= 0){
         this.fire(tgt);
         this.fireCd = this.fireInt;
@@ -1641,6 +1651,33 @@ function createCrypt(meta){
       this.ring(p.x, p.y - 2, R * 0.55, '#fff7c2', 0.24);
       this.burst(p.x, p.y - 2, '#ffe9a8', 10, 170);
       this.shake = Math.max(this.shake, 0.1);
+    },
+
+    clubSwing(tgt){
+      const p = this.p;
+      const base = Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x);
+      this.aimA = base;
+      const R = 78;
+      const bdmg = this.shotBase(tgt);
+      for(const e of this.enemies.slice()){
+        if(e.dead || e.spawnT > 0) continue;
+        if(Math.hypot(e.x - p.x, e.y - (p.y - 2)) < R + e.r){
+          this.damageEnemy(e, bdmg * 2.0, { x: p.x, y: p.y, kb: 1.15, crit: Math.random() < this.crit });
+        }
+      }
+      // o bastao tambem rebate projeteis inimigos proximos
+      for(let i = this.ebullets.length - 1; i >= 0; i--){
+        const b = this.ebullets[i];
+        if(Math.hypot(b.x - p.x, b.y - (p.y - 2)) < R){
+          this.burst(b.x, b.y, '#e8c48a', 3, 60);
+          this.ebullets.splice(i, 1);
+        }
+      }
+      this.clubFlash = 0.32;
+      this.ring(p.x, p.y - 2, R, '#e8c48a', 0.3);
+      this.ring(p.x, p.y - 2, R * 0.55, '#fff0c8', 0.2);
+      this.burst(p.x + Math.cos(base) * 24, p.y - 2 + Math.sin(base) * 24, '#d9b27c', 8, 150, { angle: base, spread: 1.0 });
+      this.shake = Math.max(this.shake, 0.12);
     },
 
     dash(){
@@ -3283,6 +3320,35 @@ function createCrypt(meta){
           ctx.globalAlpha = k * 0.32;
           ctx.fillStyle = '#ffe9a8';
           ctx.beginPath(); ctx.arc(p.x, p.y - 2, 96, 0, TAU); ctx.fill();
+          ctx.restore();
+        }
+      } else if(wp === 'club'){
+        const a = this.aimA || 0;
+        const k = this.clubFlash > 0 ? clamp(this.clubFlash / 0.32, 0, 1) : 0;
+        const sw = k > 0 ? (-1.0 + (1 - k) * 1.9) : 0;
+        ctx.translate(p.x + Math.cos(a) * 8, p.y - 2 + Math.sin(a) * 8);
+        ctx.rotate(a + sw);
+        // cabo
+        ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(15, 0); ctx.stroke();
+        // cabeça do bastão
+        ctx.fillStyle = '#a06a3a'; ctx.strokeStyle = '#4a2c12'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(21, 0, 9.6, 7.8, 0, 0, TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#6b4423';
+        for(const q of [[17, -3.4], [23, 2.2], [19, 3.2], [25, -2.4]]){ ctx.beginPath(); ctx.arc(q[0], q[1], 1.5, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = '#e8e2cf';
+        for(const q of [[17, -7.2, -1], [24, -6.8, -1], [17, 7.2, 1], [24, 6.8, 1]]){
+          ctx.beginPath(); ctx.moveTo(q[0] - 1.4, q[1]); ctx.lineTo(q[0], q[1] + q[2] * 3.6); ctx.lineTo(q[0] + 1.4, q[1]); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        if(k > 0){
+          ctx.save();
+          ctx.globalAlpha = k * 0.8;
+          ctx.strokeStyle = '#f0d2a0'; ctx.lineWidth = 4.5 * k + 1;
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, 78 * (1.05 - 0.16 * k), 0, TAU); ctx.stroke();
+          ctx.globalAlpha = k * 0.22;
+          ctx.fillStyle = '#d9b27c';
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, 78, 0, TAU); ctx.fill();
           ctx.restore();
         }
       } else {
@@ -5375,7 +5441,7 @@ function createCrypt(meta){
       this.weaponOverride = null;
       this.recalcStats();
       this.hp = this.maxHp;
-      this.swordT = 0.35; this.swordA = 0; this.swordFlash = 0;
+      this.swordT = 0.35; this.swordA = 0; this.swordFlash = 0; this.clubFlash = 0;
       this.state = 'play';
       this.overTitle = this.baseOver;
       this.startWave(1);
