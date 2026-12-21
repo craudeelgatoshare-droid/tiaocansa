@@ -3,17 +3,20 @@
    100 ondas em 5 regiões (Cripta Antiga, Geleira de Cristal,
    Forja de Magma, Abismo do Vazio e Catedral do Eclipse),
    cada uma com mapa, piso, tochas, runas e partículas próprios.
-   34 chefes diferentes: um chefe a cada 3 ondas (3, 6, ..., 99)
+   20 chefes diferentes: um chefe a cada 5 ondas (5, 10, ..., 95)
    e o chefe final na onda 100, cada um com mecânica passiva
    própria (fúria, vórtice, gelo, armadura, teleporte, divisão,
    invocação, phaser, orbes, regeneração, ricochete, blink) e
    ataques próprios (anel, leque, investida, espiral, invocação,
    chuva, laser, varredura, nova, meteoros, minas, cruz, parede,
-   ricochete, teleguiados). Tiro automático no inimigo mais
-   próximo, dash com Espaço/Shift e, ao fim de cada onda, uma
-   escolha entre 3 melhorias (só uma!) com raridades comum,
-   rara, épica, lendária, mítica e secreta (raríssimas e muito
-   fortes), sinergias e sorte ponderada com pity. 8 corações.
+   ricochete, teleguiados). Antes da partida escolha 1 de 5
+   classes (Sobrevivente, Mago, Assassino, Guerreiro ou Ogro),
+   cada uma com arma e atributos próprios; cartas raras podem
+   trocar a arma. Tiro automático no inimigo mais próximo, dash
+   com Espaço/Shift e, ao fim de cada onda, uma escolha entre 3
+   melhorias (só uma!) com raridades comum, rara, épica, lendária,
+   mítica e secreta (raríssimas e muito fortes), sem duplicatas,
+   sinergias e sorte ponderada com pity. 8 corações base.
    Movimento WASD/setas/TiaoPad. Resolução interna 3x (1920x1200).
    ========================================================= */
 
@@ -27,7 +30,6 @@ function createCrypt(meta){
   const fmt2 = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
   const fmtS = n => fmt2(n) + 's';
   const FONT = '"Courier New", monospace';
-  const EMOJI = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
 
   /* ---------- utilidades de desenho ---------- */
   function rr(x, y, w, h, r){
@@ -110,109 +112,109 @@ function createCrypt(meta){
   /* ---------- ondas ---------- */
   const WAVES = [
     /* ---- Região 1: Cripta Antiga (ondas 1-20) ---- */
-    { name:'PORTÕES DA CRIPTA', quota:10, batch:2, every:1.15, maxAlive:7,  elite:0, pool:[['slime',70],['bat',30]] },
-    { name:'CORREDOR DOS OSSOS', quota:13, batch:2, every:1.05, maxAlive:8, elite:0, pool:[['slime',38],['bat',32],['skel',30]] },
+    { name:'PORTÕES DA CRIPTA', quota:10, batch:2, every:1.15, maxAlive:7, elite:0, pool:[['slime',70],['bat',30]] },
+    { name:'CORREDOR DOS OSSOS', quota:11, batch:2, every:1.141, maxAlive:7, elite:0, pool:[['slime',38],['bat',32],['skel',30]] },
+    { name:'GALERIA DOS CULTOS', quota:12, batch:2, every:1.132, maxAlive:7, elite:0, pool:[['slime',24],['bat',26],['skel',28],['cultist',24]] },
+    { name:'TÚNEIS PROFUNDOS', quota:13, batch:2, every:1.122, maxAlive:7, elite:0, pool:[['slime',16],['bat',24],['skel',26],['cultist',18],['golem',16]] },
     { name:'REI ESQUELETO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'king' },
-    { name:'GALERIA DOS CULTOS', quota:16, batch:2, every:0.98, maxAlive:8, elite:0, pool:[['slime',24],['bat',26],['skel',28],['cultist',24]] },
-    { name:'TÚNEIS PROFUNDOS', quota:18, batch:3, every:0.94, maxAlive:9, elite:1, pool:[['slime',16],['bat',24],['skel',26],['cultist',18],['golem',16]] },
+    { name:'FOSSA DOS GOLEMS', quota:14, batch:2, every:1.113, maxAlive:7, elite:1, pool:[['slime',14],['bat',21],['skel',22],['cultist',20],['golem',23]] },
+    { name:'COROA DE OSSO', quota:15, batch:2, every:1.104, maxAlive:8, elite:1, pool:[['slime',14],['bat',26],['skel',24],['cultist',19],['golem',17]] },
+    { name:'CRIPTA DOS SUSSURROS', quota:16, batch:2, every:1.095, maxAlive:8, elite:1, pool:[['slime',12],['bat',24],['skel',24],['cultist',20],['golem',20]] },
+    { name:'ESCADARIA INFINITA', quota:17, batch:2, every:1.085, maxAlive:8, elite:1, pool:[['slime',10],['bat',24],['skel',24],['cultist',20],['golem',22]] },
     { name:'DEVORADOR DA CRIPTA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'devourer' },
-    { name:'FOSSA DOS GOLEMS', quota:20, batch:3, every:0.92, maxAlive:9, elite:1, pool:[['slime',14],['bat',21],['skel',22],['cultist',20],['golem',23]] },
-    { name:'COROA DE OSSO', quota:22, batch:3, every:0.90, maxAlive:10, elite:1, pool:[['slime',14],['bat',26],['skel',24],['cultist',19],['golem',17]] },
-    { name:'LICH GLACIAL', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'lich' },
-    { name:'CRIPTA DOS SUSSURROS', quota:24, batch:3, every:0.88, maxAlive:10, elite:1, pool:[['slime',12],['bat',24],['skel',24],['cultist',20],['golem',20]] },
-    { name:'ESCADARIA INFINITA', quota:26, batch:3, every:0.86, maxAlive:10, elite:2, pool:[['slime',10],['bat',24],['skel',24],['cultist',20],['golem',22]] },
-    { name:'COLOSSO DE MAGMA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'colossus' },
-    { name:'SALA DOS ESPELHOS', quota:26, batch:3, every:0.85, maxAlive:11, elite:2, pool:[['bat',22],['skel',22],['cultist',20],['golem',20],['ghoul',16]] },
-    { name:'POÇO DOS CONDENADOS', quota:28, batch:3, every:0.83, maxAlive:11, elite:2, pool:[['bat',20],['skel',22],['cultist',20],['golem',20],['ghoul',18]] },
+    { name:'SALA DOS ESPELHOS', quota:18, batch:3, every:1.076, maxAlive:8, elite:1, pool:[['bat',22],['skel',22],['cultist',20],['golem',20],['ghoul',16]] },
+    { name:'POÇO DOS CONDENADOS', quota:19, batch:3, every:1.067, maxAlive:8, elite:1, pool:[['bat',20],['skel',22],['cultist',20],['golem',20],['ghoul',18]] },
+    { name:'VELHAS CATACUMBAS', quota:20, batch:3, every:1.058, maxAlive:8, elite:1, pool:[['bat',22],['skel',20],['cultist',20],['golem',20],['ghoul',18]] },
+    { name:'ALTAR DE OSSOS', quota:21, batch:3, every:1.048, maxAlive:8, elite:1, pool:[['bat',22],['skel',20],['cultist',18],['golem',22],['ghoul',18]] },
     { name:'CEIFADOR DO VAZIO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'reaper' },
-    { name:'VELHAS CATACUMBAS', quota:28, batch:3, every:0.82, maxAlive:11, elite:2, pool:[['bat',22],['skel',20],['cultist',20],['golem',20],['ghoul',18]] },
-    { name:'ALTAR DE OSSOS', quota:30, batch:3, every:0.80, maxAlive:12, elite:2, pool:[['bat',22],['skel',20],['cultist',18],['golem',22],['ghoul',18]] },
+    { name:'GALERIA DOS NECRÓFAGOS', quota:22, batch:3, every:1.039, maxAlive:8, elite:2, pool:[['bat',20],['skel',18],['cultist',18],['golem',20],['ghoul',24]] },
+    { name:'PORTAL SELADO', quota:23, batch:3, every:1.03, maxAlive:8, elite:2, pool:[['bat',20],['skel',18],['cultist',18],['golem',20],['ghoul',24]] },
+    { name:'CÂMARA DOS VERMES', quota:24, batch:3, every:1.021, maxAlive:9, elite:2, pool:[['bat',18],['skel',18],['cultist',16],['golem',22],['ghoul',26]] },
+    { name:'VÉU DE OSSOS', quota:25, batch:3, every:1.011, maxAlive:9, elite:2, pool:[['bat',16],['skel',16],['cultist',16],['golem',24],['ghoul',28]] },
     { name:'CAVALEIRO DAS CORRENTES', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'knight' },
-    { name:'GALERIA DOS NECRÓFAGOS', quota:30, batch:4, every:0.79, maxAlive:12, elite:3, pool:[['bat',20],['skel',18],['cultist',18],['golem',20],['ghoul',24]] },
-    { name:'PORTAL SELADO', quota:32, batch:4, every:0.78, maxAlive:12, elite:3, pool:[['bat',20],['skel',18],['cultist',18],['golem',20],['ghoul',24]] },
     /* ---- Região 2: Geleira de Cristal (ondas 21-40) ---- */
+    { name:'VENTOS GÉLIDOS', quota:26, batch:3, every:1.002, maxAlive:9, elite:2, zone:'ice', pool:[['bat',26],['skel',22],['cultist',14],['wisp',22],['slime',8],['ghoul',8]] },
+    { name:'LAGO CONGELADO', quota:27, batch:3, every:0.993, maxAlive:9, elite:2, zone:'ice', pool:[['bat',24],['skel',22],['cultist',14],['wisp',22],['slime',8],['ghoul',10]] },
+    { name:'SALÃO DAS ESTALACTITES', quota:28, batch:3, every:0.984, maxAlive:9, elite:2, zone:'ice', pool:[['bat',20],['skel',20],['cultist',14],['wisp',20],['golem',14],['ghoul',12]] },
+    { name:'PONTE DE CRISTAL', quota:29, batch:3, every:0.974, maxAlive:9, elite:2, zone:'ice', pool:[['bat',20],['skel',20],['cultist',14],['wisp',20],['golem',14],['ghoul',12]] },
+    { name:'LICH GLACIAL', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'lich', zone:'ice' },
+    { name:'NEVASCA ETERNA', quota:30, batch:3, every:0.965, maxAlive:9, elite:3, zone:'ice', pool:[['bat',18],['skel',20],['cultist',14],['wisp',22],['golem',14],['ghoul',12]] },
+    { name:'GRUTA DOURADA', quota:31, batch:3, every:0.956, maxAlive:9, elite:3, zone:'ice', pool:[['bat',18],['skel',20],['cultist',12],['wisp',20],['golem',16],['ghoul',14]] },
+    { name:'ABISMO BRANCO', quota:32, batch:3, every:0.947, maxAlive:10, elite:3, zone:'ice', pool:[['bat',16],['skel',18],['cultist',12],['wisp',22],['golem',18],['ghoul',14]] },
+    { name:'LAGO DAS ALMAS', quota:33, batch:3, every:0.937, maxAlive:10, elite:3, zone:'ice', pool:[['bat',16],['skel',18],['cultist',12],['wisp',22],['golem',18],['ghoul',14]] },
     { name:'YETI DAS NEVES', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'yeti', zone:'ice' },
-    { name:'VENTOS GÉLIDOS', quota:32, batch:4, every:0.77, maxAlive:12, elite:3, zone:'ice', pool:[['bat',26],['skel',22],['cultist',14],['wisp',22],['slime',8],['ghoul',8]] },
-    { name:'LAGO CONGELADO', quota:34, batch:4, every:0.76, maxAlive:13, elite:3, zone:'ice', pool:[['bat',24],['skel',22],['cultist',14],['wisp',22],['slime',8],['ghoul',10]] },
-    { name:'RAINHA DO GELO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'icequeen', zone:'ice' },
-    { name:'SALÃO DAS ESTALACTITES', quota:34, batch:4, every:0.75, maxAlive:13, elite:3, zone:'ice', pool:[['bat',20],['skel',20],['cultist',14],['wisp',20],['golem',14],['ghoul',12]] },
-    { name:'PONTE DE CRISTAL', quota:36, batch:4, every:0.74, maxAlive:13, elite:3, zone:'ice', pool:[['bat',20],['skel',20],['cultist',14],['wisp',20],['golem',14],['ghoul',12]] },
-    { name:'GOLEM DE GELO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'icegolem', zone:'ice' },
-    { name:'NEVASCA ETERNA', quota:36, batch:4, every:0.73, maxAlive:13, elite:3, zone:'ice', pool:[['bat',18],['skel',20],['cultist',14],['wisp',22],['golem',14],['ghoul',12]] },
-    { name:'GRUTA DOURADA', quota:38, batch:4, every:0.72, maxAlive:14, elite:4, zone:'ice', pool:[['bat',18],['skel',20],['cultist',12],['wisp',20],['golem',16],['ghoul',14]] },
-    { name:'HIDRA GLACIAL', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'hydra', zone:'ice' },
-    { name:'ABISMO BRANCO', quota:38, batch:4, every:0.71, maxAlive:14, elite:4, zone:'ice', pool:[['bat',16],['skel',18],['cultist',12],['wisp',22],['golem',18],['ghoul',14]] },
-    { name:'LAGO DAS ALMAS', quota:40, batch:4, every:0.70, maxAlive:14, elite:4, zone:'ice', pool:[['bat',16],['skel',18],['cultist',12],['wisp',22],['golem',18],['ghoul',14]] },
-    { name:'ESPÍRITO DA AVALANCHE', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'avalanche', zone:'ice' },
-    { name:'CRISTAIS GÊMEOS', quota:40, batch:4, every:0.69, maxAlive:14, elite:4, zone:'ice', pool:[['bat',16],['skel',16],['cultist',12],['wisp',22],['golem',18],['ghoul',16]] },
-    { name:'FORTALEZA DE GELO', quota:42, batch:4, every:0.68, maxAlive:14, elite:4, zone:'ice', pool:[['bat',16],['skel',16],['cultist',12],['wisp',20],['golem',20],['ghoul',16]] },
+    { name:'CRISTAIS GÊMEOS', quota:34, batch:4, every:0.928, maxAlive:10, elite:3, zone:'ice', pool:[['bat',16],['skel',16],['cultist',12],['wisp',22],['golem',18],['ghoul',16]] },
+    { name:'FORTALEZA DE GELO', quota:35, batch:4, every:0.919, maxAlive:10, elite:3, zone:'ice', pool:[['bat',16],['skel',16],['cultist',12],['wisp',20],['golem',20],['ghoul',16]] },
+    { name:'LABIRINTO BRANCO', quota:36, batch:4, every:0.91, maxAlive:10, elite:3, zone:'ice', pool:[['bat',16],['skel',16],['cultist',12],['wisp',20],['golem',20],['ghoul',16]] },
+    { name:'CORAÇÃO DO DEGELO', quota:37, batch:4, every:0.901, maxAlive:10, elite:3, zone:'ice', pool:[['bat',14],['skel',16],['cultist',12],['wisp',20],['golem',20],['ghoul',18]] },
     { name:'TITÃ DA GELEIRA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'icetitan', zone:'ice' },
-    { name:'LABIRINTO BRANCO', quota:42, batch:5, every:0.67, maxAlive:15, elite:4, zone:'ice', pool:[['bat',16],['skel',16],['cultist',12],['wisp',20],['golem',20],['ghoul',16]] },
-    { name:'CORAÇÃO DO DEGELO', quota:44, batch:5, every:0.66, maxAlive:15, elite:4, zone:'ice', pool:[['bat',14],['skel',16],['cultist',12],['wisp',20],['golem',20],['ghoul',18]] },
+    { name:'AURORA SOMBRIA', quota:38, batch:4, every:0.891, maxAlive:10, elite:4, zone:'ice', pool:[['bat',14],['skel',16],['cultist',12],['wisp',20],['golem',20],['ghoul',18]] },
+    { name:'PINÁCULOS DE GELO', quota:39, batch:4, every:0.882, maxAlive:10, elite:4, zone:'ice', pool:[['bat',14],['skel',14],['cultist',10],['wisp',22],['golem',22],['ghoul',18]] },
+    { name:'TEMPESTADE DE NEVE', quota:40, batch:4, every:0.873, maxAlive:10, elite:4, zone:'ice', pool:[['bat',14],['skel',14],['cultist',10],['wisp',24],['golem',22],['ghoul',16]] },
+    { name:'SANTUÁRIO CONGELADO', quota:41, batch:4, every:0.864, maxAlive:11, elite:4, zone:'ice', pool:[['bat',12],['skel',14],['cultist',10],['wisp',24],['golem',24],['ghoul',16]] },
     { name:'ARQUIMAGO CRISTALINO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'archmage', zone:'ice' },
-    { name:'AURORA SOMBRIA', quota:44, batch:5, every:0.65, maxAlive:15, elite:5, zone:'ice', pool:[['bat',14],['skel',16],['cultist',12],['wisp',20],['golem',20],['ghoul',18]] },
     /* ---- Região 3: Forja de Magma (ondas 41-60) ---- */
-    { name:'VEIAS DE MAGMA', quota:46, batch:5, every:0.64, maxAlive:15, elite:5, zone:'magma', pool:[['slime',10],['bat',16],['imp',22],['cultist',14],['golem',14],['ghoul',12],['bomber',12]] },
+    { name:'VEIAS DE MAGMA', quota:42, batch:4, every:0.854, maxAlive:11, elite:4, zone:'magma', pool:[['slime',10],['bat',16],['imp',22],['cultist',14],['golem',14],['ghoul',12],['bomber',12]] },
+    { name:'FORJA INFERNAL', quota:43, batch:4, every:0.845, maxAlive:11, elite:4, zone:'magma', pool:[['slime',10],['bat',16],['imp',22],['cultist',14],['golem',14],['ghoul',12],['bomber',12]] },
+    { name:'BIGORNAS DE LAVA', quota:44, batch:4, every:0.836, maxAlive:11, elite:4, zone:'magma', pool:[['slime',8],['bat',16],['imp',24],['cultist',12],['golem',16],['ghoul',10],['bomber',14]] },
+    { name:'CORAÇÃO DO VULCÃO', quota:45, batch:4, every:0.827, maxAlive:11, elite:4, zone:'magma', pool:[['slime',8],['bat',16],['imp',24],['cultist',12],['golem',16],['ghoul',10],['bomber',14]] },
+    { name:'COLOSSO DE MAGMA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'colossus', zone:'magma' },
+    { name:'CIDADE EM CHAMAS', quota:46, batch:4, every:0.817, maxAlive:11, elite:5, zone:'magma', pool:[['slime',8],['bat',14],['imp',24],['cultist',12],['golem',16],['ghoul',12],['bomber',14]] },
+    { name:'LAGO DE MAGMA', quota:47, batch:4, every:0.808, maxAlive:11, elite:5, zone:'magma', pool:[['slime',8],['bat',14],['imp',22],['cultist',12],['golem',16],['ghoul',12],['bomber',16]] },
+    { name:'PONTE DE OBSIDIANA', quota:48, batch:4, every:0.799, maxAlive:11, elite:5, zone:'magma', pool:[['slime',8],['bat',14],['imp',22],['cultist',12],['golem',16],['ghoul',12],['bomber',16]] },
+    { name:'FENDAS FUMEGANTES', quota:49, batch:4, every:0.79, maxAlive:11, elite:5, zone:'magma', pool:[['bat',12],['imp',22],['cultist',12],['golem',18],['ghoul',14],['bomber',16],['skel',6]] },
     { name:'DEMÔNIO FERREIRO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'smith', zone:'magma' },
-    { name:'FORJA INFERNAL', quota:46, batch:5, every:0.63, maxAlive:15, elite:5, zone:'magma', pool:[['slime',10],['bat',16],['imp',22],['cultist',14],['golem',14],['ghoul',12],['bomber',12]] },
-    { name:'BIGORNAS DE LAVA', quota:48, batch:5, every:0.62, maxAlive:16, elite:5, zone:'magma', pool:[['slime',8],['bat',16],['imp',24],['cultist',12],['golem',16],['ghoul',10],['bomber',14]] },
-    { name:'VERME DE LAVA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'worm', zone:'magma' },
-    { name:'CORAÇÃO DO VULCÃO', quota:48, batch:5, every:0.61, maxAlive:16, elite:5, zone:'magma', pool:[['slime',8],['bat',16],['imp',24],['cultist',12],['golem',16],['ghoul',10],['bomber',14]] },
-    { name:'CIDADE EM CHAMAS', quota:50, batch:5, every:0.60, maxAlive:16, elite:5, zone:'magma', pool:[['slime',8],['bat',14],['imp',24],['cultist',12],['golem',16],['ghoul',12],['bomber',14]] },
-    { name:'FÊNIX DE CINZAS', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'phoenixb', zone:'magma' },
-    { name:'LAGO DE MAGMA', quota:50, batch:5, every:0.59, maxAlive:16, elite:5, zone:'magma', pool:[['slime',8],['bat',14],['imp',22],['cultist',12],['golem',16],['ghoul',12],['bomber',16]] },
-    { name:'PONTE DE OBSIDIANA', quota:52, batch:5, every:0.58, maxAlive:16, elite:6, zone:'magma', pool:[['slime',8],['bat',14],['imp',22],['cultist',12],['golem',16],['ghoul',12],['bomber',16]] },
-    { name:'GOLEM DE OBSIDIANA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'obgolem', zone:'magma' },
-    { name:'FENDAS FUMEGANTES', quota:52, batch:5, every:0.575, maxAlive:16, elite:6, zone:'magma', pool:[['bat',12],['imp',22],['cultist',12],['golem',18],['ghoul',14],['bomber',16],['skel',6]] },
-    { name:'TORRE DA FORNALHA', quota:54, batch:5, every:0.57, maxAlive:16, elite:6, zone:'magma', pool:[['bat',12],['imp',22],['cultist',12],['golem',18],['ghoul',14],['bomber',16],['skel',6]] },
-    { name:'BRUXA DA FORNALHA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'witch', zone:'magma' },
-    { name:'MINAS DE ENXOFRE', quota:54, batch:5, every:0.565, maxAlive:16, elite:6, zone:'magma', pool:[['bat',12],['imp',24],['golem',18],['ghoul',14],['bomber',16],['cultist',10],['skel',6]] },
-    { name:'CALDEIRÃO DO CAOS', quota:56, batch:5, every:0.56, maxAlive:16, elite:6, zone:'magma', pool:[['bat',12],['imp',24],['golem',18],['ghoul',14],['bomber',16],['cultist',10],['skel',6]] },
+    { name:'TORRE DA FORNALHA', quota:49, batch:5, every:0.78, maxAlive:12, elite:5, zone:'magma', pool:[['bat',12],['imp',22],['cultist',12],['golem',18],['ghoul',14],['bomber',16],['skel',6]] },
+    { name:'MINAS DE ENXOFRE', quota:50, batch:5, every:0.771, maxAlive:12, elite:5, zone:'magma', pool:[['bat',12],['imp',24],['golem',18],['ghoul',14],['bomber',16],['cultist',10],['skel',6]] },
+    { name:'CALDEIRÃO DO CAOS', quota:51, batch:5, every:0.762, maxAlive:12, elite:5, zone:'magma', pool:[['bat',12],['imp',24],['golem',18],['ghoul',14],['bomber',16],['cultist',10],['skel',6]] },
+    { name:'TRONO DE BRASAS', quota:52, batch:5, every:0.753, maxAlive:12, elite:5, zone:'magma', pool:[['bat',12],['imp',24],['golem',18],['ghoul',14],['bomber',16],['cultist',10],['skel',6]] },
     { name:'DRAGÃO DE MAGMA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'magdragon', zone:'magma' },
-    { name:'TRONO DE BRASAS', quota:56, batch:5, every:0.555, maxAlive:16, elite:6, zone:'magma', pool:[['bat',12],['imp',24],['golem',18],['ghoul',14],['bomber',16],['cultist',10],['skel',6]] },
-    { name:'ABISMO DE CINZAS', quota:58, batch:5, every:0.55, maxAlive:16, elite:6, zone:'magma', pool:[['bat',12],['imp',24],['golem',18],['ghoul',14],['bomber',16],['cultist',10],['skel',6]] },
+    { name:'ABISMO DE CINZAS', quota:53, batch:5, every:0.743, maxAlive:12, elite:6, zone:'magma', pool:[['bat',12],['imp',24],['golem',18],['ghoul',14],['bomber',16],['cultist',10],['skel',6]] },
+    { name:'RIO DE LAVA', quota:54, batch:5, every:0.734, maxAlive:12, elite:6, zone:'magma', pool:[['bat',10],['imp',24],['golem',18],['ghoul',14],['bomber',18],['cultist',10],['skel',6]] },
+    { name:'MARTELO DO VULCÃO', quota:55, batch:5, every:0.725, maxAlive:12, elite:6, zone:'magma', pool:[['bat',10],['imp',22],['golem',20],['ghoul',14],['bomber',18],['cultist',10],['skel',6]] },
+    { name:'CRATERA FERVENTE', quota:56, batch:5, every:0.716, maxAlive:12, elite:6, zone:'magma', pool:[['bat',10],['imp',22],['golem',20],['ghoul',16],['bomber',18],['cultist',8],['skel',6]] },
     { name:'SENHOR DAS CINZAS', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'ashlord', zone:'magma' },
     /* ---- Região 4: Abismo do Vazio (ondas 61-80) ---- */
-    { name:'FENDA DO VAZIO', quota:58, batch:5, every:0.545, maxAlive:16, elite:6, zone:'void', pool:[['bat',16],['imp',12],['wisp',14],['cultist',12],['golem',14],['archer',14],['ghoul',14],['bomber',4]] },
-    { name:'ECO DO NADA', quota:60, batch:6, every:0.54, maxAlive:16, elite:6, zone:'void', pool:[['bat',16],['imp',12],['wisp',14],['cultist',12],['golem',14],['archer',14],['ghoul',14],['bomber',4]] },
+    { name:'FENDA DO VAZIO', quota:57, batch:5, every:0.706, maxAlive:12, elite:6, zone:'void', pool:[['bat',16],['imp',12],['wisp',14],['cultist',12],['golem',14],['archer',14],['ghoul',14],['bomber',4]] },
+    { name:'ECO DO NADA', quota:58, batch:5, every:0.697, maxAlive:13, elite:6, zone:'void', pool:[['bat',16],['imp',12],['wisp',14],['cultist',12],['golem',14],['archer',14],['ghoul',14],['bomber',4]] },
+    { name:'PONTE DE ESTRELAS MORTAS', quota:59, batch:5, every:0.688, maxAlive:13, elite:6, zone:'void', pool:[['bat',16],['imp',12],['wisp',14],['cultist',12],['golem',14],['archer',14],['ghoul',14],['bomber',4]] },
+    { name:'MAR DE SOMBRAS', quota:60, batch:5, every:0.679, maxAlive:13, elite:6, zone:'void', pool:[['bat',14],['imp',12],['wisp',16],['cultist',10],['golem',14],['archer',16],['ghoul',14],['bomber',4]] },
     { name:'OLHO DO ABISMO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'abysseye', zone:'void' },
-    { name:'PONTE DE ESTRELAS MORTAS', quota:60, batch:6, every:0.535, maxAlive:16, elite:6, zone:'void', pool:[['bat',16],['imp',12],['wisp',14],['cultist',12],['golem',14],['archer',14],['ghoul',14],['bomber',4]] },
-    { name:'MAR DE SOMBRAS', quota:62, batch:6, every:0.53, maxAlive:16, elite:7, zone:'void', pool:[['bat',14],['imp',12],['wisp',16],['cultist',10],['golem',14],['archer',16],['ghoul',14],['bomber',4]] },
+    { name:'TEMPESTADE NEGRA', quota:61, batch:5, every:0.669, maxAlive:13, elite:7, zone:'void', pool:[['bat',14],['imp',12],['wisp',16],['cultist',10],['golem',14],['archer',16],['ghoul',14],['bomber',4]] },
+    { name:'CORREDOR DO INFINITO', quota:62, batch:5, every:0.66, maxAlive:13, elite:7, zone:'void', pool:[['bat',14],['imp',12],['wisp',16],['cultist',10],['golem',14],['archer',16],['ghoul',14],['bomber',4]] },
+    { name:'JARDIM DE CINZAS', quota:63, batch:5, every:0.651, maxAlive:13, elite:7, zone:'void', pool:[['bat',14],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',16],['ghoul',14],['bomber',6]] },
+    { name:'CATEDRAL FLUTUANTE', quota:64, batch:5, every:0.642, maxAlive:13, elite:7, zone:'void', pool:[['bat',14],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',16],['ghoul',14],['bomber',6]] },
     { name:'DEVORADOR DE MUNDOS', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'worldeater', zone:'void' },
-    { name:'TEMPESTADE NEGRA', quota:62, batch:6, every:0.525, maxAlive:16, elite:7, zone:'void', pool:[['bat',14],['imp',12],['wisp',16],['cultist',10],['golem',14],['archer',16],['ghoul',14],['bomber',4]] },
-    { name:'CORREDOR DO INFINITO', quota:64, batch:6, every:0.52, maxAlive:16, elite:7, zone:'void', pool:[['bat',14],['imp',12],['wisp',16],['cultist',10],['golem',14],['archer',16],['ghoul',14],['bomber',4]] },
-    { name:'ESPECTRO DAS SOMBRAS', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'shadow', zone:'void' },
-    { name:'JARDIM DE CINZAS', quota:64, batch:6, every:0.515, maxAlive:16, elite:7, zone:'void', pool:[['bat',14],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',16],['ghoul',14],['bomber',6]] },
-    { name:'CATEDRAL FLUTUANTE', quota:66, batch:6, every:0.51, maxAlive:16, elite:7, zone:'void', pool:[['bat',14],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',16],['ghoul',14],['bomber',6]] },
-    { name:'BOCA DO VAZIO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'maw', zone:'void' },
-    { name:'REDEMOINHO DE ALMAS', quota:66, batch:6, every:0.505, maxAlive:16, elite:7, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',18],['ghoul',14],['bomber',6]] },
-    { name:'ESPELHO QUEBRADO', quota:68, batch:6, every:0.50, maxAlive:16, elite:7, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',18],['ghoul',14],['bomber',6]] },
+    { name:'REDEMOINHO DE ALMAS', quota:65, batch:6, every:0.633, maxAlive:13, elite:7, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',18],['ghoul',14],['bomber',6]] },
+    { name:'ESPELHO QUEBRADO', quota:66, batch:6, every:0.623, maxAlive:13, elite:7, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',18],['ghoul',14],['bomber',6]] },
+    { name:'SALÃO DOS SUSSURROS', quota:67, batch:6, every:0.614, maxAlive:14, elite:7, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',18],['ghoul',14],['bomber',6]] },
+    { name:'BEIRA DO NADA', quota:68, batch:6, every:0.605, maxAlive:14, elite:7, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',18],['ghoul',14],['bomber',6]] },
     { name:'RELÓGIO QUEBRADO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'clock', zone:'void' },
-    { name:'SALÃO DOS SUSSURROS', quota:68, batch:6, every:0.50, maxAlive:16, elite:8, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',18],['ghoul',14],['bomber',6]] },
-    { name:'BEIRA DO NADA', quota:70, batch:6, every:0.495, maxAlive:16, elite:8, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',14],['archer',18],['ghoul',14],['bomber',6]] },
+    { name:'ÚLTIMO SUSPIRO', quota:69, batch:6, every:0.596, maxAlive:14, elite:8, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',12],['archer',20],['ghoul',14],['bomber',6]] },
+    { name:'LIMIAR DO ECLIPSE', quota:70, batch:6, every:0.586, maxAlive:14, elite:8, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',12],['archer',20],['ghoul',14],['bomber',6]] },
+    { name:'VOZ DO VAZIO', quota:71, batch:6, every:0.577, maxAlive:14, elite:8, zone:'void', pool:[['bat',10],['imp',10],['wisp',18],['cultist',10],['golem',12],['archer',20],['ghoul',14],['bomber',6]] },
+    { name:'ORLA DO FIM', quota:72, batch:6, every:0.568, maxAlive:14, elite:8, zone:'void', pool:[['bat',10],['imp',8],['wisp',18],['cultist',10],['golem',12],['archer',22],['ghoul',14],['bomber',6]] },
     { name:'ARQUIDEMÔNIO DO ABISMO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'archdemon', zone:'void' },
-    { name:'ÚLTIMO SUSPIRO', quota:70, batch:6, every:0.49, maxAlive:16, elite:8, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',12],['archer',20],['ghoul',14],['bomber',6]] },
-    { name:'LIMIAR DO ECLIPSE', quota:72, batch:6, every:0.485, maxAlive:16, elite:8, zone:'void', pool:[['bat',12],['imp',10],['wisp',16],['cultist',10],['golem',12],['archer',20],['ghoul',14],['bomber',6]] },
     /* ---- Região 5: Catedral do Eclipse (ondas 81-100) ---- */
+    { name:'CATEDRAL DO ECLIPSE', quota:73, batch:6, every:0.559, maxAlive:14, elite:8, zone:'eclipse', pool:[['skel',14],['cultist',14],['golem',14],['archer',16],['seraph',14],['bomber',12],['ghoul',16]] },
+    { name:'ESCADAS DOURADAS', quota:74, batch:6, every:0.549, maxAlive:14, elite:8, zone:'eclipse', pool:[['skel',14],['cultist',14],['golem',14],['archer',16],['seraph',14],['bomber',12],['ghoul',16]] },
+    { name:'CORO DOS CONDENADOS', quota:75, batch:6, every:0.54, maxAlive:15, elite:8, zone:'eclipse', pool:[['skel',12],['cultist',14],['golem',14],['archer',18],['seraph',16],['bomber',12],['ghoul',14]] },
+    { name:'JULGAMENTO DO SOL NEGRO', quota:76, batch:6, every:0.531, maxAlive:15, elite:8, zone:'eclipse', pool:[['skel',12],['cultist',14],['golem',14],['archer',18],['seraph',16],['bomber',12],['ghoul',14]] },
     { name:'CARDEAL SOMBRIO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'cardinal', zone:'eclipse' },
-    { name:'CATEDRAL DO ECLIPSE', quota:72, batch:6, every:0.48, maxAlive:16, elite:8, zone:'eclipse', pool:[['skel',14],['cultist',14],['golem',14],['archer',16],['seraph',14],['bomber',12],['ghoul',16]] },
-    { name:'ESCADAS DOURADAS', quota:74, batch:6, every:0.475, maxAlive:16, elite:8, zone:'eclipse', pool:[['skel',14],['cultist',14],['golem',14],['archer',16],['seraph',14],['bomber',12],['ghoul',16]] },
-    { name:'QUERUBIM CAÍDO', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'cherub', zone:'eclipse' },
-    { name:'CORO DOS CONDENADOS', quota:74, batch:6, every:0.47, maxAlive:16, elite:8, zone:'eclipse', pool:[['skel',12],['cultist',14],['golem',14],['archer',18],['seraph',16],['bomber',12],['ghoul',14]] },
-    { name:'JULGAMENTO DO SOL NEGRO', quota:76, batch:6, every:0.465, maxAlive:16, elite:8, zone:'eclipse', pool:[['skel',12],['cultist',14],['golem',14],['archer',18],['seraph',16],['bomber',12],['ghoul',14]] },
-    { name:'TITÃ DO ECLIPSE', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'eclipsetitan', zone:'eclipse' },
-    { name:'FOGO DOURADO', quota:76, batch:6, every:0.46, maxAlive:16, elite:9, zone:'eclipse', pool:[['skel',10],['cultist',12],['golem',16],['archer',18],['seraph',18],['bomber',12],['ghoul',14]] },
-    { name:'ALTAR DO ECLIPSE', quota:78, batch:6, every:0.455, maxAlive:16, elite:9, zone:'eclipse', pool:[['skel',10],['cultist',12],['golem',16],['archer',18],['seraph',18],['bomber',12],['ghoul',14]] },
-    { name:'SERPENTE DO ECLIPSE', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'eclipseserpent', zone:'eclipse' },
-    { name:'COROA PARTIDA', quota:78, batch:6, every:0.45, maxAlive:16, elite:9, zone:'eclipse', pool:[['skel',10],['cultist',12],['golem',16],['archer',18],['seraph',18],['bomber',12],['ghoul',14]] },
-    { name:'MURALHA CELESTE', quota:80, batch:6, every:0.445, maxAlive:16, elite:9, zone:'eclipse', pool:[['skel',10],['cultist',12],['golem',16],['archer',18],['seraph',18],['bomber',12],['ghoul',14]] },
-    { name:'IMPERATRIZ DAS SOMBRAS', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'empress', zone:'eclipse' },
-    { name:'CÉU EM CHAMAS', quota:80, batch:6, every:0.44, maxAlive:16, elite:9, zone:'eclipse', pool:[['skel',8],['cultist',10],['golem',18],['archer',18],['seraph',20],['bomber',12],['ghoul',14]] },
-    { name:'ÚLTIMA VIGÍLIA', quota:82, batch:6, every:0.435, maxAlive:16, elite:9, zone:'eclipse', pool:[['skel',8],['cultist',10],['golem',18],['archer',18],['seraph',20],['bomber',12],['ghoul',14]] },
+    { name:'FOGO DOURADO', quota:77, batch:6, every:0.522, maxAlive:15, elite:9, zone:'eclipse', pool:[['skel',10],['cultist',12],['golem',16],['archer',18],['seraph',18],['bomber',12],['ghoul',14]] },
+    { name:'ALTAR DO ECLIPSE', quota:78, batch:6, every:0.512, maxAlive:15, elite:9, zone:'eclipse', pool:[['skel',10],['cultist',12],['golem',16],['archer',18],['seraph',18],['bomber',12],['ghoul',14]] },
+    { name:'COROA PARTIDA', quota:79, batch:6, every:0.503, maxAlive:15, elite:9, zone:'eclipse', pool:[['skel',10],['cultist',12],['golem',16],['archer',18],['seraph',18],['bomber',12],['ghoul',14]] },
+    { name:'MURALHA CELESTE', quota:80, batch:6, every:0.494, maxAlive:15, elite:9, zone:'eclipse', pool:[['skel',10],['cultist',12],['golem',16],['archer',18],['seraph',18],['bomber',12],['ghoul',14]] },
     { name:'DRAGÃO DO ECLIPSE', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'eclipsedragon', zone:'eclipse' },
-    { name:'SALÃO DO TRONO', quota:84, batch:7, every:0.43, maxAlive:16, elite:9, zone:'eclipse', pool:[['skel',8],['cultist',10],['golem',18],['archer',18],['seraph',20],['bomber',12],['ghoul',14]] },
-    { name:'VÉU RASGADO', quota:88, batch:7, every:0.42, maxAlive:16, elite:10, zone:'eclipse', pool:[['skel',8],['cultist',10],['golem',18],['archer',18],['seraph',22],['bomber',12],['ghoul',12]] },
+    { name:'CÉU EM CHAMAS', quota:81, batch:7, every:0.485, maxAlive:15, elite:9, zone:'eclipse', pool:[['skel',8],['cultist',10],['golem',18],['archer',18],['seraph',20],['bomber',12],['ghoul',14]] },
+    { name:'ÚLTIMA VIGÍLIA', quota:82, batch:7, every:0.475, maxAlive:15, elite:9, zone:'eclipse', pool:[['skel',8],['cultist',10],['golem',18],['archer',18],['seraph',20],['bomber',12],['ghoul',14]] },
+    { name:'SALÃO DO TRONO', quota:83, batch:7, every:0.466, maxAlive:15, elite:9, zone:'eclipse', pool:[['skel',8],['cultist',10],['golem',18],['archer',18],['seraph',20],['bomber',12],['ghoul',14]] },
+    { name:'VÉU RASGADO', quota:84, batch:7, every:0.457, maxAlive:16, elite:9, zone:'eclipse', pool:[['skel',8],['cultist',10],['golem',18],['archer',18],['seraph',22],['bomber',12],['ghoul',12]] },
     { name:'LUA NEGRA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'blackmoon', zone:'eclipse' },
+    { name:'SOL NEGRO', quota:85, batch:7, every:0.448, maxAlive:16, elite:10, zone:'eclipse', pool:[['skel',8],['cultist',10],['golem',18],['archer',20],['seraph',22],['bomber',12],['ghoul',10]] },
+    { name:'MISSA NEGRA', quota:86, batch:7, every:0.438, maxAlive:16, elite:10, zone:'eclipse', pool:[['skel',8],['cultist',10],['golem',16],['archer',20],['seraph',24],['bomber',12],['ghoul',10]] },
+    { name:'NAVE DOS SANTOS', quota:87, batch:7, every:0.429, maxAlive:16, elite:10, zone:'eclipse', pool:[['skel',8],['cultist',8],['golem',16],['archer',20],['seraph',24],['bomber',12],['ghoul',12]] },
+    { name:'PORTAL DO ECLIPSE', quota:88, batch:7, every:0.42, maxAlive:16, elite:10, zone:'eclipse', pool:[['skel',8],['cultist',8],['golem',16],['archer',22],['seraph',24],['bomber',12],['ghoul',10]] },
     { name:'CORAÇÃO DA CRIPTA', quota:1, batch:0, every:9, maxAlive:8, elite:0, pool:[], boss:'heart', zone:'eclipse' }
   ];
 
@@ -231,149 +233,97 @@ function createCrypt(meta){
     seraph:  { name:'Querubim Caído', hp:58, spd:54, r:15, score:52, color:'#ffe08a', dark:'#4a3208' }
   };
 
-  /* ---------- chefes (34: um a cada 3 ondas + chefe final) ---------- */
+  /* ---------- chefes (20: um a cada 5 ondas + chefe final) ---------- */
   const BOSSES = {
     /* ---- Cripta Antiga ---- */
-    king:      { style:'king', name:'REI ESQUELETO', hp:560, spd:46, r:28, score:400, color:'#f3ead2', accent:'#ffd166', bullet:'#ffd166', br:6,
+    king:      { style:'king', name:'REI ESQUELETO', hp:600, spd:46, r:28, score:500, color:'#f3ead2', accent:'#ffd166', bullet:'#ffd166', br:6,
                  adds:['bat','slime'], summon:3, seq:['ring','fan','charge','summon'], mechs:['none'],
                  enrage:0.5, enrageTxt:'O REI SE ENFURECEU!', noSummonAct:'ring',
                  ringN:12, fanN:5, fanHalf:0.44, spiralN:7, chargeSpd:390, cd:1.0, cdEnr:0.72, aura:'255,190,90' },
-    devourer:  { style:'devourer', name:'DEVORADOR DA CRIPTA', hp:800, spd:44, r:34, score:900, color:'#7b3fc4', accent:'#ff6bb5', bullet:'#e07bff', br:7,
+    devourer:  { style:'devourer', name:'DEVORADOR DA CRIPTA', hp:850, spd:44, r:34, score:680, color:'#7b3fc4', accent:'#ff6bb5', bullet:'#e07bff', br:7,
                  adds:['cultist','bat'], summon:4, seq:['spiral','fan','charge','ring','summon'], mechs:['vortex'],
                  enrage:0.4, enrageTxt:'O DEVORADOR SE ENFURECEU!', noSummonAct:'fan',
                  ringN:15, fanN:7, fanHalf:0.52, spiralN:8, chargeSpd:430, cd:0.85, cdEnr:0.6, aura:'190,110,255' },
-    lich:      { style:'lich', name:'LICH GLACIAL', hp:1050, spd:48, r:32, score:1500, color:'#bfe9ff', accent:'#7fe7ff', bullet:'#9be7ff', br:7,
-                 adds:['wisp','bat'], summon:3, seq:['ring','rain','fan','summon','spiral'], mechs:['chill'],
-                 enrage:0.45, enrageTxt:'O LICH GLACIAL SE ENFURECEU!', noSummonAct:'ring',
-                 ringN:14, fanN:7, fanHalf:0.5, spiralN:9, chargeSpd:405, cd:0.82, cdEnr:0.58, rainN:5, aura:'130,220,255' },
-    colossus:  { style:'colossus', name:'COLOSSO DE MAGMA', hp:1320, spd:38, r:38, score:2200, color:'#ff8a3d', accent:'#ffb347', bullet:'#ff7a3d', br:8,
-                 adds:['slime','cultist'], summon:3, seq:['charge','nova','rain','fan','summon','ring'], mechs:['armor'],
-                 enrage:0.42, enrageTxt:'O COLOSSO DE MAGMA SE ENFURECEU!', noSummonAct:'fan',
-                 ringN:16, fanN:9, fanHalf:0.58, spiralN:8, chargeSpd:370, cd:0.95, cdEnr:0.68, rainN:6, aura:'255,150,70' },
-    reaper:    { style:'reaper', name:'CEIFADOR DO VAZIO', hp:1600, spd:54, r:34, score:3000, color:'#c084ff', accent:'#ff5ad1', bullet:'#e07bff', br:7,
+    reaper:    { style:'reaper', name:'CEIFADOR DO VAZIO', hp:1210, spd:54, r:34, score:930, color:'#c084ff', accent:'#ff5ad1', bullet:'#e07bff', br:7,
                  adds:['bat','cultist'], summon:4, seq:['spiral','rain','charge','fan','homing','summon','ring'], mechs:['teleport'],
                  enrage:0.4, enrageTxt:'O CEIFADOR DO VAZIO SE ENFURECEU!', noSummonAct:'fan',
                  ringN:18, fanN:8, fanHalf:0.55, spiralN:10, chargeSpd:455, cd:0.76, cdEnr:0.52, rainN:7, homingN:5, aura:'255,110,220' },
-    knight:    { style:'knight', name:'CAVALEIRO DAS CORRENTES', hp:1890, spd:52, r:34, score:3800, color:'#3d4a5c', body:'#3d4a5c', body2:'#1c2330', accent:'#5ee6d0', bullet:'#8ff5e4', glow:'#5ee6d0', br:7,
+    knight:    { style:'knight', name:'CAVALEIRO DAS CORRENTES', hp:1720, spd:52, r:34, score:1260, color:'#3d4a5c', body:'#3d4a5c', body2:'#1c2330', accent:'#5ee6d0', bullet:'#8ff5e4', glow:'#5ee6d0', br:7,
                  adds:['skel','ghoul'], summon:3, seq:['charge','wall','cross','fan','summon'], mechs:['frenzy'],
                  enrage:0.45, enrageTxt:'O CAVALEIRO SE ENFURECEU!', noSummonAct:'fan',
                  fanN:7, fanHalf:0.5, chargeSpd:420, cd:0.95, cdEnr:0.66, aura:'90,230,208', feat:'plume' },
+
     /* ---- Geleira de Cristal ---- */
-    yeti:      { style:'beast', name:'YETI DAS NEVES', hp:2270, spd:66, r:36, score:5200, color:'#e8f4ff', body:'#e8f4ff', body2:'#8fb8d8', accent:'#7fd8ff', bullet:'#bfefff', glow:'#4fc8ff', br:8,
+    lich:      { style:'lich', name:'LICH GLACIAL', hp:2440, spd:48, r:32, score:1710, color:'#bfe9ff', accent:'#7fe7ff', bullet:'#9be7ff', br:7,
+                 adds:['wisp','bat'], summon:3, seq:['ring','rain','fan','summon','spiral'], mechs:['chill'],
+                 enrage:0.45, enrageTxt:'O LICH GLACIAL SE ENFURECEU!', noSummonAct:'ring',
+                 ringN:14, fanN:7, fanHalf:0.5, spiralN:9, chargeSpd:405, cd:0.82, cdEnr:0.58, rainN:5, aura:'130,220,255' },
+    yeti:      { style:'beast', name:'YETI DAS NEVES', hp:3470, spd:66, r:36, score:2330, color:'#e8f4ff', body:'#e8f4ff', body2:'#8fb8d8', accent:'#7fd8ff', bullet:'#bfefff', glow:'#4fc8ff', br:8,
                  adds:['wisp','ghoul'], summon:3, seq:['charge','nova','fan','meteor'], mechs:['frenzy'],
                  enrage:0.45, enrageTxt:'O YETI SE ENFURECEU!', noSummonAct:'fan',
                  fanN:6, fanHalf:0.55, chargeSpd:440, meteorN:5, cd:0.92, cdEnr:0.64, aura:'140,220,255', feat:'horns' },
-    icequeen:  { style:'mage', name:'RAINHA DO GELO', hp:2910, spd:46, r:32, score:6400, color:'#7fd0ff', body:'#7fd0ff', body2:'#1f4f8a', accent:'#d4f8ff', bullet:'#9be7ff', glow:'#e8fbff', br:7,
-                 adds:['wisp','bat'], summon:3, seq:['ring','rain','sweep','summon','fan'], mechs:['chill'],
-                 enrage:0.42, enrageTxt:'A RAINHA DO GELO SE ENFURECEU!', noSummonAct:'ring',
-                 ringN:14, rainN:5, sweepN:2, fanN:7, fanHalf:0.48, cd:0.84, cdEnr:0.58, aura:'130,210,255', feat:'crown' },
-    icegolem:  { style:'golem', name:'GOLEM DE GELO', hp:3690, spd:40, r:40, score:7800, color:'#9fd8f0', body:'#9fd8f0', body2:'#2f6a94', accent:'#d4f8ff', bullet:'#bfefff', glow:'#5fd0ff', br:8,
-                 adds:['golem','wisp'], summon:2, seq:['nova','charge','ring','meteor'], mechs:['armor'],
-                 enrage:0.4, enrageTxt:'O GOLEM DE GELO SE ENFURECEU!', noSummonAct:'ring',
-                 ringN:16, meteorN:6, chargeSpd:380, cd:0.96, cdEnr:0.68, aura:'130,210,255' },
-    hydra:     { style:'serpent', name:'HIDRA GLACIAL', hp:4620, spd:44, r:36, score:9400, color:'#5fd6c8', body:'#5fd6c8', body2:'#1c5a66', accent:'#d4fff8', bullet:'#8ff5ea', glow:'#c8fff8', br:7,
-                 adds:['wisp','ghoul'], summon:3, seq:['fan','spiral','summon','homing','fan'], mechs:['split'],
-                 enrage:0.45, enrageTxt:'A HIDRA SE ENFURECEU!', noSummonAct:'fan',
-                 fanN:7, fanHalf:0.52, spiralN:8, homingN:5, cd:0.82, cdEnr:0.58, aura:'100,230,220', feat:'twin' },
-    avalanche: { style:'wraith', name:'ESPÍRITO DA AVALANCHE', hp:5740, spd:56, r:34, score:11000, color:'#dff4ff', body:'#dff4ff', body2:'#6b9cc4', accent:'#ffffff', bullet:'#e8fbff', glow:'#9be7ff', br:7,
-                 adds:['wisp','bat'], summon:3, seq:['rain','meteor','spiral','bounce','nova'], mechs:['phaser'],
-                 enrage:0.4, enrageTxt:'O ESPÍRITO DA AVALANCHE SE ENFURECEU!', noSummonAct:'rain',
-                 rainN:6, meteorN:6, spiralN:9, bounceN:10, cd:0.8, cdEnr:0.56, aura:'190,235,255' },
-    icetitan:  { style:'titan', name:'TITÃ DA GELEIRA', hp:7080, spd:42, r:42, score:12800, color:'#8fd0f0', body:'#8fd0f0', body2:'#2a5b80', accent:'#e8fbff', bullet:'#bfefff', glow:'#7fe7ff', br:8,
+    icetitan:  { style:'titan', name:'TITÃ DA GELEIRA', hp:4920, spd:42, r:42, score:3160, color:'#8fd0f0', body:'#8fd0f0', body2:'#2a5b80', accent:'#e8fbff', bullet:'#bfefff', glow:'#7fe7ff', br:8,
                  adds:['golem','wisp'], summon:2, seq:['nova','wall','charge','laser','ring'], mechs:['vortex'],
                  enrage:0.4, enrageTxt:'O TITÃ DA GELEIRA SE ENFURECEU!', noSummonAct:'ring',
                  laserN:2, ringN:16, chargeSpd:390, cd:0.95, cdEnr:0.66, aura:'150,220,255' },
-    archmage:  { style:'mage', name:'ARQUIMAGO CRISTALINO', hp:8680, spd:48, r:32, score:15000, color:'#b8a6ff', body:'#b8a6ff', body2:'#3a2a78', accent:'#7fe7ff', bullet:'#a6f0ff', glow:'#d4f8ff', br:7,
+    archmage:  { style:'mage', name:'ARQUIMAGO CRISTALINO', hp:6990, spd:48, r:32, score:4300, color:'#b8a6ff', body:'#b8a6ff', body2:'#3a2a78', accent:'#7fe7ff', bullet:'#a6f0ff', glow:'#d4f8ff', br:7,
                  adds:['wisp','cultist'], summon:3, seq:['laser','sweep','ring','meteor','mines'], mechs:['orbit'], orbs:3,
                  enrage:0.42, enrageTxt:'O ARQUIMAGO SE ENFURECEU!', noSummonAct:'ring',
                  laserN:3, ringN:14, meteorN:6, mineN:4, cd:0.82, cdEnr:0.58, aura:'150,170,255', feat:'crown' },
+
     /* ---- Forja de Magma ---- */
-    smith:     { style:'beast', name:'DEMÔNIO FERREIRO', hp:10590, spd:54, r:36, score:17400, color:'#d9532f', body:'#d9532f', body2:'#5a1a12', accent:'#ffb347', bullet:'#ff8a4a', glow:'#ffe08a', br:8,
+    colossus:  { style:'colossus', name:'COLOSSO DE MAGMA', hp:9920, spd:38, r:38, score:5850, color:'#ff8a3d', accent:'#ffb347', bullet:'#ff7a3d', br:8,
+                 adds:['slime','cultist'], summon:3, seq:['charge','nova','rain','fan','summon','ring'], mechs:['armor'],
+                 enrage:0.42, enrageTxt:'O COLOSSO DE MAGMA SE ENFURECEU!', noSummonAct:'fan',
+                 ringN:16, fanN:9, fanHalf:0.58, spiralN:8, chargeSpd:370, cd:0.95, cdEnr:0.68, rainN:6, aura:'255,150,70' },
+    smith:     { style:'beast', name:'DEMÔNIO FERREIRO', hp:14090, spd:54, r:36, score:7960, color:'#d9532f', body:'#d9532f', body2:'#5a1a12', accent:'#ffb347', bullet:'#ff8a4a', glow:'#ffe08a', br:8,
                  adds:['imp','bomber'], summon:3, seq:['charge','fan','meteor','summon','mines'], mechs:['frenzy'],
                  enrage:0.45, enrageTxt:'O DEMÔNIO FERREIRO SE ENFURECEU!', noSummonAct:'fan',
                  fanN:7, fanHalf:0.55, meteorN:6, mineN:4, chargeSpd:430, cd:0.9, cdEnr:0.62, aura:'255,140,70', feat:'horns' },
-    worm:      { style:'serpent', name:'VERME DE LAVA', hp:12840, spd:40, r:34, score:20000, color:'#ff7a3d', body:'#ff7a3d', body2:'#6b1e0a', accent:'#ffe08a', bullet:'#ff9a4d', glow:'#fff0a0', br:8,
-                 adds:['imp','slime'], summon:3, seq:['spiral','wall','mines','fan','nova'], mechs:['bounce'],
-                 enrage:0.42, enrageTxt:'O VERME DE LAVA SE ENFURECEU!', noSummonAct:'fan',
-                 spiralN:9, mineN:5, fanN:7, fanHalf:0.5, bounceN:12, cd:0.84, cdEnr:0.6, aura:'255,150,70' },
-    phoenixb:  { style:'phoenix', name:'FÊNIX DE CINZAS', hp:15510, spd:60, r:34, score:22800, color:'#ffb347', body:'#ffb347', body2:'#b33a1a', accent:'#ffe14a', bullet:'#ffd166', glow:'#fff3c4', br:7,
-                 adds:['imp','bat'], summon:3, seq:['meteor','fan','bounce','charge','rain'], mechs:['regen'],
-                 enrage:0.4, enrageTxt:'A FÊNIX SE ENFURECEU!', noSummonAct:'fan',
-                 meteorN:7, fanN:7, fanHalf:0.5, bounceN:10, rainN:6, chargeSpd:450, cd:0.8, cdEnr:0.56, aura:'255,170,70', feat:'wings' },
-    obgolem:   { style:'golem', name:'GOLEM DE OBSIDIANA', hp:18670, spd:38, r:42, score:25800, color:'#3a2f44', body:'#3a2f44', body2:'#140e1c', accent:'#ff6b3d', bullet:'#ff8a4a', glow:'#ff5a1a', br:8,
-                 adds:['golem','bomber'], summon:2, seq:['nova','laser','ring','charge','meteor'], mechs:['armor'],
-                 enrage:0.4, enrageTxt:'O GOLEM DE OBSIDIANA SE ENFURECEU!', noSummonAct:'ring',
-                 laserN:2, ringN:18, meteorN:6, chargeSpd:400, cd:0.96, cdEnr:0.68, aura:'255,110,60' },
-    witch:     { style:'mage', name:'BRUXA DA FORNALHA', hp:22380, spd:50, r:32, score:29000, color:'#a03a8a', body:'#a03a8a', body2:'#3a1038', accent:'#ff9a4d', bullet:'#ff7ac8', glow:'#ffd166', br:7,
-                 adds:['imp','cultist','bomber'], summon:4, seq:['summon','homing','ring','rain','laser'], mechs:['summoner'],
-                 enrage:0.4, enrageTxt:'A BRUXA DA FORNALHA SE ENFURECEU!', noSummonAct:'ring',
-                 homingN:6, ringN:14, rainN:6, laserN:2, cd:0.82, cdEnr:0.58, aura:'255,120,180', feat:'hat' },
-    magdragon: { style:'dragon', name:'DRAGÃO DE MAGMA', hp:26760, spd:56, r:40, score:32600, color:'#ff6a2a', body:'#ff6a2a', body2:'#5a1608', accent:'#ffd166', bullet:'#ff8a3d', glow:'#fff0a0', br:8,
+    magdragon: { style:'dragon', name:'DRAGÃO DE MAGMA', hp:20010, spd:56, r:40, score:10820, color:'#ff6a2a', body:'#ff6a2a', body2:'#5a1608', accent:'#ffd166', bullet:'#ff8a3d', glow:'#fff0a0', br:8,
                  adds:['imp','bomber'], summon:3, seq:['fan','meteor','charge','sweep','summon'], mechs:['frenzy'],
                  enrage:0.42, enrageTxt:'O DRAGÃO DE MAGMA SE ENFURECEU!', noSummonAct:'fan',
                  fanN:9, fanHalf:0.6, meteorN:7, sweepN:2, chargeSpd:460, cd:0.88, cdEnr:0.6, aura:'255,130,60', feat:'wings' },
-    ashlord:   { style:'knight', name:'SENHOR DAS CINZAS', hp:31900, spd:54, r:36, score:36600, color:'#5a4a52', body:'#5a4a52', body2:'#241a20', accent:'#ff7a4d', bullet:'#ffb347', glow:'#ff5a1a', br:8,
+    ashlord:   { style:'knight', name:'SENHOR DAS CINZAS', hp:28410, spd:54, r:36, score:14720, color:'#5a4a52', body:'#5a4a52', body2:'#241a20', accent:'#ff7a4d', bullet:'#ffb347', glow:'#ff5a1a', br:8,
                  adds:['ghoul','cultist'], summon:3, seq:['cross','wall','nova','spiral','laser','summon'], mechs:['teleport'],
                  enrage:0.4, enrageTxt:'O SENHOR DAS CINZAS SE ENFURECEU!', noSummonAct:'spiral',
                  spiralN:9, laserN:2, cd:0.82, cdEnr:0.58, aura:'255,120,70', feat:'crown' },
+
     /* ---- Abismo do Vazio ---- */
-    abysseye:  { style:'eye', name:'OLHO DO ABISMO', hp:37930, spd:40, r:38, score:41000, color:'#7a3fd0', body:'#7a3fd0', body2:'#22104a', accent:'#ff5ad1', bullet:'#e07bff', glow:'#ff9cf0', br:7,
+    abysseye:  { style:'eye', name:'OLHO DO ABISMO', hp:40340, spd:40, r:38, score:20020, color:'#7a3fd0', body:'#7a3fd0', body2:'#22104a', accent:'#ff5ad1', bullet:'#e07bff', glow:'#ff9cf0', br:7,
                  adds:['wisp','cultist'], summon:3, seq:['laser','sweep','homing','cross','ring'], mechs:['orbit'], orbs:4,
                  enrage:0.4, enrageTxt:'O OLHO DO ABISMO SE ENFURECEU!', noSummonAct:'ring',
                  laserN:3, ringN:16, homingN:7, cd:0.78, cdEnr:0.55, aura:'200,110,255' },
-    worldeater:{ style:'beast', name:'DEVORADOR DE MUNDOS', hp:44990, spd:44, r:40, score:46000, color:'#5a2a9a', body:'#5a2a9a', body2:'#1e0a3a', accent:'#ff6bb5', bullet:'#e07bff', glow:'#ff9cf0', br:8,
+    worldeater:{ style:'beast', name:'DEVORADOR DE MUNDOS', hp:57280, spd:44, r:40, score:27220, color:'#5a2a9a', body:'#5a2a9a', body2:'#1e0a3a', accent:'#ff6bb5', bullet:'#e07bff', glow:'#ff9cf0', br:8,
                  adds:['cultist','ghoul','bat'], summon:4, seq:['spiral','meteor','nova','summon','ring','wall'], mechs:['vortex'],
                  enrage:0.38, enrageTxt:'O DEVORADOR DE MUNDOS SE ENFURECEU!', noSummonAct:'spiral',
                  spiralN:10, meteorN:7, ringN:18, cd:0.8, cdEnr:0.56, aura:'190,110,255', feat:'horns' },
-    shadow:    { style:'wraith', name:'ESPECTRO DAS SOMBRAS', hp:53250, spd:62, r:32, score:51500, color:'#3a2a5a', body:'#3a2a5a', body2:'#0c0618', accent:'#b07bff', bullet:'#c08aff', glow:'#ff5ad1', br:7,
-                 adds:['wisp','bat'], summon:3, seq:['spiral','bounce','homing','fan','wall'], mechs:['phaser'],
-                 enrage:0.4, enrageTxt:'O ESPECTRO DAS SOMBRAS SE ENFURECEU!', noSummonAct:'fan',
-                 spiralN:10, bounceN:12, homingN:6, fanN:7, fanHalf:0.5, cd:0.78, cdEnr:0.54, aura:'150,110,255' },
-    maw:       { style:'eye', name:'BOCA DO VAZIO', hp:62900, spd:42, r:40, score:57500, color:'#2a1a4a', body:'#2a1a4a', body2:'#0a0418', accent:'#ff5ad1', bullet:'#ff6bb5', glow:'#ffd1f0', br:8,
-                 adds:['ghoul','cultist','bomber'], summon:4, seq:['wall','cross','summon','rain','fan','mines'], mechs:['summoner'],
-                 enrage:0.4, enrageTxt:'A BOCA DO VAZIO SE ENFURECEU!', noSummonAct:'fan',
-                 rainN:7, fanN:8, fanHalf:0.55, mineN:4, cd:0.8, cdEnr:0.56, aura:'255,100,190', feat:'maw' },
-    clock:     { style:'construct', name:'RELÓGIO QUEBRADO', hp:74170, spd:52, r:36, score:64000, color:'#c8a24a', body:'#c8a24a', body2:'#3a2c10', accent:'#7fe7ff', bullet:'#ffe08a', glow:'#7fe7ff', br:7,
+    clock:     { style:'construct', name:'RELÓGIO QUEBRADO', hp:81340, spd:52, r:36, score:37020, color:'#c8a24a', body:'#c8a24a', body2:'#3a2c10', accent:'#7fe7ff', bullet:'#ffe08a', glow:'#7fe7ff', br:7,
                  adds:['golem','wisp'], summon:2, seq:['sweep','ring','laser','bounce','nova'], mechs:['frenzy'],
                  enrage:0.45, enrageTxt:'O RELÓGIO QUEBRADO ENLOQUECEU!', noSummonAct:'ring',
                  sweepN:3, ringN:16, laserN:2, bounceN:12, cd:0.84, cdEnr:0.58, aura:'255,210,110' },
-    archdemon: { style:'demon', name:'ARQUIDEMÔNIO DO ABISMO', hp:87310, spd:54, r:40, score:71000, color:'#b72a4a', body:'#b72a4a', body2:'#3a0a1c', accent:'#ff7a4d', bullet:'#ff5e7a', glow:'#ffd166', br:8,
+    archdemon: { style:'demon', name:'ARQUIDEMÔNIO DO ABISMO', hp:115500, spd:54, r:40, score:50350, color:'#b72a4a', body:'#b72a4a', body2:'#3a0a1c', accent:'#ff7a4d', bullet:'#ff5e7a', glow:'#ffd166', br:8,
                  adds:['imp','ghoul','cultist'], summon:4, seq:['meteor','laser','charge','cross','summon','ring'], mechs:['armor'],
                  enrage:0.4, enrageTxt:'O ARQUIDEMÔNIO SE ENFURECEU!', noSummonAct:'ring',
                  meteorN:8, laserN:3, ringN:18, chargeSpd:470, cd:0.84, cdEnr:0.6, aura:'255,90,110', feat:'horns' },
+
     /* ---- Catedral do Eclipse ---- */
-    cardinal:  { style:'mage', name:'CARDEAL SOMBRIO', hp:102600, spd:50, r:34, score:79000, color:'#8a1f3a', body:'#8a1f3a', body2:'#30081a', accent:'#ffd166', bullet:'#ff6b8a', glow:'#ffd166', br:7,
+    cardinal:  { style:'mage', name:'CARDEAL SOMBRIO', hp:164000, spd:50, r:34, score:68480, color:'#8a1f3a', body:'#8a1f3a', body2:'#30081a', accent:'#ffd166', bullet:'#ff6b8a', glow:'#ffd166', br:7,
                  adds:['cultist','seraph','ghoul'], summon:4, seq:['fan','ring','rain','laser','summon'], mechs:['summoner'],
                  enrage:0.4, enrageTxt:'O CARDEAL SOMBRIO SE ENFURECEU!', noSummonAct:'fan',
                  fanN:9, fanHalf:0.5, ringN:18, rainN:7, laserN:2, cd:0.8, cdEnr:0.56, aura:'255,90,120', feat:'mitre' },
-    cherub:    { style:'angel', name:'QUERUBIM CAÍDO', hp:120400, spd:58, r:34, score:88000, color:'#f0e0c0', body:'#f0e0c0', body2:'#8a6a4a', accent:'#ffd166', bullet:'#fff0a0', glow:'#ffffff', br:7,
-                 adds:['seraph','wisp'], summon:3, seq:['fan','homing','sweep','nova','wall'], mechs:['orbit'], orbs:3,
-                 enrage:0.4, enrageTxt:'O QUERUBIM CAÍDO SE ENFURECEU!', noSummonAct:'fan',
-                 fanN:9, fanHalf:0.62, homingN:6, sweepN:2, cd:0.78, cdEnr:0.54, aura:'255,230,170', feat:'halo' },
-    eclipsetitan:{ style:'titan', name:'TITÃ DO ECLIPSE', hp:141090, spd:42, r:44, score:98000, color:'#3a3048', body:'#3a3048', body2:'#100a1a', accent:'#ffd166', bullet:'#ffd166', glow:'#ffb347', br:8,
-                 adds:['golem','seraph'], summon:3, seq:['nova','meteor','charge','laser','wall'], mechs:['armor'],
-                 enrage:0.4, enrageTxt:'O TITÃ DO ECLIPSE SE ENFURECEU!', noSummonAct:'ring',
-                 laserN:3, meteorN:8, chargeSpd:420, cd:0.92, cdEnr:0.64, aura:'255,200,100' },
-    eclipseserpent:{ style:'serpent', name:'SERPENTE DO ECLIPSE', hp:165130, spd:52, r:38, score:109000, color:'#2a2438', body:'#2a2438', body2:'#0c0814', accent:'#ffd166', bullet:'#ffe08a', glow:'#ffd166', br:8,
-                 adds:['ghoul','archer'], summon:3, seq:['spiral','bounce','cross','wall','fan'], mechs:['vortex'],
-                 enrage:0.4, enrageTxt:'A SERPENTE DO ECLIPSE SE ENFURECEU!', noSummonAct:'fan',
-                 spiralN:11, bounceN:12, fanN:9, fanHalf:0.52, cd:0.78, cdEnr:0.54, aura:'255,200,110' },
-    empress:   { style:'angel', name:'IMPERATRIZ DAS SOMBRAS', hp:193020, spd:56, r:36, score:121000, color:'#2a1838', body:'#2a1838', body2:'#0e0618', accent:'#ff5ad1', bullet:'#e07bff', glow:'#ff9cf0', br:8,
-                 adds:['seraph','wisp','cultist'], summon:4, seq:['sweep','homing','meteor','summon','fan','laser'], mechs:['chill'],
-                 enrage:0.38, enrageTxt:'A IMPERATRIZ DAS SOMBRAS SE ENFURECEU!', noSummonAct:'fan',
-                 sweepN:3, homingN:7, meteorN:8, fanN:9, fanHalf:0.55, laserN:2, cd:0.78, cdEnr:0.54, aura:'230,110,255', feat:'crown' },
-    eclipsedragon:{ style:'dragon', name:'DRAGÃO DO ECLIPSE', hp:225360, spd:58, r:42, score:135000, color:'#2a2238', body:'#2a2238', body2:'#0c0814', accent:'#ffd166', bullet:'#ffe08a', glow:'#ffd166', br:8,
+    eclipsedragon:{ style:'dragon', name:'DRAGÃO DO ECLIPSE', hp:232900, spd:58, r:42, score:93130, color:'#2a2238', body:'#2a2238', body2:'#0c0814', accent:'#ffd166', bullet:'#ffe08a', glow:'#ffd166', br:8,
                  adds:['seraph','imp'], summon:4, seq:['fan','meteor','sweep','charge','summon','laser','nova'], mechs:['frenzy'],
                  enrage:0.42, enrageTxt:'O DRAGÃO DO ECLIPSE SE ENFURECEU!', noSummonAct:'fan',
                  fanN:11, fanHalf:0.62, meteorN:9, sweepN:3, chargeSpd:480, laserN:2, cd:0.82, cdEnr:0.56, aura:'255,210,110', feat:'wings' },
-    blackmoon: { style:'eye', name:'LUA NEGRA', hp:262840, spd:54, r:44, score:151000, color:'#1e1830', body:'#1e1830', body2:'#06040e', accent:'#ffd166', bullet:'#ffe08a', glow:'#fff3c4', br:8,
+    blackmoon: { style:'eye', name:'LUA NEGRA', hp:330700, spd:54, r:44, score:126650, color:'#1e1830', body:'#1e1830', body2:'#06040e', accent:'#ffd166', bullet:'#ffe08a', glow:'#fff3c4', br:8,
                  adds:['seraph','archer','ghoul'], summon:4, seq:['laser','spiral','nova','cross','meteor','summon','sweep'], mechs:['phaser','orbit'], orbs:4,
                  enrage:0.36, enrageTxt:'A LUA NEGRA SE ENFURECEU!', noSummonAct:'ring',
                  laserN:3, spiralN:12, meteorN:9, sweepN:2, cd:0.76, cdEnr:0.52, aura:'255,220,140' },
-    heart:     { style:'heart', name:'CORAÇÃO DA CRIPTA', hp:553220, spd:48, r:48, score:250000, color:'#c21f4a', body:'#c21f4a', body2:'#3a0818', accent:'#ffd166', bullet:'#ff5e7a', glow:'#ffd166', br:8,
+    heart:     { style:'heart', name:'CORAÇÃO DA CRIPTA', hp:553200, spd:48, r:48, score:250000, color:'#c21f4a', body:'#c21f4a', body2:'#3a0818', accent:'#ffd166', bullet:'#ff5e7a', glow:'#ffd166', br:8,
                  adds:['seraph','ghoul','wisp','bomber'], summon:5, seq:['ring','spiral','laser','meteor','wall','cross','summon','nova','sweep','charge','rain','homing','bounce','fan','mines'], mechs:['frenzy','summoner'],
                  enrage:0.5, enrageTxt:'O CORAÇÃO DA CRIPTA SE ENFURECEU!', enrage2:0.22, enrage2Txt:'O CORAÇÃO PULSA MAIS FORTE!', cdEnr2:0.42, noSummonAct:'ring',
-                 ringN:20, fanN:11, fanHalf:0.65, spiralN:12, rainN:9, meteorN:10, laserN:3, sweepN:3, homingN:8, bounceN:14, mineN:6, chargeSpd:480, cd:0.86, cdEnr:0.58, aura:'255,90,120' }
+                 ringN:20, fanN:11, fanHalf:0.65, spiralN:12, rainN:9, meteorN:10, laserN:3, sweepN:3, homingN:8, bounceN:14, mineN:6, chargeSpd:480, cd:0.86, cdEnr:0.58, aura:'255,90,120' },
   };
 
   /* ---------- regiões / mapas da cripta ---------- */
@@ -430,12 +380,9 @@ function createCrypt(meta){
   };
   const zoneOf = w => (WAVES[w - 1] && WAVES[w - 1].zone) || 'crypt';
 
-  /* ---------- melhorias (pool de 217: 107 comuns, 55 raras, 32 épicas, 14 lendárias, 7 míticas e 2 secretas) ---------- */
+  /* ---------- melhorias (pool de 92: 24 comuns, 25 raras, 20 épicas, 14 lendárias, 7 míticas e 2 secretas) ---------- */
   const BASE_HP = 8;
   const STORM_EVERY = 4, STORM_MULT = 1.5;
-  const dmgM = lv => 1 + 0.25 * lv;
-  const cadM = lv => 1 + 0.16 * lv;
-  const spdPx = lv => Math.round(150 * (1 + 0.12 * lv));
   const dashS = lv => 1.25 * Math.pow(0.75, lv);
   const BOOM_PCT = [0, 55, 80, 105], BOOM_RAD = [0, 42, 48, 54], HEAL_EVERY = [0, 14, 9, 5];
 
@@ -551,260 +498,139 @@ function createCrypt(meta){
     if(cur) lines.push(cur);
     return lines;
   }
-  function U(id, name, icon, max, tags, fx, note){
-    return { id, name, icon, max, tags: tags.split(','), fx, note: note || '', lines: fxLines(fx, note || '') };
+  function U(id, name, max, tags, fx, note){
+    return { id, name, max, tags: tags.split(','), fx, note: note || '', lines: fxLines(fx, note || '') };
   }
   function withRar(list, rarity){ for(const u of list) if(!u.rarity) u.rarity = rarity; return list; }
 
-  /* ===== COMUNS (107 = 5 antigas + 102 novas) ===== */
+  /* ===== COMUNS (24 — uma carta por familia de efeito) ===== */
   const UP_COMMON = [
-    U('dmg','FIO AFIADO','🗡️',6,'dano,lamina',{dmg:0.25},'Lâminas mais fortes'),
-    U('rate','GATILHO RÁPIDO','⚡',4,'lamina,cadencia',{rate:0.16},'Atira mais rápido'),
-    U('speed','BOTAS LEVES','👟',4,'mobilidade',{speed:0.12},'Movimento mais ágil'),
-    U('life','CORAÇÃO EXTRA','❤️',3,'vitalidade',{hp:1},'Mais fôlego na arena'),
-    U('pierce','PONTA PERFURANTE','📌',3,'lamina',{pierce:1},'Atravessa a fileira'),
-    U('dmg_ferro','LÂMINA DE FERRO','⚔️',5,'dano,lamina',{dmg:0.07},'Golpes mais firmes'),
-    U('dmg_serra','GUME SERRADO','🪚',5,'dano,lamina',{dmg:0.06},'Corta mais fundo'),
-    U('dmg_afiar','PEDRA DE AMOLAR','🪨',6,'dano,lamina',{dmg:0.05},'Fio sempre afiado'),
-    U('dmg_forja','FÚRIA DA FORJA','🔨',3,'dano,lamina',{dmg:0.09},'Forjado no ódio'),
-    U('dmg_machado','MACHADO DE GUERRA','🪓',3,'dano,lamina',{dmg:0.10},'Peso brutal'),
-    U('dmg_lanca','LANÇA SOMBRIA','🔱',5,'dano,lamina',{dmg:0.07},'Perfura a escuridão'),
-    U('dmg_presas','PRESAS DE AÇO','🦷',6,'dano,lamina',{dmg:0.05},'Mordida metálica'),
-    U('dmg_forca','FORÇA BRUTA','💪',3,'dano',{dmg:0.08},'Músculo e raiva'),
-    U('dmg_instinto','INSTINTO ASSASSINO','🩸',4,'dano,lamina',{dmg:0.07},'Sabe onde golpear'),
-    U('dmg_punho','PUNHO DE PEDRA','✊',5,'dano',{dmg:0.06},'Impacto pesado'),
-    U('dmg_runa','RUNAS DE GUERRA','🪬',5,'dano,arcano',{dmg:0.06},'Poder antigo gravado'),
-    U('dmg_odio','ÓDIO ANTIGO','😤',4,'dano',{dmg:0.06},'Cada golpe conta'),
-    U('rate_tambor','TAMBOR DE GUERRA','🥁',4,'cadencia,lamina',{rate:0.06},'Marcha acelerada'),
-    U('rate_pulso','PULSO ACELERADO','💓',4,'cadencia',{rate:0.05},'Coração na boca'),
-    U('rate_roda','RODA DENTADA','⚙️',4,'cadencia',{rate:0.06},'Engrenagens soltas'),
-    U('rate_reflexo','REFLEXOS FELINOS','🐾',4,'cadencia,mobilidade',{rate:0.05},'Instinto rápido'),
-    U('rate_ritmo','RITMO DE BATALHA','🎵',4,'cadencia',{rate:0.05},'No compasso da luta'),
-    U('rate_mola','MOLA MESTRA','🔧',4,'cadencia',{rate:0.06},'Mecanismo tensionado'),
-    U('rate_tique','TIQUE-TAQUE','⏱️',3,'cadencia',{rate:0.07},'O tempo é seu'),
-    U('rate_impulso','IMPULSO ARCANO','✨',3,'cadencia,arcano',{rate:0.07},'Magia nos disparos'),
-    U('rate_rua','AGILIDADE DE RUA','🏃',3,'cadencia,mobilidade',{rate:0.07},'Vive fugindo'),
-    U('rate_descarga','DESCARGA RÁPIDA','🔋',3,'cadencia,lamina',{rate:0.08},'Energia total'),
-    U('spd_couro','BOTAS DE COURO','🥾',4,'mobilidade',{speed:0.05},'Pisada firme'),
-    U('spd_passos','PASSOS LEVES','🪶',4,'mobilidade',{speed:0.05},'Quase flutuando'),
-    U('spd_felina','AGILIDADE FELINA','🐈',3,'mobilidade,cadencia',{speed:0.06,rate:0.02},'Reflexos de gato'),
-    U('spd_vento','VENTO A FAVOR','🌬️',3,'mobilidade',{speed:0.07},'Empurrão da brisa'),
-    U('spd_salto','SALTO DO TIÃO','🦘',3,'mobilidade',{speed:0.06},'Pulo largo'),
-    U('spd_danca','DANÇA DAS SOMBRAS','🤸',3,'mobilidade,arcano',{speed:0.06},'Esquiva e avança'),
-    U('spd_fuga','ROTA DE FUGA','🧭',3,'mobilidade,vitalidade',{speed:0.06},'Sabe a saída'),
-    U('spd_relampago','REFLEXO RELÂMPAGO','🌩️',2,'mobilidade',{speed:0.08},'Velocidade da luz'),
-    U('hp_valente','CORAÇÃO VALENTE','💗',2,'vitalidade',{hp:1},'Coragem dá vida'),
-    U('hp_elmo','ELMO REFORÇADO','🪖',2,'vitalidade',{hp:1},'Cabeça protegida'),
-    U('hp_pele','PELE DE PEDRA','🗿',2,'vitalidade',{hp:1},'Duro na queda'),
-    U('hp_sangue','SANGUE GROSSO','🫀',2,'vitalidade',{hp:1},'Aguenta o tranco'),
-    U('hp_ossos','OSSOS MACIÇOS','🦴',2,'vitalidade',{hp:1},'Estrutura de titã'),
-    U('hp_folego','FÔLEGO EXTRA','🫁',2,'vitalidade',{hp:1},'Fôlego de sobra'),
-    U('hp_banquete','BANQUETE DA CRIPTA','🍖',2,'vitalidade',{hp:1},'Comida de sobrevivente'),
-    U('hp_amuleto','AMULETO DA VIDA','🧿',2,'vitalidade,arcano',{hp:1},'Proteção antiga'),
-    U('crit_olho','OLHO TREINADO','👁️',5,'critico,dano',{crit:0.04},'Enxerga pontos fracos'),
-    U('crit_mira','MIRA FIRME','🔭',5,'critico,dano',{crit:0.04},'Mão que não treme'),
-    U('crit_precisao','PRECISÃO FATAL','🪡',4,'critico,lamina',{crit:0.05},'Agulha no alvo'),
-    U('crit_ponto','PONTO FRACO','🎯',3,'critico,dano',{crit:0.06},'Sabe onde bater'),
-    U('critd_brutal','GOLPE BRUTAL','🥊',4,'critico,dano',{critDmg:0.15},'Críticos mais fortes'),
-    U('critd_degola','GOLPE DE DEGOLA','🪃',4,'critico,lamina',{critDmg:0.15},'Sem piedade'),
-    U('critd_letal','ATAQUE LETAL','⚰️',3,'critico,dano',{critDmg:0.18},'Um golpe basta'),
-    U('critd_carnificina','CARNIFICINA','🔺',3,'critico,dano',{critDmg:0.2},'Sangue e aço'),
-    U('proj_alcance','ALCANCE LONGO','🏹',4,'lamina',{range:0.08},'Vai mais longe'),
-    U('proj_veloz','DISPARO VELOZ','💨',4,'lamina',{projSpd:0.08},'Lâmina supersônica'),
-    U('proj_robusta','LÂMINA ROBUSTA','🔪',4,'lamina',{projSize:0.08},'Maior e mais fácil de acertar'),
-    U('proj_equilibrio','EQUILÍBRIO DE TIRO','⚖️',3,'lamina',{range:0.06,projSpd:0.05},'Tiro balanceado'),
-    U('proj_gume','GUME LONGO','📏',3,'lamina',{range:0.07,dmg:0.02},'Corte à distância'),
-    U('proj_ogiva','OGIVA PESADA','🚀',3,'lamina,arcano',{projSize:0.07,dmg:0.02},'Projétil parrudo'),
-    U('proj_rastro','RASTRO DE LUZ','🌠',3,'lamina,arcano',{projSpd:0.07,projSize:0.03},'Brilha cortando o ar'),
-    U('proj_arco','ARCO LONGO','🎯',3,'lamina',{range:0.06,projSpd:0.06},'Pontaria de elite'),
-    U('sc_ouro','MOEDAS DE OURO','🪙',4,'tesouro,arcano',{score:0.05},'Pontos valem mais'),
-    U('sc_trofeu','TROFÉU DE CAÇA','🏆',3,'tesouro',{score:0.06},'Coleciona vitórias'),
-    U('sc_ganancia','GANÂNCIA','🤑',3,'tesouro',{score:0.06},'Tudo é lucro'),
-    U('sc_bolsa','BOLSA DO MERCADOR','👛',3,'tesouro',{score:0.05,luck:0.04},'Bons negócios'),
-    U('sc_mapa','MAPA DO TESOURO','🗺️',3,'tesouro',{score:0.05,luck:0.04},'X marca o lugar'),
-    U('lk_trevo','TREVO DE QUATRO FOLHAS','🍀',4,'sorte',{luck:0.06},'Sorte nas cartas'),
-    U('lk_dado','DADO VICIADO','🎲',3,'sorte',{luck:0.06},'Cai sempre bem'),
-    U('lk_estrela','ESTRELA GUIA','🌟',3,'sorte,arcano',{luck:0.05},'Destino favorável'),
-    U('lk_ferradura','FERRADURA DA SORTE','🧲',3,'sorte',{luck:0.07},'Atrai o que é raro'),
-    U('orb_fio','FIO ORBITAL','🌙',4,'arcano,lamina',{orbitDmg:0.10},'Órbita mais afiada'),
-    U('orb_gume','LÂMINA GIRATÓRIA','🌪️',4,'arcano,lamina',{orbitDmg:0.10},'Corte em movimento'),
-    U('orb_giro','GIRO ACELERADO','🔄',4,'arcano,lamina',{orbitSpd:0.10},'Órbita mais veloz'),
-    U('orb_ritmo','RITMO CIRCULAR','💫',4,'arcano,lamina',{orbitSpd:0.10,orbitDmg:0.04},'Dança das lâminas'),
-    U('dash_arranque','ARRANQUE','🛼',4,'mobilidade',{dashCd:0.05},'Dash mais frequente'),
-    U('dash_curto','DASH CURTO','🔁',4,'mobilidade',{dashCd:0.05},'Recarga mais rápida'),
-    U('dash_leve','IMPULSO LEVE','🪽',3,'mobilidade',{dashCd:0.05,speed:0.02},'Peso de pluma'),
-    U('dash_respiro','RESPIRO CURTO','🫧',3,'mobilidade,vitalidade',{dashCd:0.05},'Recupera o fôlego'),
-    U('sh_rapido','ESCUDO RÁPIDO','🔋',3,'arcano,vitalidade',{shieldCd:0.07},'Recarrega mais rápido'),
-    U('sh_estavel','CAMPO ESTÁVEL','⭕',3,'arcano,vitalidade',{shieldCd:0.07},'Energia constante'),
-    U('sh_runas','RUNAS DE PROTEÇÃO','🛡️',3,'arcano,vitalidade',{shieldCd:0.06,ghost:0.05},'Proteção gravada'),
-    U('vamp_sede','SEDE DE SANGUE','🍷',3,'vitalidade,arcano',{vampLv:2},'Cura ao abater'),
-    U('vamp_sobreviver','INSTINTO DE SOBREVIVÊNCIA','🧬',3,'vitalidade',{vampLv:2},'Aguenta mais um pouco'),
-    U('vamp_almas','BANQUETE DE ALMAS','🧛',2,'vitalidade,arcano',{vampLv:3},'Almas restauram'),
-    U('vamp_coracao','CORAÇÃO VAMPÍRICO','🦇',2,'vitalidade,arcano',{vampLv:3},'Bate por sangue'),
-    U('dg_agil','ESQUIVA ÁGIL','💃',3,'mobilidade',{dodge:3},'Desvia por pouco'),
-    U('dg_reflexo','REFLEXO SÚBITO','🐍',3,'mobilidade',{dodge:3},'Corpo de serpente'),
-    U('dg_sombra','PASSO NAS SOMBRAS','🌑',3,'mobilidade,arcano',{dodge:3},'Some no escuro'),
-    U('gh_aura','AURA DEFENSIVA','🔰',3,'vitalidade,arcano',{ghost:0.15},'Invulnerável por mais tempo'),
-    U('gh_espectral','ESCUDO ESPECTRAL','👻',3,'vitalidade,arcano',{ghost:0.15},'Meio fantasma'),
-    U('gh_couro','COURO GROSSO','🦏',3,'vitalidade',{ghost:0.15},'Aguenta o impacto'),
-    U('al_furtivo','GOLPE FURTIVO','🥷',3,'dano,lamina',{alpha:0.10},'Primeiro golpe forte'),
-    U('al_emboscada','EMBOSCADA','🪤',3,'dano,lamina',{alpha:0.10},'Pega de surpresa'),
-    U('al_primeiro','PRIMEIRO GOLPE','👊',3,'dano,lamina',{alpha:0.10},'Abertura certeira'),
-    U('ex_carrasco','CARRASCO','🪝',3,'dano',{exec:0.10},'Fere quem está caindo'),
-    U('ex_feridas','GOLPE NAS FERIDAS','🩹',3,'dano,lamina',{exec:0.10},'Ataca pontos fracos'),
-    U('ex_remate','REMATE','🗡️',3,'dano,lamina',{exec:0.10},'Fecha o combate'),
-    U('dmg_cinzel','CINZEL AFIADO','🔨',4,'dano,lamina',{dmg:0.06},'Cada talho importa'),
-    U('rate_aljava','ALJAVA DE TIRO','🏹',4,'cadencia,lamina',{rate:0.05},'Disparos no ritmo'),
-    U('spd_brisa','PASSO DE BRISA','🍃',4,'mobilidade',{speed:0.05},'Leve como o vento'),
-    U('bk_odio','ÓDIO CRESCENTE','😡',3,'dano,vitalidade',{berserk:0.08},'Mais forte machucado'),
-    U('bk_raiva','RAIVA INDOMÁVEL','🌋',3,'dano,vitalidade',{berserk:0.08},'Não sente dor'),
-    U('bk_desespero','DESESPERO','🥀',2,'dano,vitalidade',{berserk:0.09},'Sem nada a perder'),
-    U('burn_tocha','TOCHA INCENDIÁRIA','🔥',4,'dano,fogo',{burn:8},'Tiros incendeiam'),
-    U('burn_pederneira','PEDERNEIRA','🧨',4,'dano,arcano',{burn:8},'Faísca que gruda'),
-    U('burn_piche','PICHE FERVENTE','🕯️',3,'dano,fogo',{burn:10,burnDur:0.2},'Fogo pega e dura'),
-    U('frost_orvalho','ORVALHO GELADO','❄️',4,'arcano',{frost:5},'Tiros resfriam'),
-    U('frost_neve','NEVE PERSISTENTE','🌨️',4,'arcano',{frost:5},'Frio que atrasa'),
-    U('frost_cristal','CRISTAL DE GELO','🧊',3,'arcano',{frost:5,freeze:1},'Pode congelar')
+    U('dmg','FIO AFIADO',6,'dano,lamina',{dmg:0.25},'Lâminas mais fortes'),
+    U('rate','GATILHO RÁPIDO',4,'lamina,cadencia',{rate:0.16},'Atira mais rápido'),
+    U('speed','BOTAS LEVES',4,'mobilidade',{speed:0.12},'Movimento mais ágil'),
+    U('life','CORAÇÃO EXTRA',3,'vitalidade',{hp:1},'Mais fôlego na arena'),
+    U('pierce','PONTA PERFURANTE',3,'lamina',{pierce:1},'Atravessa a fileira'),
+    U('crit','OLHO TREINADO',5,'critico,dano',{crit:0.04},'Enxerga pontos fracos'),
+    U('critd','GOLPE BRUTAL',4,'critico,dano',{critDmg:0.15},'Críticos mais fortes'),
+    U('range','ALCANCE LONGO',4,'lamina',{range:0.08},'Vai mais longe'),
+    U('projspd','DISPARO VELOZ',4,'lamina',{projSpd:0.08},'Lâmina supersônica'),
+    U('projsize','LÂMINA ROBUSTA',4,'lamina',{projSize:0.08},'Maior e mais fácil de acertar'),
+    U('score','MOEDAS DE OURO',4,'tesouro,arcano',{score:0.05},'Pontos valem mais'),
+    U('luck','TREVO DE QUATRO FOLHAS',4,'sorte',{luck:0.06},'Sorte nas cartas'),
+    U('orbitdmg','FIO ORBITAL',4,'arcano,lamina',{orbitDmg:0.10},'Órbita mais afiada'),
+    U('orbitSpd','GIRO ACELERADO',4,'arcano,lamina',{orbitSpd:0.10},'Órbita mais veloz'),
+    U('dashcd','ARRANQUE',4,'mobilidade',{dashCd:0.05},'Dash mais frequente'),
+    U('shieldcd','ESCUDO RÁPIDO',3,'arcano,vitalidade',{shieldCd:0.07},'Recarrega mais rápido'),
+    U('vamp','SEDE DE SANGUE',3,'vitalidade,arcano',{vampLv:2},'Cura ao abater'),
+    U('dodge','ESQUIVA ÁGIL',3,'mobilidade',{dodge:3},'Desvia por pouco'),
+    U('ghost','AURA DEFENSIVA',3,'vitalidade,arcano',{ghost:0.15},'Invulnerável por mais tempo'),
+    U('alpha','GOLPE FURTIVO',3,'dano,lamina',{alpha:0.10},'Primeiro golpe forte'),
+    U('exec','CARRASCO',3,'dano',{exec:0.10},'Fere quem está caindo'),
+    U('berserk','ÓDIO CRESCENTE',3,'dano,vitalidade',{berserk:0.08},'Mais forte machucado'),
+    U('burn','TOCHA INCENDIÁRIA',4,'dano,fogo',{burn:8},'Tiros incendeiam'),
+    U('frost','ORVALHO GELADO',4,'arcano',{frost:5},'Tiros resfriam')
   ];
 
-  /* ===== RARAS (55 = 4 antigas + 51 novas) ===== */
+  /* ===== RARAS (25 = 21 cartas + 4 cartas de troca de arma) ===== */
   const UP_RARE = [
-    U('multi','LÂMINA DUPLA','✂️',3,'lamina,dano',{count:1},'Tiro em leque'),
-    U('crit','OLHO DE ÁGUIA','🎯',4,'dano,lamina',{crit:0.12},'Acerto crítico: dano extra'),
-    U('orbit','LÂMINA ORBITAL','🌀',3,'lamina,arcano',{orbit:1},'Giram ao redor e cortam'),
-    U('guard','ESCUDO RÚNICO','🛡️',2,'arcano,vitalidade',{shieldMax:1},'Recarga 20s → 13s'),
-    U('r_trio','LÂMINA TRIO','🔱',2,'dano,lamina',{count:1},'Mais um projétil'),
-    U('r_leque','LEQUE DE AÇO','🪭',1,'dano,lamina',{count:1,crit:0.03},'Abertura em leque'),
-    U('r_chuva','CHUVA DE LÂMINAS','🌧️',1,'dano,lamina',{count:2},'Dois projéteis extras'),
-    U('r_traseiro','TIRO TRASEIRO','🔙',2,'lamina',{back:1},'Dispara para trás'),
-    U('r_laterais','LÂMINAS LATERAIS','↔️',2,'lamina',{side:1},'Dispara pelos lados'),
-    U('r_cruzado','DISPARO CRUZADO','✖️',1,'lamina',{side:1,back:1},'Fogo em cruz'),
-    U('r_foice','FOICE ORBITAL','🌙',2,'arcano,lamina',{orbit:1},'Mais uma lâmina orbital'),
-    U('r_engenho','ENGENHO ORBITAL','⚙️',2,'arcano,lamina',{orbitDmg:0.25},'Órbita mais mortal'),
-    U('r_redemoinho','REDEMOINHO DE LÂMINAS','🌪️',2,'arcano,lamina',{orbitSpd:0.3},'Órbita mais veloz'),
-    U('r_orbita_extra','ÓRBITA EXTRA','💠',1,'arcano,lamina',{orbit:1,orbitDmg:0.15},'Lâmina e dano orbital'),
-    U('r_falcao','OLHO DE FALCÃO','🦅',3,'critico,dano',{crit:0.07},'Crítico mais frequente'),
-    U('r_precisao','MIRA DE PRECISÃO','🔭',2,'critico,dano',{crit:0.08,critDmg:0.15},'Mira e dano crítico'),
-    U('r_devastador','GOLPE DEVASTADOR','💢',3,'critico,dano',{critDmg:0.3},'Críticos bem maiores'),
-    U('r_ruptura','PONTO DE RUPTURA','💥',2,'critico,dano',{crit:0.05,critDmg:0.3},'Explode em dano'),
-    U('r_pesada','LÂMINA PESADA','🗡️',3,'dano,lamina',{dmg:0.12},'Golpe com peso'),
-    U('r_furia','FÚRIA DE BATALHA','😤',2,'dano,cadencia',{dmg:0.10,rate:0.05},'Dano e cadência'),
-    U('r_temperado','AÇO TEMPERADO','⚒️',3,'dano,critico',{dmg:0.09,crit:0.03},'Liga resistente'),
-    U('r_sangue','SANGUE FERVENTE','🩸',2,'dano,mobilidade',{dmg:0.08,speed:0.06},'Pressa e força'),
-    U('r_rajada','RAJADA CONTÍNUA','🔫',3,'cadencia,lamina',{rate:0.10},'Cadência de metralhadora'),
-    U('r_gatilho','GATILHO LEVE','🪶',2,'cadencia,mobilidade',{rate:0.08,speed:0.04},'Dispara sem esforço'),
-    U('r_cinetica','FÚRIA CINÉTICA','⏩',2,'cadencia,lamina',{rate:0.09,projSpd:0.08},'Tudo mais rápido'),
-    U('r_ventos','BOTAS DE VENTO','🌬️',3,'mobilidade',{speed:0.08},'Corrida leve'),
-    U('r_silenciosos','PASSOS SILENCIOSOS','🤫',2,'mobilidade',{speed:0.07,dodge:2},'Anda sem ser notado'),
-    U('r_selvagem','CORRIDA SELVAGEM','🐎',2,'mobilidade',{speed:0.08,dashCd:0.06},'Corrida e dash'),
-    U('r_dragao','CORAÇÃO DE DRAGÃO','🐉',2,'vitalidade',{hp:2},'Dois corações extras'),
-    U('r_pelagem','PELAGEM GROSSA','🧥',2,'vitalidade,arcano',{hp:1,ghost:0.15},'Vida e defesa'),
-    U('r_escudo_ref','ESCUDO REFORÇADO','🛡️',2,'arcano,vitalidade',{shieldMax:1},'Mais uma carga de escudo'),
-    U('r_recarga','RECARGA DE ESCUDO','🔋',2,'arcano,vitalidade',{shieldCd:0.15},'Escudo recarrega rápido'),
-    U('r_espinhos','ESPINHOS DE FERRO','🌵',2,'vitalidade,arcano',{thorn:30},'Fere quem te encosta'),
-    U('r_casca','CASCA ESPINHENTA','🦔',2,'vitalidade,arcano',{thorn:35},'Ninguém te toca de graça'),
-    U('r_nova_def','NOVA DEFENSIVA','💫',2,'vitalidade,arcano',{nova:8},'Nova de lâminas ao levar dano'),
-    U('r_explosao_rep','EXPLOSÃO REPENTINA','🎆',2,'vitalidade,arcano',{nova:6,novaDmg:25},'Nova mais forte'),
-    U('r_gato','REFLEXOS DE GATO','🐈',3,'mobilidade',{dodge:4},'Esquiva mais frequente'),
-    U('r_fantasma','PELE FANTASMA','👻',2,'mobilidade,arcano',{ghost:0.25},'Quase intangível'),
-    U('r_surpresa','GOLPE SURPRESA','🃏',2,'dano,lamina',{alpha:0.2},'Abertura devastadora'),
-    U('r_finalizar','SEDE DE FINALIZAR','🪝',2,'dano,lamina',{exec:0.2},'Fere quem está caindo'),
-    U('r_feridos','FÚRIA DOS FERIDOS','🤕',2,'dano,vitalidade',{berserk:0.15},'Fica mais forte ferido'),
-    U('r_flamejante','LÂMINA FLAMEJANTE','🔥',3,'dano,fogo',{burn:14},'Queima mais forte'),
-    U('r_brasa','BRASA VIVA','♨️',2,'dano,fogo',{burn:12,burnDur:0.5},'Fogo dura mais'),
-    U('r_gelido','TOQUE GÉLIDO','❄️',3,'arcano',{frost:9},'Resfria mais'),
-    U('r_nevoa','NEVOEIRO','🌫️',2,'arcano',{frost:8,freeze:2},'Frio e chance de congelar'),
-    U('r_aura_esp','AURA DE ESPINHOS','🔆',2,'dano,arcano',{auraR:16,auraDps:16},'Aura que fere por perto'),
-    U('r_campo','CAMPO DE FORÇA','🔵',2,'arcano',{auraR:14,auraDps:14},'Campo que queima'),
-    U('r_dash_corte','DASH CORTANTE','💥',2,'mobilidade,dano',{dashDmg:60},'Dash que corta'),
-    U('r_lamina_vento','LÂMINA DO VENTO','🌪️',2,'mobilidade,dano',{dashDmg:50,dashCd:0.05},'Corte e recarga'),
-    U('r_corrente','CORRENTE ELÉTRICA','⚡',2,'dano,arcano',{chain:1,chainPct:35},'Raio em cadeia'),
-    U('r_arco','ARCO VOLTAICO','🌩️',2,'dano,arcano',{chain:1,chainPct:30,crit:0.02},'Raio e crítico'),
-    U('r_ricochete','LÂMINA RICOCHETE','🪃',2,'dano,lamina',{ric:1},'Quica nas paredes'),
-    U('r_salto','SALTO DE AÇO','🏓',2,'dano,lamina',{ric:1,projSpd:0.06},'Quica mais rápido'),
-    U('r_presas','PRESAS AFIADAS','🦇',2,'vitalidade,arcano',{vampLv:4},'Cura com mais frequência'),
-    U('r_sanguinario','CORAÇÃO SANGUINÁRIO','❤️‍🔥',2,'vitalidade,arcano',{vampLv:4,hp:1},'Coração e cura')
+    U('multi','LÂMINA DUPLA',3,'lamina,dano',{count:1},'Tiro em leque'),
+    U('r_precisao','MIRA DE PRECISÃO',2,'critico,dano',{crit:0.08,critDmg:0.15},'Mira e dano crítico'),
+    U('orbit','LÂMINA ORBITAL',3,'lamina,arcano',{orbit:1},'Giram ao redor e cortam'),
+    U('guard','ESCUDO RÚNICO',2,'arcano,vitalidade',{shieldMax:1},'Recarga 20s → 13s'),
+    U('r_traseiro','TIRO TRASEIRO',2,'lamina',{back:1},'Dispara para trás'),
+    U('r_laterais','LÂMINAS LATERAIS',2,'lamina',{side:1},'Dispara pelos lados'),
+    U('r_ricochete','LÂMINA RICOCHETE',2,'dano,lamina',{ric:1},'Quica nas paredes'),
+    U('r_corrente','CORRENTE ELÉTRICA',3,'dano,arcano',{chain:1,chainPct:30},'Raio em cadeia'),
+    U('r_espinhos','ESPINHOS DE FERRO',3,'vitalidade,arcano',{thorn:30},'Fere quem te encosta'),
+    U('r_nova','NOVA DEFENSIVA',2,'vitalidade,arcano',{nova:8,novaDmg:30},'Nova de lâminas ao levar dano'),
+    U('r_aura','AURA DE ESPINHOS',3,'dano,arcano',{auraR:16,auraDps:16},'Aura que fere por perto'),
+    U('r_dash_corte','DASH CORTANTE',3,'mobilidade,dano',{dashDmg:60},'Dash que corta'),
+    U('r_nevoa','NEVOEIRO',2,'arcano',{frost:8,freeze:2},'Frio e chance de congelar'),
+    U('r_furia','FÚRIA DE BATALHA',2,'dano,cadencia',{dmg:0.10,rate:0.05},'Dano e cadência'),
+    U('r_temperado','AÇO TEMPERADO',3,'dano,critico',{dmg:0.09,crit:0.03},'Liga resistente'),
+    U('r_sangue','SANGUE FERVENTE',2,'dano,mobilidade',{dmg:0.08,speed:0.06},'Pressa e força'),
+    U('r_gatilho','GATILHO LEVE',2,'cadencia,mobilidade',{rate:0.08,speed:0.04},'Dispara sem esforço'),
+    U('r_cinetica','FÚRIA CINÉTICA',2,'cadencia,lamina',{rate:0.09,projSpd:0.08},'Tudo mais rápido'),
+    U('r_silenciosos','PASSOS SILENCIOSOS',2,'mobilidade',{speed:0.07,dodge:2},'Anda sem ser notado'),
+    U('r_selvagem','CORRIDA SELVAGEM',2,'mobilidade',{speed:0.08,dashCd:0.06},'Corrida e dash'),
+    U('r_pelagem','PELAGEM GROSSA',2,'vitalidade,arcano',{hp:1,ghost:0.15},'Vida e defesa'),
+    { id:'w_cajado', name:'CAJADO ARCANO', rarity:'rara', max:1, tags:['arma','arcano'], weapon:'staff',
+      lines: () => ['Troca a arma para cajado', 'Projétil arcano médio'] },
+    { id:'w_adaga', name:'ADAGA RÁPIDA', rarity:'rara', max:1, tags:['arma','lamina'], weapon:'dagger',
+      lines: () => ['Troca a arma para adaga', 'Alcance curto, tiro rápido'] },
+    { id:'w_espada', name:'ESPADA ORBITAL', rarity:'rara', max:1, tags:['arma','lamina'], weapon:'sword',
+      lines: () => ['Troca a arma para espada', 'Corte orbital a cada 2s'] },
+    { id:'w_pistola', name:'PISTOLA DE VOLTA', rarity:'rara', max:1, tags:['arma','lamina'], weapon:'gun',
+      lines: () => ['Troca a arma para pistola', 'Tiro equilibrado'] }
   ];
 
-  /* ===== ÉPICAS (32 = 3 antigas + 29 novas) ===== */
+  /* ===== ÉPICAS (20 = 3 especiais + 17 novas) ===== */
   const UP_EPIC = [
-    { id:'boom', name:'COROA EXPLOSIVA', icon:'💥', rarity:'epica', max:3, tags:['arcano','dano'], special:true,
+    { id:'boom', name:'COROA EXPLOSIVA', rarity:'epica', max:3, tags:['arcano','dano'], special:true,
       lines: lv => ['Abates explodem: ' + BOOM_PCT[lv] + '% → ' + BOOM_PCT[lv + 1] + '%', 'Raio da explosão: ' + BOOM_RAD[lv + 1]] },
-    { id:'dash', name:'PASSO FANTASMA', icon:'👻', rarity:'epica', max:2, tags:['mobilidade','arcano'], special:true,
+    { id:'dash', name:'PASSO FANTASMA', rarity:'epica', max:2, tags:['mobilidade','arcano'], special:true,
       lines: lv => ['Recarga do dash', fmtS(dashS(lv)) + ' → ' + fmtS(dashS(lv + 1))] },
-    { id:'heal', name:'PRESAS VAMPÍRICAS', icon:'🧛', rarity:'epica', max:3, tags:['vitalidade','arcano'], special:true,
+    { id:'heal', name:'PRESAS VAMPÍRICAS', rarity:'epica', max:3, tags:['vitalidade','arcano'], special:true,
       lines: lv => ['Cura 1 coração a cada', HEAL_EVERY[lv < 1 ? 1 : lv] + ' → ' + HEAL_EVERY[lv + 1] + ' abates'] },
-    U('e_inferno','INFERNO PARTICULAR','🌋',2,'dano,fogo',{burn:24},'Queimadura muito forte'),
-    U('e_fornalha','FORNALHA INTERNA','♨️',2,'dano,fogo',{burn:20,burnDur:0.5},'Fogo forte e longo'),
-    U('e_grego','FOGO GREGO','🏺',2,'dano,fogo',{burn:18,boomPct:20},'Queima e explode'),
-    U('e_zero','ZERO ABSOLUTO','🧊',2,'arcano',{frost:16,freeze:3},'Frio intenso e congelamento'),
-    U('e_congelar','CONGELAMENTO','❄️',2,'arcano',{freeze:6,frost:8},'Congela com frequência'),
-    U('e_trovao','TROVÃO EM CADEIA','⚡',2,'dano,arcano',{chain:2,chainPct:45},'Raio salta entre inimigos'),
-    U('e_tempestade','TEMPESTADE ESTÁTICA','🌩️',2,'dano,arcano',{chain:2,chainPct:35,crit:0.04},'Raios e crítico'),
-    U('e_saltos','SALTOS MÚLTIPLOS','🪃',2,'dano,lamina',{ric:2},'Dois ricochetes extras'),
-    U('e_domino','EFEITO DOMINÓ','🎱',2,'dano,lamina',{ric:1,projSpd:0.15},'Quica veloz'),
-    U('e_saraivada','SARAIVADA','🌧️',2,'dano,lamina',{count:1,rate:0.06},'Projétil extra e cadência'),
-    U('e_leque_mortal','LEQUE MORTAL','🪭',1,'dano,lamina',{count:2,crit:0.05},'Dois projéteis e crítico'),
-    U('e_olho_tita','OLHO DE TITÃ','👁️',2,'critico,dano',{crit:0.09,critDmg:0.3},'Crítico e dano crítico'),
-    U('e_crit_boom','CRÍTICO EXPLOSIVO','💥',2,'critico,dano',{critBoomPct:55,critBoomRad:8},'Críticos explodem em área'),
-    U('e_gemeas','LÂMINAS GÊMEAS','🌙',2,'arcano,lamina',{orbit:1,orbitDmg:0.3},'Órbita extra e mais dano'),
-    U('e_danca','DANÇA DAS LÂMINAS','🔃',2,'arcano,lamina',{orbitSpd:0.35,orbitDmg:0.25},'Órbita veloz e mortal'),
-    U('e_vulcanica','AURA VULCÂNICA','🌋',2,'dano,arcano',{auraR:22,auraDps:40},'Aura grande e forte'),
-    U('e_gelida','AURA GÉLIDA','🧊',2,'dano,arcano',{auraR:20,auraDps:35},'Aura ampla e gelada'),
-    U('e_espinhos_aco','ESPINHOS DE AÇO','🌵',2,'vitalidade,arcano',{thorn:60,hp:1},'Espinhos fortes e vida'),
-    U('e_nova_prot','NOVA PROTETORA','🎆',2,'vitalidade,arcano',{nova:8,novaDmg:40},'Nova forte ao levar dano'),
-    U('e_dash_exp','DASH EXPLOSIVO','💨',2,'mobilidade,dano',{dashDmg:110,dashCd:0.08},'Dash que corta muito'),
-    U('e_fantasma','FANTASMA','👻',2,'mobilidade,arcano',{ghost:0.3,dodge:5},'Esquiva e invulnerabilidade'),
-    U('e_beijo','BEIJO DA MORTE','🧛',2,'vitalidade,arcano',{vampLv:5,dmg:0.05},'Cura frequente e dano'),
-    U('e_guilhotina','GUILHOTINA','🪓',2,'dano,lamina',{exec:25,critDmg:0.25},'Executa feridos'),
-    U('e_abertura','GOLPE DE ABERTURA','🥋',2,'dano,lamina',{alpha:30},'Primeiro golpe enorme'),
-    U('e_selvagem','FÚRIA SELVAGEM','🦁',2,'dano,vitalidade',{berserk:12,dmg:0.06},'Fúria quando ferido'),
-    U('e_esquiva_perfeita','ESQUIVA PERFEITA','🌀',2,'mobilidade,critico',{dodge:5,crit:0.04},'Esquiva e crítico'),
-    U('e_barreira','BARREIRA ARCANA','🔮',2,'arcano,vitalidade',{shieldMax:1,shieldCd:0.1},'Escudo extra e recarga'),
-    U('e_gigantes','PROJÉTEIS GIGANTES','🔵',2,'lamina,dano',{projSize:0.16,dmg:0.05},'Tiros bem maiores'),
-    U('e_fortuna','FORTUNA','💰',2,'tesouro',{score:0.12,luck:0.08},'Mais pontos e sorte')
+    U('e_crit_boom','CRÍTICO EXPLOSIVO',2,'critico,dano',{critBoomPct:55,critBoomRad:8},'Críticos explodem em área'),
+    U('e_gemeas','LÂMINAS GÊMEAS',2,'arcano,lamina',{orbit:1,orbitDmg:0.3},'Órbita extra e mais dano'),
+    U('e_vulcanica','AURA VULCÂNICA',2,'dano,arcano',{auraR:22,auraDps:40},'Aura grande e forte'),
+    U('e_nova_prot','NOVA PROTETORA',2,'vitalidade,arcano',{nova:8,novaDmg:40},'Nova forte ao levar dano'),
+    U('e_dash_exp','DASH EXPLOSIVO',2,'mobilidade,dano',{dashDmg:110,dashCd:0.08},'Dash que corta muito'),
+    U('e_fantasma','FANTASMA',2,'mobilidade,arcano',{ghost:0.3,dodge:5},'Esquiva e invulnerabilidade'),
+    U('e_guilhotina','GUILHOTINA',2,'dano,lamina',{exec:25,critDmg:0.25},'Executa feridos'),
+    U('e_abertura','GOLPE DE ABERTURA',2,'dano,lamina',{alpha:30},'Primeiro golpe enorme'),
+    U('e_selvagem','FÚRIA SELVAGEM',2,'dano,vitalidade',{berserk:12,dmg:0.06},'Fúria quando ferido'),
+    U('e_barreira','BARREIRA ARCANA',2,'arcano,vitalidade',{shieldMax:1,shieldCd:0.1},'Escudo extra e recarga'),
+    U('e_gigantes','PROJÉTEIS GIGANTES',2,'lamina,dano',{projSize:0.16,dmg:0.05},'Tiros bem maiores'),
+    U('e_fortuna','FORTUNA',2,'tesouro',{score:0.12,luck:0.08},'Mais pontos e sorte'),
+    U('e_inferno','INFERNO PARTICULAR',2,'dano,fogo',{burn:24},'Queimadura muito forte'),
+    U('e_zero','ZERO ABSOLUTO',2,'arcano',{frost:16,freeze:3},'Frio intenso e congelamento'),
+    U('e_trovao','TROVÃO EM CADEIA',2,'dano,arcano',{chain:2,chainPct:45},'Raio salta entre inimigos'),
+    U('e_saltos','SALTOS MÚLTIPLOS',2,'dano,lamina',{ric:2},'Dois ricochetes extras'),
+    U('e_saraivada','SARAIVADA',2,'dano,lamina',{count:1,rate:0.06},'Projétil extra e cadência')
   ];
 
-  /* ===== LENDÁRIAS (14 = 2 antigas + 12 novas) ===== */
+  /* ===== LENDÁRIAS (14) ===== */
   const UP_LEG = [
-    { id:'phoenix', name:'PENAS DA FÊNIX', icon:'🔥', rarity:'lendaria', max:1, tags:['vitalidade','arcano'], special:true,
+    { id:'phoenix', name:'PENAS DA FÊNIX', rarity:'lendaria', max:1, tags:['vitalidade','arcano'], special:true,
       lines: () => ['Renasce 1 vez com metade dos corações', 'Invulnerável por 2,5s'] },
-    { id:'storm', name:'FÚRIA DOS TROVÕES', icon:'⚡', rarity:'lendaria', max:1, tags:['lamina','dano','cadencia'], special:true,
+    { id:'storm', name:'FÚRIA DOS TROVÕES', rarity:'lendaria', max:1, tags:['lamina','dano','cadencia'], special:true,
       lines: () => ['A cada 4 tiros: rajada de 3 lâminas', 'Dano ×1,5 e perfura tudo'] },
-    U('l_inferno','INFERNO PERPÉTUO','🌋',1,'dano,fogo',{burn:60,boomPct:60,boomRad:12},'Queima 60%/s; abates explodem'),
-    U('l_chuva_aco','CHUVA DE AÇO','🌧️',1,'lamina,dano',{back:2,side:1,dmg:0.2},'Atira para trás e lados; +20% dano'),
-    U('l_sede','SEDE INFINITA','🩸',1,'vitalidade,arcano',{vampLv:14,hp:2,dmg:0.2},'Cura a cada 4 abates; +2 corações'),
-    U('l_carapaca','CARAPAÇA RÚNICA','🛡️',1,'arcano,vitalidade',{shieldMax:2,shieldCd:0.35,thorn:120},'+2 escudos; recarga rápida; espinhos'),
-    U('l_corrente','CORRENTE ETERNA','⚡',1,'dano,arcano',{chain:4,chainPct:60},'Raios em cadeia em 4 inimigos'),
-    U('l_estrela','ESTRELA CADENTE','☄️',1,'critico,dano',{crit:0.12,critDmg:0.5,critBoomPct:70,critBoomRad:14},'Críticos explodem e ferem muito'),
-    U('l_orbita','LÂMINAS GÊMEAS','🌙',1,'arcano,lamina',{orbit:2,orbitDmg:0.5,orbitSpd:0.3},'+2 lâminas orbitais poderosas'),
-    U('l_passo','PASSO DO VENTO','🌪️',1,'mobilidade,dano',{dashCd:0.25,dashDmg:200,ghost:0.4},'Dash rápido que corta e protege'),
-    U('l_alquimia','ALQUIMIA LETAL','🧪',1,'dano,arcano',{burn:40,frost:30,freeze:8,dmg:0.12},'Queima, resfria e congela'),
-    U('l_abismo','FÚRIA DO ABISMO','👹',1,'dano,vitalidade',{berserk:18,dmg:0.15,hp:1},'Fúria por coração perdido'),
-    U('l_cacador','CAÇADOR DE GIGANTES','🏹',1,'dano,lamina',{exec:40,critDmg:0.4,alpha:25},'Devasta feridos e aberturas'),
-    U('l_segunda','SEGUNDA CHANCE','🕊️',1,'vitalidade,arcano',{reborn:1,ghost:0.4,hp:1},'Renasce mais uma vez')
+    U('l_inferno','INFERNO PERPÉTUO',1,'dano,fogo',{burn:60,boomPct:60,boomRad:12},'Queima 60%/s; abates explodem'),
+    U('l_chuva_aco','CHUVA DE AÇO',1,'lamina,dano',{back:2,side:1,dmg:0.2},'Atira para trás e lados; +20% dano'),
+    U('l_sede','SEDE INFINITA',1,'vitalidade,arcano',{vampLv:14,hp:2,dmg:0.2},'Cura a cada 4 abates; +2 corações'),
+    U('l_carapaca','CARAPAÇA RÚNICA',1,'arcano,vitalidade',{shieldMax:2,shieldCd:0.35,thorn:120},'+2 escudos; recarga rápida; espinhos'),
+    U('l_corrente','CORRENTE ETERNA',1,'dano,arcano',{chain:4,chainPct:60},'Raios em cadeia em 4 inimigos'),
+    U('l_estrela','ESTRELA CADENTE',1,'critico,dano',{crit:0.12,critDmg:0.5,critBoomPct:70,critBoomRad:14},'Críticos explodem e ferem muito'),
+    U('l_orbita','LÂMINAS GÊMEAS',1,'arcano,lamina',{orbit:2,orbitDmg:0.5,orbitSpd:0.3},'+2 lâminas orbitais poderosas'),
+    U('l_passo','PASSO DO VENTO',1,'mobilidade,dano',{dashCd:0.25,dashDmg:200,ghost:0.4},'Dash rápido que corta e protege'),
+    U('l_alquimia','ALQUIMIA LETAL',1,'dano,arcano',{burn:40,frost:30,freeze:8,dmg:0.12},'Queima, resfria e congela'),
+    U('l_abismo','FÚRIA DO ABISMO',1,'dano,vitalidade',{berserk:18,dmg:0.15,hp:1},'Fúria por coração perdido'),
+    U('l_cacador','CAÇADOR DE GIGANTES',1,'dano,lamina',{exec:40,critDmg:0.4,alpha:25},'Devasta feridos e aberturas'),
+    U('l_segunda','SEGUNDA CHANCE',1,'vitalidade,arcano',{reborn:1,ghost:0.4,hp:1},'Renasce mais uma vez')
   ];
 
-  /* ===== MÍTICAS (7 = 2 antigas + 5 novas) ===== */
+  /* ===== MÍTICAS (7) ===== */
   const UP_MYTH = [
-    { id:'warp', name:'TEMPO QUEBRADO', icon:'⏳', rarity:'mitica', max:1, tags:['arcano','mobilidade'], special:true,
+    { id:'warp', name:'TEMPO QUEBRADO', rarity:'mitica', max:1, tags:['arcano','mobilidade'], special:true,
       lines: () => ['Inimigos e projéteis 30% mais lentos', 'Você não fica mais lento'] },
-    { id:'crown', name:'COROA DO DEVORADOR', icon:'👑', rarity:'mitica', max:1, tags:['arcano','dano','vitalidade'], special:true,
+    { id:'crown', name:'COROA DO DEVORADOR', rarity:'mitica', max:1, tags:['arcano','dano','vitalidade'], special:true,
       lines: () => ['Abates explodem (105%) e curam 1 a cada 4 abates', '+2 corações'] },
-    U('m_buraco','BURACO NEGRO','🕳️',1,'arcano,dano',{auraR:70,auraDps:90,slowFoes:0.15},'Aura gigante que queima e retarda'),
-    U('m_guerra','DEUS DA GUERRA','⚔️',1,'dano,lamina',{dmg:0.45,count:2,crit:0.15,critDmg:0.5},'+45% dano; +2 projéteis; crítico'),
-    U('m_guardiao','GUARDIÃO ETERNO','🏛️',1,'vitalidade,arcano',{hp:5,shieldMax:3,thorn:200,dodge:15},'+5 corações; +3 escudos; espinhos'),
-    U('m_elementos','SENHOR DOS ELEMENTOS','🌍',1,'dano,arcano',{burn:80,frost:50,freeze:12,chain:4,chainPct:50},'Fogo, gelo e raios em massa'),
-    U('m_ceifador','CEIFADOR DE ALMAS','💀',1,'dano,vitalidade',{vampLv:14,boomPct:100,boomRad:22,exec:30,score:0.5},'Abates explodem, curam e valem mais')
+    U('m_buraco','BURACO NEGRO',1,'arcano,dano',{auraR:70,auraDps:90,slowFoes:0.15},'Aura gigante que queima e retarda'),
+    U('m_guerra','DEUS DA GUERRA',1,'dano,lamina',{dmg:0.45,count:2,crit:0.15,critDmg:0.5},'+45% dano; +2 projéteis; crítico'),
+    U('m_guardiao','GUARDIÃO ETERNO',1,'vitalidade,arcano',{hp:5,shieldMax:3,thorn:200,dodge:15},'+5 corações; +3 escudos; espinhos'),
+    U('m_elementos','SENHOR DOS ELEMENTOS',1,'dano,arcano',{burn:80,frost:50,freeze:12,chain:4,chainPct:50},'Fogo, gelo e raios em massa'),
+    U('m_ceifador','CEIFADOR DE ALMAS',1,'dano,vitalidade',{vampLv:14,boomPct:100,boomRad:22,exec:30,score:0.5},'Abates explodem, curam e valem mais')
   ];
 
   /* ===== SECRETAS (2 — raríssimas e muito fortes) ===== */
   const UP_SECRET = [
-    U('eternidade','ETERNIDADE','🌌',1,'arcano,vitalidade,dano',{reborn:3,hp:3,dmg:0.25}),
-    U('singularidade','SINGULARIDADE','🌀',1,'lamina,arcano,dano',{pierceAll:1,ric:2,count:2,crit:0.25,critDmg:1,boomPct:80,boomRad:16,slowFoes:0.25,hp:2})
+    U('eternidade','ETERNIDADE',1,'arcano,vitalidade,dano',{reborn:3,hp:3,dmg:0.25}),
+    U('singularidade','SINGULARIDADE',1,'lamina,arcano,dano',{pierceAll:1,ric:2,count:2,crit:0.25,critDmg:1,boomPct:80,boomRad:16,slowFoes:0.25,hp:2})
   ];
   UP_SECRET[0].lines = () => ['Renasce 3× (4s invulnerável)', 'Cada volta: devastação', 'que limpa os projéteis', '+3 corações · +25% dano'];
-  UP_SECRET[1].lines = () => ['Perfuram tudo e quicam 2×', '+2 projéteis · +25% crítico', '+100% dano crítico', 'Abates explodem (80%) +2 ❤', 'Inimigos 25% mais lentos'];
+  UP_SECRET[1].lines = () => ['Perfuram tudo e quicam 2×', '+2 projéteis · +25% crítico', '+100% dano crítico', 'Abates explodem (80%) +2 corações', 'Inimigos 25% mais lentos'];
 
   const UPGRADES = [].concat(
     withRar(UP_COMMON, 'comum'), withRar(UP_RARE, 'rara'), withRar(UP_EPIC, 'epica'),
@@ -814,13 +640,276 @@ function createCrypt(meta){
 
   /* cartas de tesouro: só entram se o pool acabar (evita oferta morta) */
   const FALLBACKS = [
-    { id:'fb1', name:'BOLSA DE MOEDAS', icon:'💰', rarity:'comum', max:99, fb:true, tags:['tesouro'],
+    { id:'fb1', name:'BOLSA DE MOEDAS', rarity:'comum', max:99, fb:true, tags:['tesouro'],
       lines: () => ['+200 pontos', 'Tesouro da cripta'], apply(g){ g.score += 200; hudUpdate(); } },
-    { id:'fb2', name:'RELIQUIA ANTIGA', icon:'🏺', rarity:'rara', max:99, fb:true, tags:['tesouro'],
+    { id:'fb2', name:'RELIQUIA ANTIGA', rarity:'rara', max:99, fb:true, tags:['tesouro'],
       lines: () => ['+350 pontos', 'Tesouro da cripta'], apply(g){ g.score += 350; hudUpdate(); } },
-    { id:'fb3', name:'ELIXIR RUBRO', icon:'🧪', rarity:'epica', max:99, fb:true, tags:['vitalidade'],
+    { id:'fb3', name:'ELIXIR RUBRO', rarity:'epica', max:99, fb:true, tags:['vitalidade'],
       lines: () => ['Cura 3 corações', 'Tesouro da cripta'], apply(g){ g.hp = Math.min(g.maxHp, g.hp + 3); } }
   ];
+
+  /* ---------- classes jogaveis e armas ---------- */
+  const WEAPONS = {
+    gun:    { name:'PISTOLA', cad:1.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.0,  col:'#ffe08a' },
+    staff:  { name:'CAJADO',  cad:1.3, range:1.15, size:1.6, spd:0.95, dmg:1.35, col:'#b07bff' },
+    dagger: { name:'ADAGA',   cad:0.6, range:0.62, size:0.8, spd:1.15, dmg:0.8,  col:'#9be7ff' },
+    sword:  { name:'ESPADA',  cad:1.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.0,  col:'#ffe9a8' }
+  };
+  const CLASSES = {
+    normal:    { name:'SOBREVIVENTE', icon:'gun',    hpM:1,    dmgM:1,   speedM:1,    weapon:'gun',
+                 desc:['Pistola equilibrada','Dano e cadência médios'] },
+    mago:      { name:'MAGO',         icon:'staff',  hpM:1,    dmgM:1.1, speedM:0.95, weapon:'staff',
+                 desc:['Cajado arcano','Projétil grande e forte','Cadência média'] },
+    assassino: { name:'ASSASSINO',    icon:'dagger', hpM:0.85, dmgM:0.8, speedM:1.2,  weapon:'dagger',
+                 desc:['Adagas velozes','Alcance curto,','tiro rápido'] },
+    guerreiro: { name:'GUERREIRO',    icon:'sword',  hpM:1.3,  dmgM:1.0, speedM:0.95, weapon:'sword',
+                 desc:['Espada orbital','Corta em volta','a cada 2s'] },
+    ogro:      { name:'OGRO',         icon:'club',   hpM:2,    dmgM:1.5, speedM:0.25, weapon:'gun',
+                 desc:['Brutamontes lento','2× vida · 1,5× dano','¼ da velocidade'] }
+  };
+  const CLASS_ORDER = ['normal', 'mago', 'assassino', 'guerreiro', 'ogro'];
+  const CLS_W = 112, CLS_GAP = 10, CLS_H = 200, CLS_Y = 104;
+  const CLS_X0 = (W - (CLASS_ORDER.length * CLS_W + (CLASS_ORDER.length - 1) * CLS_GAP)) / 2;
+
+  /* ---------- icones procedurais (substituem os emojis) ---------- */
+  function iconKind(up){
+    const id = (up && up.id || '').toLowerCase();
+    const tags = ((up && up.tags) || []).join(',');
+    if(up && up.weapon) return up.weapon;
+    if(id === 'singularidade') return 'void';
+    if(id === 'eternidade') return 'heart';
+    if(id === 'boom' || id.indexOf('crit_boom') >= 0 || id.indexOf('critboom') >= 0) return 'flame';
+    if(id === 'dash' || id === 'l_passo') return 'boot';
+    if(id === 'heal' || id === 'phoenix' || id === 'l_sede' || id === 'l_segunda' || id === 'l_carapaca') return 'heart';
+    if(id === 'storm' || id === 'warp') return 'bolt';
+    if(id === 'crown') return 'crown';
+    if(id.indexOf('boom') >= 0) return 'flame';
+    if(id.indexOf('burn') >= 0 || id.indexOf('inferno') >= 0 || id.indexOf('zero') >= 0 || tags.indexOf('fogo') >= 0) return 'flame';
+    if(id.indexOf('frost') >= 0 || id.indexOf('nevoa') >= 0 || id.indexOf('gel') >= 0) return 'snow';
+    if(id.indexOf('chain') >= 0 || id.indexOf('corrente') >= 0 || id.indexOf('trovao') >= 0) return 'bolt';
+    if(id.indexOf('aura') >= 0) return 'aura';
+    if(id.indexOf('nova') >= 0) return 'nova';
+    if(id.indexOf('orbit') >= 0 || id.indexOf('orb') >= 0 || id.indexOf('gemeas') >= 0) return 'orbit';
+    if(id.indexOf('crit') >= 0) return 'eye';
+    if(id.indexOf('score') >= 0 || id.indexOf('fortuna') >= 0 || tags.indexOf('tesouro') >= 0) return 'coin';
+    if(id.indexOf('luck') >= 0) return 'clover';
+    if(id.indexOf('dash') >= 0) return 'boot';
+    if(id.indexOf('shield') >= 0 || id.indexOf('guard') >= 0 || id.indexOf('barreira') >= 0) return 'shield';
+    if(id.indexOf('thorn') >= 0 || id.indexOf('espinho') >= 0) return 'thorn';
+    if(id.indexOf('dodge') >= 0 || id.indexOf('ghost') >= 0 || id.indexOf('fantasma') >= 0) return 'wind';
+    if(id.indexOf('vamp') >= 0 || id.indexOf('sede') >= 0) return 'heart';
+    if(id.indexOf('ric') >= 0 || id.indexOf('salto') >= 0) return 'bounce';
+    if(id.indexOf('pierce') >= 0 || id.indexOf('range') >= 0 || id.indexOf('proj') >= 0) return 'arrow';
+    if(id.indexOf('speed') >= 0 || id.indexOf('silenciosos') >= 0 || id.indexOf('selvagem') >= 0 || id.indexOf('passos') >= 0) return 'boot';
+    if(id.indexOf('rate') >= 0 || id.indexOf('gatilho') >= 0 || id.indexOf('cinetica') >= 0 || id.indexOf('saraivada') >= 0) return 'bolt';
+    if(id.indexOf('life') >= 0 || id.indexOf('hp') >= 0 || id.indexOf('pelagem') >= 0) return 'heart';
+    if(id.indexOf('multi') >= 0 || id.indexOf('count') >= 0 || id.indexOf('back') >= 0 || id.indexOf('lateral') >= 0 || id.indexOf('traseiro') >= 0) return 'daggers';
+    if(id.indexOf('alpha') >= 0 || id.indexOf('exec') >= 0 || id.indexOf('berserk') >= 0 || id.indexOf('dmg') >= 0 || id.indexOf('furia') >= 0 ||
+       id.indexOf('temperado') >= 0 || id.indexOf('sangue') >= 0 || id.indexOf('guilhotina') >= 0 || id.indexOf('abertura') >= 0 ||
+       id.indexOf('selvagem') >= 0 || id.indexOf('guerra') >= 0 || id.indexOf('abismo') >= 0 || id.indexOf('cacador') >= 0 || id.indexOf('estrela') >= 0) return 'sword';
+    if(up && up.rarity === 'secreta') return 'void';
+    if(up && up.rarity === 'mitica') return 'void';
+    if(up && up.rarity === 'lendaria') return 'crown';
+    if(up && up.rarity === 'epica') return 'flame';
+    if(up && up.rarity === 'rara') return 'orb';
+    return 'sword';
+  }
+  function drawUpIcon(kind, x, y, s){
+    const k = s / 16;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(k, k);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if(kind === 'sword'){
+      ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = '#e8eefc';
+      ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(4.2, -9); ctx.lineTo(4.2, 4); ctx.lineTo(-4.2, 4); ctx.lineTo(-4.2, -9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(1.4, -9); ctx.lineTo(1.4, 4); ctx.lineTo(-1.4, 4); ctx.lineTo(-1.4, -9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffd166'; rr(-9, 4, 18, 3.8, 1.6); ctx.fill();
+      ctx.fillStyle = '#8a5a2b'; rr(-2.2, 7.8, 4.4, 7, 1.4); ctx.fill();
+      ctx.fillStyle = '#ffd166'; dot(0, 15.4, 2);
+    } else if(kind === 'staff'){
+      ctx.rotate(0.32);
+      ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.moveTo(-1, 15); ctx.lineTo(1, -8); ctx.stroke();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(1.6, -12, 7, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#b07bff'; ctx.beginPath(); ctx.arc(1.6, -12, 5.2, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.8)'; dot(0, -13.6, 1.7);
+    } else if(kind === 'dagger'){
+      ctx.rotate(-Math.PI / 4);
+      ctx.fillStyle = '#cfe6ff';
+      ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(4, -6); ctx.lineTo(3, 5); ctx.lineTo(-3, 5); ctx.lineTo(-4, -6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(1.2, -6); ctx.lineTo(1, 5); ctx.lineTo(-1, 5); ctx.lineTo(-1.2, -6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#7fe7ff'; rr(-7, 5, 14, 3.2, 1.5); ctx.fill();
+      ctx.fillStyle = '#3a2a58'; rr(-2, 8.2, 4, 8, 1.4); ctx.fill();
+    } else if(kind === 'gun'){
+      ctx.rotate(-0.18);
+      ctx.fillStyle = '#c8d2e6'; rr(-13, -6, 23, 7, 2); ctx.fill();
+      ctx.fillStyle = '#8a94ad'; rr(-13, -1.6, 23, 2.6, 1.2); ctx.fill();
+      ctx.fillStyle = '#3a2a58'; rr(4, 0.4, 5, 11, 1.6); ctx.fill();
+      ctx.fillStyle = '#c8d2e6'; rr(4.6, -1, 3.8, 9, 1.4); ctx.fill();
+      ctx.fillStyle = '#ffd166'; rr(-15.5, -5, 4, 5.6, 1.4); ctx.fill();
+      ctx.fillStyle = '#7fe7ff'; dot(-8, -7.6, 1.6);
+    } else if(kind === 'club'){
+      ctx.rotate(0.5);
+      ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 4.4;
+      ctx.beginPath(); ctx.moveTo(0, 15); ctx.lineTo(0, -2); ctx.stroke();
+      ctx.fillStyle = '#a06a3a'; ctx.beginPath(); ctx.ellipse(0, -8, 7.6, 8.6, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#6b4423';
+      for(const p of [[-3,-11],[3,-8],[-1,-5],[2,-13]]){ ctx.beginPath(); ctx.arc(p[0], p[1], 1.6, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = '#e8e2cf';
+      for(const p of [[-6,-12],[-7,-6],[6,-11],[7,-5]]){ ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] * 1.5, p[1] - 2); ctx.lineTo(p[0] * 1.2, p[1] + 2); ctx.closePath(); ctx.fill(); }
+    } else if(kind === 'orb'){
+      ctx.strokeStyle = 'rgba(176,123,255,.55)'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, TAU); ctx.stroke();
+      const g = ctx.createRadialGradient(-3, -3, 1, 0, 0, 10);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, '#c9a6ff'); g.addColorStop(1, '#6a2fd0');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, 14.5, 5, 0.5, 0, TAU); ctx.stroke();
+    } else if(kind === 'heart'){
+      heartPath(0, -1, 12.5); ctx.fillStyle = '#ff5e7a'; ctx.fill();
+      ctx.strokeStyle = '#3a0c1c'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.55)';
+      ctx.beginPath(); ctx.ellipse(-4.4, -5, 3, 2, -0.5, 0, TAU); ctx.fill();
+    } else if(kind === 'boot'){
+      ctx.fillStyle = '#8a5a2b';
+      ctx.beginPath(); ctx.moveTo(-6, -15); ctx.lineTo(4, -15); ctx.lineTo(4, 2); ctx.lineTo(13, 7);
+      ctx.quadraticCurveTo(15, 14, 8, 14); ctx.lineTo(-7, 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#c98a4a';
+      ctx.beginPath(); ctx.moveTo(-6, -15); ctx.lineTo(4, -15); ctx.lineTo(4, -7); ctx.lineTo(-6, -7); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#2a1a10'; rr(-8, 11, 22, 3.6, 1.5); ctx.fill();
+      ctx.fillStyle = '#ffd166'; rr(-6, -4, 5, 3, 1); ctx.fill();
+    } else if(kind === 'shield'){
+      shieldPath(0, -1, 13.5); ctx.fillStyle = '#4f8fe0'; ctx.fill();
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#e8eefc'; rr(-2, -11.5, 4, 19, 1); ctx.fill(); rr(-8.5, -6.5, 17, 4, 1); ctx.fill();
+    } else if(kind === 'bolt'){
+      ctx.fillStyle = '#ffe14a';
+      ctx.beginPath(); ctx.moveTo(3, -16); ctx.lineTo(-9, 2); ctx.lineTo(-1, 2); ctx.lineTo(-4, 16); ctx.lineTo(10, -4); ctx.lineTo(1, -4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 1.3; ctx.stroke();
+    } else if(kind === 'flame'){
+      const g = ctx.createLinearGradient(0, -16, 0, 15);
+      g.addColorStop(0, '#ffe14a'); g.addColorStop(0.5, '#ff8a3d'); g.addColorStop(1, '#e03a2a');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(0, 15); ctx.bezierCurveTo(-12, 15, -14, 4, -8, -3);
+      ctx.bezierCurveTo(-8, 2, -4, 3, -3, -1); ctx.bezierCurveTo(-5, -8, -1, -13, 2, -16);
+      ctx.bezierCurveTo(2, -9, 9, -7, 10, 2); ctx.bezierCurveTo(14, 8, 9, 15, 0, 15); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,245,190,.9)';
+      ctx.beginPath(); ctx.moveTo(0, 14); ctx.bezierCurveTo(-5, 14, -6, 8, -2, 3);
+      ctx.bezierCurveTo(0, 7, 4, 8, 4, 11); ctx.bezierCurveTo(4, 13, 2, 14, 0, 14); ctx.closePath(); ctx.fill();
+    } else if(kind === 'snow'){
+      ctx.strokeStyle = '#bfefff'; ctx.lineWidth = 2.4;
+      for(let i = 0; i < 6; i++){
+        ctx.save(); ctx.rotate(i * Math.PI / 3);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -14);
+        ctx.moveTo(0, -9); ctx.lineTo(3.6, -12); ctx.moveTo(0, -9); ctx.lineTo(-3.6, -12); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = '#ffffff'; dot(0, 0, 3);
+    } else if(kind === 'eye'){
+      ctx.fillStyle = '#f4f0ff';
+      ctx.beginPath(); ctx.moveTo(-15, 0); ctx.quadraticCurveTo(0, -12, 15, 0); ctx.quadraticCurveTo(0, 12, -15, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#3a2a58'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = '#7d3fd0'; ctx.beginPath(); ctx.arc(0, 0, 5.6, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#1a1026'; ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ffffff'; dot(-2.2, -2.2, 1.5);
+    } else if(kind === 'skull'){
+      ctx.fillStyle = '#f0ead8'; ctx.beginPath(); ctx.arc(0, -3, 11, 0, TAU); ctx.fill(); rr(-6.5, 4, 13, 9, 3); ctx.fill();
+      ctx.fillStyle = '#1a1026';
+      ctx.beginPath(); ctx.arc(-4.2, -3, 3, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(4.2, -3, 3, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-1.8, 3.4); ctx.lineTo(1.8, 3.4); ctx.closePath(); ctx.fill();
+      rr(-4, 8, 1.6, 5, 0.6); ctx.fill(); rr(2.4, 8, 1.6, 5, 0.6); ctx.fill();
+    } else if(kind === 'crown'){
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath(); ctx.moveTo(-14, 9); ctx.lineTo(-15, -8); ctx.lineTo(-7, 0); ctx.lineTo(0, -13);
+      ctx.lineTo(7, 0); ctx.lineTo(15, -8); ctx.lineTo(14, 9); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#ff5e7a'; dot(0, 3, 2.2);
+      ctx.fillStyle = '#7fe7ff'; dot(-8, 3, 1.8); dot(8, 3, 1.8);
+    } else if(kind === 'coin'){
+      ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#8a5a00'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#8a5a00'; diamondPath(0, 0, 5); ctx.fill();
+    } else if(kind === 'clover'){
+      ctx.fillStyle = '#7dff9b';
+      for(let i = 0; i < 4; i++){
+        const a = i * Math.PI / 2 + Math.PI / 4;
+        ctx.beginPath(); ctx.arc(Math.cos(a) * 5.2, Math.sin(a) * 5.2 - 1, 5.4, 0, TAU); ctx.fill();
+      }
+      ctx.strokeStyle = '#3a8a4a'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(0, 3); ctx.quadraticCurveTo(3, 10, 7, 15); ctx.stroke();
+    } else if(kind === 'aura'){
+      ctx.strokeStyle = 'rgba(125,255,155,.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 14, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(125,255,155,.75)'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#7dff9b'; ctx.beginPath(); ctx.arc(0, 0, 4.6, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ffe14a';
+      for(let i = 0; i < 6; i++){ const a = i * Math.PI / 3; dot(Math.cos(a) * 14, Math.sin(a) * 14, 1.8); }
+    } else if(kind === 'nova'){
+      ctx.fillStyle = '#ffe14a'; ctx.beginPath();
+      for(let i = 0; i < 16; i++){ const a = i * Math.PI / 8, r = i % 2 ? 4.6 : 15; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff7c2'; ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, TAU); ctx.fill();
+    } else if(kind === 'orbit'){
+      ctx.strokeStyle = 'rgba(255,209,102,.6)'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 0, 12, 0.3, Math.PI * 1.35); ctx.stroke();
+      ctx.save(); ctx.translate(11, -8); ctx.rotate(0.9);
+      ctx.fillStyle = '#ffe9a8';
+      ctx.beginPath(); ctx.moveTo(8, 0); ctx.quadraticCurveTo(1, -5.5, -7, -2); ctx.quadraticCurveTo(-3, 0, -7, 2); ctx.quadraticCurveTo(1, 5.5, 8, 0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#b07bff'; ctx.beginPath(); ctx.arc(0, 0, 4.4, 0, TAU); ctx.fill();
+    } else if(kind === 'thorn'){
+      ctx.fillStyle = '#7dff9b';
+      for(let i = 0; i < 8; i++){
+        const a = i * Math.PI / 4;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.2) * 5, Math.sin(a - 0.2) * 5);
+        ctx.lineTo(Math.cos(a) * 15, Math.sin(a) * 15); ctx.lineTo(Math.cos(a + 0.2) * 5, Math.sin(a + 0.2) * 5); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#3a8a4a'; ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, TAU); ctx.fill();
+    } else if(kind === 'wind'){
+      ctx.strokeStyle = '#bfefff'; ctx.lineWidth = 2.6;
+      for(let i = 0; i < 3; i++){
+        const yy = -8 + i * 8;
+        ctx.beginPath(); ctx.moveTo(-13, yy); ctx.quadraticCurveTo(2, yy - 3.5, 6 + i * 2, yy + 0.5);
+        ctx.quadraticCurveTo(11, yy + 4, 13, yy - 1); ctx.stroke();
+      }
+    } else if(kind === 'bounce'){
+      ctx.strokeStyle = '#9be7ff'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(-12, -11); ctx.quadraticCurveTo(0, -2, 12, -11); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-12, 2); ctx.quadraticCurveTo(0, 11, 12, 2); ctx.stroke();
+      ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(0, 8, 4.4, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(155,231,255,.5)'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, -9); ctx.stroke(); ctx.setLineDash([]);
+    } else if(kind === 'arrow'){
+      ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-13, 10); ctx.lineTo(11, -10); ctx.stroke();
+      ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.moveTo(15, -14); ctx.lineTo(4, -11); ctx.lineTo(12, -3); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#b07bff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-13, 2); ctx.lineTo(-5, 10); ctx.stroke();
+    } else if(kind === 'daggers'){
+      for(const sd of [-1, 1]){
+        ctx.save(); ctx.scale(sd, 1); ctx.rotate(-0.5);
+        ctx.fillStyle = '#cfe6ff'; ctx.beginPath(); ctx.moveTo(0, -15); ctx.lineTo(3.4, -6); ctx.lineTo(2.6, 4); ctx.lineTo(-2.6, 4); ctx.lineTo(-3.4, -6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffd166'; rr(-6, 4, 12, 3, 1.4); ctx.fill();
+        ctx.fillStyle = '#8a5a2b'; rr(-1.8, 7, 3.6, 7, 1.2); ctx.fill();
+        ctx.restore();
+      }
+    } else if(kind === 'void'){
+      ctx.fillStyle = '#1a0b2e'; ctx.beginPath(); ctx.arc(0, 0, 13, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#b07bff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 13, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(0, 0, 16, 4.4, 0.5, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#ff5ad1'; dot(0, 0, 2.6);
+    } else {
+      ctx.fillStyle = '#ffe14a'; ctx.beginPath();
+      for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4, r = i % 2 ? 5 : 15; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
 
   /* layout do cartão de melhoria (também usado no hit-test de clique) */
   const RY0 = 82, RH = 252, RW = 176, RGAP = 12, RX0 = (W - (3 * RW + 2 * RGAP)) / 2;
@@ -830,12 +919,14 @@ function createCrypt(meta){
     unit: 'PONTOS', hudUnit: o.hudUnit || 'pts', ownHud: true,
     resScale: 3,
     desc: o.desc,
-    ctrl: '<span class="key">WASD</span>/<span class="key">setas</span> mover · tiro automático · <span class="key">Espaço</span>/<span class="key">Shift</span> dash · <span class="key">1</span>-<span class="key">3</span> ou <span class="key">clique</span> escolher 1 de 3 melhorias',
+    ctrl: '<span class="key">WASD</span>/<span class="key">setas</span> mover · tiro automático · <span class="key">Espaço</span>/<span class="key">Shift</span> dash · <span class="key">1</span>-<span class="key">5</span> ou <span class="key">clique</span> escolher classe e melhorias',
     overTitle: o.over,
 
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
-      this.state = 'play';
+      this.state = 'class';
+      this.classId = 'normal'; this.cls = CLASSES.normal; this.classSel = 0; this.weaponOverride = null;
+      this.aimA = 0; this.swordT = 0; this.swordA = 0; this.swordFlash = 0;
       this.p = { x: W / 2, y: (AY0 + AY1) / 2 + 12, vx: 0, vy: 0, face: 1 };
       this.inX = 0; this.inY = 0; this.moving = false; this.held = {};
       this.maxHp = BASE_HP; this.hp = BASE_HP; this.invuln = 1.6;
@@ -858,8 +949,8 @@ function createCrypt(meta){
       this.overTitle = o.over; this.baseOver = o.over;
       this.zoneId = 'crypt'; this.zone = ZONES.crypt; this.floor = null;
       this.recalcStats();
+      this.hp = this.maxHp;
       this.buildFloor('crypt');
-      this.startWave(1);
     },
 
     /* ================= ARENA (mapa da região, pré-gerado) ================= */
@@ -933,10 +1024,11 @@ function createCrypt(meta){
       this.chillT = 0; this.chilled = false;
       const Z = this.zone;
       const bossName = this.waveIsBoss ? BOSSES[cfg.boss].name : '';
-      const hint = w === 1 ? 'As lâminas atiram sozinhas · Dash: Espaço/Shift'
+      const wname = WEAPONS[this.weapon] ? WEAPONS[this.weapon].name : 'PISTOLA';
+      const hint = w === 1 ? 'Classe: ' + (this.cls ? this.cls.name : 'SOBREVIVENTE') + ' · ' + wname + ' · Dash: Espaço/Shift'
         : (this.waveIsBoss ? 'Chefe da onda ' + w + ' de ' + WAVES.length + ' · ' + Z.name
           : (newZone ? 'NOVA REGIÃO: ' + newZone.name
-            : (this.picked ? 'Nova melhoria: ' + this.picked.icon + ' ' + this.picked.name : 'Escolha 1 de 3 melhorias ao limpar a onda')));
+            : (this.picked ? 'Nova melhoria: ' + this.picked.name : 'Escolha 1 de 3 melhorias ao limpar a onda')));
       this.banner = {
         title: this.waveIsBoss ? 'CHEFE: ' + bossName : 'ONDA ' + w + ' DE ' + WAVES.length,
         sub: this.waveIsBoss ? bossName : cfg.name,
@@ -1032,15 +1124,20 @@ function createCrypt(meta){
         for(const k in u.fx) fx[k] = (fx[k] || 0) + u.fx[k] * lv;
       }
       this.fx = fx;
-      this.maxHp = BASE_HP + (L.life || 0) + (L.crown ? 2 : 0) + Math.floor(fx.hp || 0);
-      this.dmg = 10 * dmgM(L.dmg || 0) * (1 + (fx.dmg || 0));
-      this.fireInt = 0.42 / (cadM(L.rate || 0) * (1 + (fx.rate || 0)));
-      this.speed = Math.round(spdPx(L.speed || 0) * (1 + (fx.speed || 0)));
-      this.count = 1 + (L.multi || 0) + Math.floor(fx.count || 0);
-      this.pierce = (fx.pierceAll >= 1) ? 99 : (L.pierce || 0) + Math.floor(fx.pierce || 0);
-      this.crit = Math.min(0.9, 0.12 * (L.crit || 0) + (fx.crit || 0));
+      const cm = this.cls || CLASSES.normal;
+      const wid = this.weaponOverride || cm.weapon;
+      const Wp = WEAPONS[wid] || WEAPONS.gun;
+      this.weapon = WEAPONS[wid] ? wid : 'gun';
+      // atributos base (8 corações) x multiplicadores da classe x melhorias
+      this.maxHp = Math.max(1, Math.round((BASE_HP + Math.floor(fx.hp || 0) + (L.crown ? 2 : 0)) * cm.hpM));
+      this.dmg = 10 * (1 + (fx.dmg || 0)) * cm.dmgM * Wp.dmg;
+      this.fireInt = 0.42 / (1 + (fx.rate || 0)) * Wp.cad;
+      this.speed = Math.round(150 * (1 + (fx.speed || 0)) * cm.speedM);
+      this.count = 1 + Math.floor(fx.count || 0);
+      this.pierce = (fx.pierceAll >= 1) ? 99 : Math.floor(fx.pierce || 0);
+      this.crit = Math.min(0.9, fx.crit || 0);
       this.critMult = 2 + (fx.critDmg || 0);
-      this.orbit = (L.orbit || 0) + Math.floor(fx.orbit || 0);
+      this.orbit = Math.floor(fx.orbit || 0);
       this.orbitDmgM = 1 + (fx.orbitDmg || 0);
       this.orbitSpdM = 1 + (fx.orbitSpd || 0);
       // Coroa do Devorador (mítica): todo abate explode (105%) e cura a cada 4 abates
@@ -1053,9 +1150,9 @@ function createCrypt(meta){
       let he = L.crown ? Math.min(L.heal ? HEAL_EVERY[L.heal] : 4, 4) : HEAL_EVERY[L.heal || 0];
       if(fx.vampLv > 0){ const hv = Math.max(3, 18 - Math.round(fx.vampLv)); he = he > 0 ? Math.min(he, hv) : hv; }
       this.healEvery = he;
-      this.shieldMax = (L.guard || 0) + Math.floor(fx.shieldMax || 0);
+      this.shieldMax = Math.floor(fx.shieldMax || 0);
       this.shieldCd = fx.shieldCd || 0;
-      this.shieldRecharge = ((L.guard || 0) >= 2 ? 13 : 20) * Math.max(0.35, 1 - this.shieldCd);
+      this.shieldRecharge = (this.shieldMax >= 2 ? 13 : 20) * Math.max(0.35, 1 - this.shieldCd);
       this.dodge = Math.min(0.6, (fx.dodge || 0) / 100);
       this.ghost = 1.15 + (fx.ghost || 0);
       this.alpha = fx.alpha || 0;
@@ -1073,9 +1170,9 @@ function createCrypt(meta){
       this.ric = Math.floor(fx.ric || 0);
       this.back = Math.floor(fx.back || 0);
       this.side = Math.floor(fx.side || 0);
-      this.projSpdM = 1 + (fx.projSpd || 0);
-      this.projSizeM = 1 + (fx.projSize || 0);
-      this.rangeM = 1 + (fx.range || 0);
+      this.projSpdM = (1 + (fx.projSpd || 0)) * Wp.spd;
+      this.projSizeM = (1 + (fx.projSize || 0)) * Wp.size;
+      this.rangeM = (1 + (fx.range || 0)) * Wp.range;
       this.scoreM = 1 + (fx.score || 0);
       this.luck = fx.luck || 0;
       this.critBoomPct = fx.critBoomPct || 0;
@@ -1111,14 +1208,15 @@ function createCrypt(meta){
           lines = cl;
         }
       }
-      return { id: up.id, up, name: up.name, icon: up.icon, rarity: up.rarity, tags: up.tags, max: up.max, lv, syn, lines, maxed: false };
+      return { id: up.id, up, name: up.name, rarity: up.rarity, tags: up.tags, max: up.max, lv, syn, lines, maxed: false };
     },
 
     /* sorteia 3 cartas distintas: pesos por raridade + onda + pity + sinergia ×2
        lendária e mítica são raras: peso baixo + pityHi sobe a cada oferta sem elas */
     rollOffers(n){
       const wave = this.wave;
-      const pool = UPGRADES.filter(u => (this.lv[u.id] || 0) < u.max && (u.rarity !== 'secreta' || wave >= 8));
+      const curW = this.weaponOverride || (this.cls || CLASSES.normal).weapon;
+      const pool = UPGRADES.filter(u => (this.lv[u.id] || 0) < u.max && (u.rarity !== 'secreta' || wave >= 8) && !(u.weapon && u.weapon === curW));
       const out = [];
       const used = new Set();
       let anyRarePlus = false, anyHi = false;
@@ -1190,32 +1288,26 @@ function createCrypt(meta){
         if(!this.taken.includes(up.id)) this.taken.push(up.id);
         for(const tg of up.tags) this.tagCount[tg] = (this.tagCount[tg] || 0) + 1;
         const prevMax = this.maxHp, prevShieldMax = this.shieldMax;
+        if(up.weapon) this.weaponOverride = up.weapon;
         this.recalcStats();
         if(this.maxHp > prevMax) this.hp = Math.min(this.maxHp, this.hp + (this.maxHp - prevMax));
         if(this.shieldMax > prevShieldMax){ this.shield = this.shieldMax; this.shieldT = 0; }
         if(up.id === 'dash') this.dashCd = Math.min(this.dashCd, this.dashCdMax);
+        if(up.weapon){ this.swordT = 0.3; this.swordFlash = 0; this.fireCd = 0.2; }
       }
       this.score += 25; hudUpdate();
-      this.picked = { id: up.id, name: up.name, icon: up.icon, rarity: up.rarity };
+      this.picked = { id: up.id, name: up.name, rarity: up.rarity };
       this.offers = null;
       this.state = 'play';
       this.rewardT = 0;
       this.startWave(this.wave + 1);
     },
 
-    buildIcons(){
-      if(!this.taken.length) return 'nenhuma ainda';
-      return this.taken.map(id => {
-        const u = UPGRADES.find(x => x.id === id);
-        const lv = this.lv[id] || 0;
-        return u.icon + '×' + lv;
-      }).join('  ');
-    },
     buildNames(){
       if(!this.taken.length) return 'sem melhorias';
       return this.taken.map(id => {
         const u = UPGRADES.find(x => x.id === id);
-        return u.icon + ' ' + u.name + ' (' + (this.lv[id] || 0) + ')';
+        return u.name + ' (' + (this.lv[id] || 0) + ')';
       }).join(' · ');
     },
 
@@ -1244,6 +1336,7 @@ function createCrypt(meta){
     update(dt){
       if(!this.running) return;
       this.t += dt;
+      if(this.state === 'class') return;
       if(this.state === 'reward'){ this.rewardT += dt; return; }
       if(this.state !== 'play') return;
 
@@ -1349,9 +1442,30 @@ function createCrypt(meta){
         }
       }
 
-      // ----- tiro automatico no inimigo mais proximo -----
+      // ----- arma automatica: tiro no inimigo mais proximo ou espada orbital -----
       const tgt = this.nearestEnemy();
-      if(tgt && this.fireCd <= 0){
+      if(this.weapon === 'sword'){
+        this.swordA += dt * 2.4;
+        if(tgt) this.aimA = Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x);
+        // lamina orbital: corta quem encosta
+        const orbR = 58;
+        const sx = p.x + Math.cos(this.swordA) * orbR, sy = p.y - 2 + Math.sin(this.swordA) * orbR;
+        for(const e of this.enemies){
+          if(e.dead || e.spawnT > 0 || e.orbCd > 0) continue;
+          if(Math.hypot(e.x - sx, e.y - sy) < e.r + 12){
+            e.orbCd = 0.5;
+            this.damageEnemy(e, this.dmg * 0.7, { x: sx, y: sy, kb: 0.35, crit: Math.random() < this.crit });
+            this.burst(sx, sy, '#ffe9a8', 3, 70);
+          }
+        }
+        // golpe em area a cada 2s
+        this.swordT -= dt;
+        if(tgt && this.swordT <= 0){
+          this.swordT = 2.0;
+          this.swordSwing();
+        }
+        if(this.swordFlash > 0) this.swordFlash -= dt;
+      } else if(tgt && this.fireCd <= 0){
         this.fire(tgt);
         this.fireCd = this.fireInt;
       }
@@ -1454,8 +1568,10 @@ function createCrypt(meta){
     fire(tgt){
       const p = this.p;
       const base = Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x);
+      this.aimA = base;
       this.shotN++;
       const bdmg = this.shotBase(tgt);
+      const Wp = WEAPONS[this.weapon] || WEAPONS.gun;
       const pspd = PROJ_SPD * (this.projSpdM || 1);
       const psize = this.projSizeM || 1;
       const pr = Math.max(2.6, 4 * psize);
@@ -1466,7 +1582,8 @@ function createCrypt(meta){
           x: p.x + Math.cos(a) * 14, y: p.y - 2 + Math.sin(a) * 14,
           vx: Math.cos(a) * pspd, vy: Math.sin(a) * pspd,
           r: crit ? pr * 1.25 : pr, dmg: bdmg * (crit ? this.critMult : 1), crit,
-          pierceLeft: this.pierce, life: plife, hitIds: {}, ric: this.ric || 0, chainDone: false
+          pierceLeft: this.pierce, life: plife, hitIds: {}, ric: this.ric || 0, chainDone: false,
+          col: crit ? '#fff7c2' : Wp.col, w: Math.max(2.6, pr * 0.9), rad: Math.max(2.2, pr * 0.62)
         });
       };
       // Fúria dos Trovões (lendária): cada 4º tiro vira rajada tripla que perfura tudo
@@ -1499,7 +1616,31 @@ function createCrypt(meta){
         for(let i = 0; i < nR; i++) mk(base - Math.PI / 2 + (i - (nR - 1) / 2) * 0.22);
       }
       this.muzzle = 0.07; this.muzzleA = base;
-      this.burst(p.x + Math.cos(base) * 16, p.y - 2 + Math.sin(base) * 16, '#ffe08a', 2, 55, { angle: base, spread: 0.5 });
+      this.burst(p.x + Math.cos(base) * 16, p.y - 2 + Math.sin(base) * 16, Wp.col, 2, 55, { angle: base, spread: 0.5 });
+    },
+
+    swordSwing(){
+      const p = this.p;
+      const R = 96;
+      for(const e of this.enemies.slice()){
+        if(e.dead || e.spawnT > 0) continue;
+        if(Math.hypot(e.x - p.x, e.y - p.y) < R + e.r){
+          this.damageEnemy(e, this.dmg * 3.0, { x: p.x, y: p.y, kb: 0.9, crit: Math.random() < this.crit });
+        }
+      }
+      // a espada tambem rebate projeteis inimigos proximos
+      for(let i = this.ebullets.length - 1; i >= 0; i--){
+        const b = this.ebullets[i];
+        if(Math.hypot(b.x - p.x, b.y - p.y) < R){
+          this.burst(b.x, b.y, '#ffe9a8', 3, 60);
+          this.ebullets.splice(i, 1);
+        }
+      }
+      this.swordFlash = 0.34;
+      this.ring(p.x, p.y - 2, R, '#ffe9a8', 0.34);
+      this.ring(p.x, p.y - 2, R * 0.55, '#fff7c2', 0.24);
+      this.burst(p.x, p.y - 2, '#ffe9a8', 10, 170);
+      this.shake = Math.max(this.shake, 0.1);
     },
 
     dash(){
@@ -1544,7 +1685,7 @@ function createCrypt(meta){
       const a = Math.atan2(p.y - sy, p.x - sx);
       p.vx = Math.cos(a) * 190; p.vy = Math.sin(a) * 190;
       this.burst(p.x, p.y, '#ff4f6d', 14, 150);
-      this.addText(p.x, p.y - 30, '-' + n + ' ❤', '#ff6b81', 12);
+      this.addText(p.x, p.y - 30, '-' + n + ' HP', '#ff6b81', 12);
       // nova defensiva: dispara lâminas em todas as direções ao levar dano
       if(this.novaN > 0){
         const nd = this.dmg * (this.novaDmgPct || 0) / 100;
@@ -1572,7 +1713,7 @@ function createCrypt(meta){
         this.ebullets = [];
         this.hitFlash = 0.3; this.shake = Math.max(this.shake, 0.4);
         if(eter){
-          this.addText(this.p.x, this.p.y - 34, '🌌 ETERNIDADE!', '#7dffe8', 15);
+          this.addText(this.p.x, this.p.y - 34, 'ETERNIDADE!', '#7dffe8', 15);
           this.ring(this.p.x, this.p.y, 176, '#7dffe8', 0.6);
           this.ring(this.p.x, this.p.y, 96, '#ffffff', 0.45);
           this.burst(this.p.x, this.p.y, '#7dffe8', 42, 290);
@@ -1584,7 +1725,7 @@ function createCrypt(meta){
           }
           this.ebullets = [];
         } else {
-          this.addText(this.p.x, this.p.y - 34, '🔥 FÊNIX!', '#ffb347', 15);
+          this.addText(this.p.x, this.p.y - 34, 'FÊNIX!', '#ffb347', 15);
           this.ring(this.p.x, this.p.y, 124, '#ffb347', 0.55);
           this.ring(this.p.x, this.p.y, 62, '#ffe14a', 0.42);
           this.burst(this.p.x, this.p.y, '#ffb347', 32, 230);
@@ -1597,7 +1738,7 @@ function createCrypt(meta){
     die(){
       if(this.state === 'dead' || this.state === 'win') return;
       this.hp = 0; this.state = 'dead';
-      this.overTitle = this.baseOver || '💀 A cripta te devorou!';
+      this.overTitle = this.baseOver || 'A cripta te devorou!';
       this.shake = 0; this.hitFlash = 0; this.banner = null;
       this.burst(this.p.x, this.p.y, '#ff4f6d', 30, 220);
       finishGame();
@@ -1606,7 +1747,7 @@ function createCrypt(meta){
     victory(){
       if(this.state === 'win' || this.state === 'dead') return;
       this.state = 'win';
-      this.overTitle = '🏆 A CRIPTA FOI SELADA!';
+      this.overTitle = 'A CRIPTA FOI SELADA!';
       this.score += Math.round(1000 * this.scoreM); hudUpdate();
       this.shake = 0; this.hitFlash = 0; this.banner = null;
       this.burst(this.p.x, this.p.y, '#ffd166', 40, 240);
@@ -1724,7 +1865,7 @@ function createCrypt(meta){
           this.healN = 0;
           if(this.hp < this.maxHp){
             this.hp++;
-            this.addText(this.p.x, this.p.y - 30, '+1 ❤', '#7dff9b', 12);
+            this.addText(this.p.x, this.p.y - 30, '+1 HP', '#7dff9b', 12);
             this.burst(this.p.x, this.p.y, '#7dff9b', 12, 95);
           } else { this.score += 15; hudUpdate(); }
         }
@@ -2561,6 +2702,10 @@ function createCrypt(meta){
       this.drawArena();
       this.drawWorld();
       ctx.restore();
+      if(this.state === 'class'){
+        this.drawClassMenu();
+        return;
+      }
       if(this.state === 'reward'){
         this.drawReward();
         return;
@@ -3108,6 +3253,60 @@ function createCrypt(meta){
           ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.restore();
         }
+      }
+      // arma equipada
+      const wp = this.weapon || 'gun';
+      ctx.save();
+      if(wp === 'sword'){
+        const orbR = 58;
+        const a = this.swordA;
+        const sx = p.x + Math.cos(a) * orbR, sy = p.y - 2 + Math.sin(a) * orbR;
+        ctx.strokeStyle = 'rgba(255,233,168,.18)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(p.x, p.y - 2, orbR, a - 1.1, a); ctx.stroke();
+        ctx.translate(sx, sy); ctx.rotate(a + Math.PI / 2);
+        ctx.fillStyle = 'rgba(255,233,168,.28)';
+        ctx.beginPath(); ctx.ellipse(0, -6, 6, 22, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#f4f7ff'; ctx.strokeStyle = '#4a3208'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(5.2, -18); ctx.lineTo(4, 4); ctx.lineTo(-4, 4); ctx.lineTo(-5.2, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.7)';
+        ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(1.6, -18); ctx.lineTo(1.4, 4); ctx.lineTo(-1.4, 4); ctx.lineTo(-1.6, -18); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffd166'; rr(-9, 4, 18, 4, 1.6); ctx.fill();
+        ctx.fillStyle = '#8a5a2b'; rr(-2.2, 8, 4.4, 8, 1.4); ctx.fill();
+        ctx.fillStyle = '#ffd166'; dot(0, 17, 2.2);
+        ctx.restore();
+        if(this.swordFlash > 0){
+          const k = clamp(this.swordFlash / 0.34, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = k * 0.85;
+          ctx.strokeStyle = '#fff7c2'; ctx.lineWidth = 5 * k + 1;
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, 96 * (1.06 - 0.2 * k), 0, TAU); ctx.stroke();
+          ctx.globalAlpha = k * 0.32;
+          ctx.fillStyle = '#ffe9a8';
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, 96, 0, TAU); ctx.fill();
+          ctx.restore();
+        }
+      } else {
+        const a = this.aimA || 0;
+        const hx = p.x + Math.cos(a) * 9, hy = p.y - 2 + Math.sin(a) * 9;
+        ctx.translate(hx, hy); ctx.rotate(a);
+        if(wp === 'staff'){
+          ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-10, 9); ctx.lineTo(10, -7); ctx.stroke();
+          ctx.fillStyle = '#b07bff'; ctx.beginPath(); ctx.arc(12, -9, 5.2, 0, TAU); ctx.fill();
+          ctx.strokeStyle = '#e0c8ff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(12, -9, 5.2, 0, TAU); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,.8)'; dot(10.4, -10.6, 1.5);
+        } else if(wp === 'dagger'){
+          ctx.fillStyle = '#cfe6ff'; ctx.strokeStyle = '#2a3a5a'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(7, -3.4); ctx.lineTo(4, 0); ctx.lineTo(7, 3.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffd166'; ctx.fillRect(2.5, -4.2, 2.6, 8.4);
+          ctx.fillStyle = '#3a2a58'; ctx.fillRect(-2, -1.8, 4.5, 3.6);
+        } else {
+          ctx.fillStyle = '#c8d2e6'; ctx.strokeStyle = '#2a2a40'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(1, -3.4); ctx.lineTo(17, -3.4); ctx.lineTo(17, 0.6); ctx.lineTo(1, 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#3a2a58'; rr(0, 0.6, 5.5, 8.5, 1.5); ctx.fill();
+          ctx.fillStyle = '#ffd166'; rr(15, -4.6, 3, 2.6, 0.8); ctx.fill();
+        }
+        ctx.restore();
       }
     },
 
@@ -5033,9 +5232,7 @@ function createCrypt(meta){
       ctx.font = 'bold 10px ' + FONT;
       ctx.fillStyle = '#d8c8ff';
       ctx.fillText('ONDA ' + this.wave + ' CONCLUÍDA · ESCOLHA SÓ 1 DAS 3 · +25 PTS', W / 2, 52);
-      ctx.font = '10px ' + EMOJI;
-      ctx.fillStyle = '#a79bd0';
-      ctx.fillText('SUA BUILD:  ' + this.buildIcons(), W / 2, 68);
+      this.drawBuildRow();
 
       if(this.offers){
         for(let i = 0; i < this.offers.length; i++){
@@ -5057,6 +5254,131 @@ function createCrypt(meta){
       ctx.fillStyle = 'rgba(190,170,235,.65)';
       ctx.fillText('Só uma melhoria por onda — escolha com sabedoria.', W / 2, 374);
       ctx.textAlign = 'left';
+    },
+
+    drawBuildRow(){
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.font = '9px ' + FONT;
+      if(!this.taken.length){
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#a79bd0';
+        ctx.fillText('SUA BUILD: nenhuma ainda', W / 2, 71);
+        ctx.restore();
+        return;
+      }
+      const list = this.taken.slice(-12);
+      const extra = this.taken.length - list.length;
+      let total = 64;
+      for(const id of list) total += 28;
+      if(extra > 0) total += 28;
+      let bx = W / 2 - total / 2;
+      ctx.fillStyle = '#a79bd0';
+      ctx.fillText('SUA BUILD:', bx, 71);
+      bx += 64;
+      for(const id of list){
+        const u = upById(id) || FALLBACKS[0];
+        drawUpIcon(iconKind(u), bx + 8, 67, 7.5);
+        ctx.fillStyle = '#e8dcff';
+        ctx.fillText('×' + (this.lv[id] || 0), bx + 18, 71);
+        bx += 28;
+      }
+      if(extra > 0){ ctx.fillStyle = '#a79bd0'; ctx.fillText('+' + extra, bx, 71); }
+      ctx.restore();
+      ctx.textAlign = 'center';
+    },
+
+    drawClassMenu(){
+      ctx.fillStyle = 'rgba(7,3,16,.84)';
+      ctx.fillRect(0, 0, W, H);
+      const g = ctx.createRadialGradient(W / 2, 190, 40, W / 2, 190, 380);
+      g.addColorStop(0, 'rgba(120,70,220,.30)');
+      g.addColorStop(0.6, 'rgba(60,30,120,.10)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 24px ' + FONT;
+      ctx.fillStyle = 'rgba(0,0,0,.7)';
+      ctx.fillText('ESCOLHA SUA CLASSE', W / 2 + 2, 55);
+      const tg = ctx.createLinearGradient(0, 30, 0, 56);
+      tg.addColorStop(0, '#fff2b8'); tg.addColorStop(1, '#ffb347');
+      ctx.fillStyle = tg;
+      ctx.fillText('ESCOLHA SUA CLASSE', W / 2, 53);
+      ctx.font = 'bold 10px ' + FONT;
+      ctx.fillStyle = '#d8c8ff';
+      ctx.fillText('Cada classe tem uma arma e atributos próprios · sobreviva às 100 ondas e aos 20 chefes', W / 2, 77);
+      const accents = ['#b3c0d6', '#b07bff', '#7fe7ff', '#ffd166', '#ff8a4d'];
+      for(let i = 0; i < CLASS_ORDER.length; i++){
+        const id = CLASS_ORDER[i], C = CLASSES[id];
+        const x = CLS_X0 + i * (CLS_W + CLS_GAP);
+        const focus = i === this.classSel;
+        const y = CLS_Y - (focus ? 6 : 0);
+        const accent = accents[i] || '#b3c0d6';
+        ctx.save();
+        if(focus){ ctx.shadowColor = accent; ctx.shadowBlur = 18; }
+        rr(x, y, CLS_W, CLS_H, 12);
+        const bg = ctx.createLinearGradient(0, y, 0, y + CLS_H);
+        bg.addColorStop(0, focus ? '#2a1d4d' : '#1c1636'); bg.addColorStop(1, '#0d0a1c');
+        ctx.fillStyle = bg; ctx.fill();
+        ctx.restore();
+        rr(x + 1.5, y + 1.5, CLS_W - 3, CLS_H - 3, 11);
+        ctx.strokeStyle = accent; ctx.globalAlpha = focus ? 1 : 0.45; ctx.lineWidth = focus ? 2.6 : 1.4; ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.save();
+        rr(x, y, CLS_W, CLS_H, 12); ctx.clip();
+        const band = ctx.createLinearGradient(0, y, 0, y + 30);
+        band.addColorStop(0, accent); band.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.22; ctx.fillStyle = band; ctx.fillRect(x, y, CLS_W, 30);
+        ctx.restore();
+        const cx = x + CLS_W / 2;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = accent; ctx.font = 'bold 9px ' + FONT;
+        ctx.fillText(String(i + 1), x + 8, y + 15);
+        ctx.textAlign = 'center';
+        drawUpIcon(C.icon, cx, y + 52, 20);
+        ctx.font = 'bold 12px ' + FONT; ctx.fillStyle = '#ffffff';
+        ctx.fillText(C.name, cx, y + 92);
+        const wname = id === 'guerreiro' ? 'ESPADA ORBITAL' : WEAPONS[C.weapon].name;
+        ctx.font = 'bold 8.5px ' + FONT; ctx.fillStyle = accent;
+        ctx.fillText('ARMA: ' + wname, cx, y + 107);
+        ctx.font = '7.5px ' + FONT; ctx.fillStyle = '#cfc4ea';
+        for(let k = 0; k < C.desc.length; k++) ctx.fillText(C.desc[k], cx, y + 121 + k * 10.5);
+        const hpBase = Math.max(1, Math.round(BASE_HP * C.hpM));
+        ctx.font = 'bold 8px ' + FONT; ctx.fillStyle = '#ffe9a8';
+        ctx.fillText('HP ' + hpBase + ' · DANO ×' + fmtN(C.dmgM), cx, y + 159);
+        ctx.font = '7.5px ' + FONT; ctx.fillStyle = '#e8dcff';
+        ctx.fillText('VELOCIDADE ×' + fmtN(C.speedM), cx, y + 170);
+        ctx.font = '7.5px ' + FONT; ctx.fillStyle = '#9a8fc0';
+        ctx.fillText(focus ? '▶ SELECIONADA ◀' : 'clique ou tecla ' + (i + 1), cx, y + 188);
+      }
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 10px ' + FONT; ctx.fillStyle = '#e8dcff';
+      ctx.fillText('← → ESCOLHER  ·  ENTER/ESPAÇO/CLIQUE CONFIRMAR  ·  TECLAS 1-5', W / 2, 344);
+      ctx.font = '9px ' + FONT; ctx.fillStyle = 'rgba(190,170,235,.65)';
+      ctx.fillText('A escolha vale para toda a partida — cartas raras podem trocar sua arma depois.', W / 2, 362);
+      ctx.textAlign = 'left';
+    },
+
+    classAt(x, y){
+      for(let i = 0; i < CLASS_ORDER.length; i++){
+        const cx = CLS_X0 + i * (CLS_W + CLS_GAP);
+        if(x >= cx && x <= cx + CLS_W && y >= CLS_Y - 10 && y <= CLS_Y + CLS_H + 4) return i;
+      }
+      return -1;
+    },
+
+    startClass(id){
+      if(this.state !== 'class') return;
+      const C = CLASSES[id] || CLASSES.normal;
+      this.classId = CLASSES[id] ? id : 'normal';
+      this.cls = C;
+      this.weaponOverride = null;
+      this.recalcStats();
+      this.hp = this.maxHp;
+      this.swordT = 0.35; this.swordA = 0; this.swordFlash = 0;
+      this.state = 'play';
+      this.overTitle = this.baseOver;
+      this.startWave(1);
     },
 
     drawCard(card, x, y, focus, idx){
@@ -5132,12 +5454,8 @@ function createCrypt(meta){
       ctx.strokeStyle = R.color; ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x + 18, y + 25); ctx.lineTo(x + w - 18, y + 25); ctx.stroke();
       ctx.globalAlpha = 1;
-      // icone
-      ctx.font = '34px ' + EMOJI;
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(card.icon, cx, y + 55);
-      ctx.textBaseline = 'alphabetic';
+      // icone procedural (sem emoji)
+      drawUpIcon(iconKind(card.up), cx, y + 56, 16.5);
       // pips de nivel
       const n = Math.min(card.max, 6), pw = 11;
       const px0 = cx - (n - 1) * pw / 2;
@@ -5231,7 +5549,7 @@ function createCrypt(meta){
         ctx.font = 'bold 9px ' + FONT;
         ctx.textAlign = 'left';
         ctx.fillStyle = boss.enraged2 ? '#ffe14a' : (boss.enraged ? '#ff8a9b' : B.accent);
-        ctx.fillText('☠ ' + B.name + (boss.enraged2 ? ' · FÚRIA 2' : (boss.enraged ? ' · FÚRIA' : '')), bx + 2, 14);
+        ctx.fillText(B.name + (boss.enraged2 ? ' · FÚRIA 2' : (boss.enraged ? ' · FÚRIA' : '')), bx + 2, 14);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#ffffff';
         ctx.fillText(Math.ceil(frac * 100) + '%', bx + bw - 2, 14);
@@ -5391,6 +5709,11 @@ function createCrypt(meta){
     },
 
     click(x, y){
+      if(this.state === 'class'){
+        const i = this.classAt(x, y);
+        if(i >= 0){ this.classSel = i; this.startClass(CLASS_ORDER[i]); }
+        return;
+      }
       if(this.state === 'reward'){
         const i = this.cardAt(x, y);
         if(i >= 0) this.pickOffer(i);
@@ -5398,6 +5721,11 @@ function createCrypt(meta){
     },
 
     moveTo(x, y){
+      if(this.state === 'class'){
+        const i = this.classAt(x, y);
+        if(i >= 0) this.classSel = i;
+        return;
+      }
       if(this.state === 'reward'){
         const i = this.cardAt(x, y);
         if(i >= 0) this.sel = i;
@@ -5406,6 +5734,18 @@ function createCrypt(meta){
 
     key(code){
       if(!this.running || this.over) return false;
+      if(this.state === 'class'){
+        const n = CLASS_ORDER.length;
+        if(code === 'ArrowLeft' || code === 'KeyA'){ this.classSel = (this.classSel + n - 1) % n; return true; }
+        if(code === 'ArrowRight' || code === 'KeyD'){ this.classSel = (this.classSel + 1) % n; return true; }
+        if(code === 'Digit1' || code === 'Numpad1'){ this.startClass(CLASS_ORDER[0]); return true; }
+        if(code === 'Digit2' || code === 'Numpad2'){ this.startClass(CLASS_ORDER[1]); return true; }
+        if(code === 'Digit3' || code === 'Numpad3'){ this.startClass(CLASS_ORDER[2]); return true; }
+        if(code === 'Digit4' || code === 'Numpad4'){ this.startClass(CLASS_ORDER[3]); return true; }
+        if(code === 'Digit5' || code === 'Numpad5'){ this.startClass(CLASS_ORDER[4]); return true; }
+        if(code === 'Enter' || code === 'NumpadEnter' || code === 'Space'){ this.startClass(CLASS_ORDER[this.classSel]); return true; }
+        return false;
+      }
       if(this.state === 'reward'){
         if(code === 'ArrowLeft' || code === 'KeyA'){ this.sel = (this.sel + 2) % 3; return true; }
         if(code === 'ArrowRight' || code === 'KeyD'){ this.sel = (this.sel + 1) % 3; return true; }
@@ -5450,7 +5790,9 @@ function createCrypt(meta){
       } else {
         head = 'Você caiu na <b>onda ' + this.wave + '/' + WAVES.length + '</b> (' + (this.zone ? this.zone.name : 'CRIPTA ANTIGA') + '), com <b>' + this.kills + ' abates</b> e <b>' + Math.max(0, this.wave - 1) + ' onda(s)</b> concluída(s).';
       }
-      return head + '<br>Build: <b>' + build + '</b><br>' +
+      const clsName = this.cls ? this.cls.name : 'SOBREVIVENTE';
+      const wName = WEAPONS[this.weapon] ? WEAPONS[this.weapon].name : 'PISTOLA';
+      return head + '<br>Classe: <b>' + clsName + '</b> · Arma: <b>' + wName + '</b><br>Build: <b>' + build + '</b><br>' +
         'Pontos: <b>' + Math.floor(this.score) + '</b> · Recorde: <b>' + (bests[this.id] || 0) + '</b>';
     }
   };
