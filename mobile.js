@@ -1,7 +1,8 @@
 /* =========================================================
    TIÃO GAMES — controles para celular + tela cheia
-   Joystick flutuante estilo Roblox (aparece onde o dedo toca, dentro
-   da área de toque) + botões redondos.
+   Joystick fixo estilo Roblox: a base (bola maior) fica parada no
+   canto inferior esquerdo e a bolinha menor acompanha o dedo dentro
+   da área de ativação + botões redondos.
    Cada jogo recebe apenas os controles de que precisa:
    jogos de toque puro ficam sem controles.
    ========================================================= */
@@ -155,8 +156,6 @@
     TP.x = 0; TP.y = 0; TP.active = false;
     padEl.classList.remove('active');
     zoneEl.classList.remove('active');
-    padEl.style.left = '';
-    padEl.style.top = '';
     stick.style.transform = 'translate(-50%,-50%)';
     [btnPrimary, btnSecondary, btnS1, btnS2].forEach(function(btn){
       if(btn && btn.__mcStop) btn.__mcStop();
@@ -187,7 +186,7 @@
     const cy = r.top + r.height / 2;
     let dx = clientX - cx;
     let dy = clientY - cy;
-    const max = Math.max(20, r.width / 2 - (stick.offsetWidth || 54) / 2 - 3);
+    const max = Math.max(20, r.width / 2 - (stick.offsetWidth || 46) / 2 - 3);
     const len = Math.hypot(dx, dy);
     if(len > max && len > 0){
       dx = dx / len * max;
@@ -251,17 +250,15 @@
     stick.style.transform = 'translate(-50%,-50%)';
   }
 
-  // ---- joystick flutuante (estilo Roblox): a área mcZone captura o toque e o
-  // joystick nasce exatamente onde o dedo encostou, seguindo o arrasto ----
+  // ---- joystick fixo (estilo Roblox): a bola maior (base) fica parada no canto
+  // inferior esquerdo; a área mcZone inteira ativa o controle e a bolinha menor
+  // acompanha o dedo (limitada ao raio da base), voltando ao centro ao soltar ----
   zoneEl.addEventListener('pointerdown', function(e){
     if(!currentCfg().pad) return;
     if(padPointer !== null) return;
     e.preventDefault();
     padPointer = e.pointerId;
     try{ zoneEl.setPointerCapture(e.pointerId); }catch(err){}
-    const cr = controls.getBoundingClientRect();
-    padEl.style.left = (e.clientX - cr.left).toFixed(1) + 'px';
-    padEl.style.top = (e.clientY - cr.top).toFixed(1) + 'px';
     padEl.classList.add('active');
     zoneEl.classList.add('active');
     updatePadFromPoint(e.clientX, e.clientY);

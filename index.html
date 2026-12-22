@@ -332,28 +332,27 @@
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#1e2240;border:1px solid rgba(0,224,255,.4);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 14px 40px rgba(0,0,0,.5);text-align:center;max-width:90vw}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  /* ---------- CONTROLES MOBILE (joystick flutuante estilo Roblox + botões) ---------- */
+  /* ---------- CONTROLES MOBILE (joystick fixo estilo Roblox + botões discretos) ---------- */
   .mobile-controls{display:none;position:absolute;left:0;right:0;top:0;bottom:0;z-index:16;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:none}
   .mobile-controls.show{display:block}
   .mc-zone{position:absolute;left:0;top:0;bottom:0;width:56%;touch-action:none;pointer-events:auto;-webkit-tap-highlight-color:transparent}
   .mobile-controls.mc-no-pad .mc-zone{display:none}
-  .mc-zone::before{content:"";position:absolute;left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;border:2px dashed rgba(255,255,255,.24);background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.10),rgba(255,255,255,.025) 62%,rgba(255,255,255,.06));box-shadow:inset 0 0 22px rgba(0,0,0,.38);opacity:.8;transition:opacity .15s;pointer-events:none}
-  .mc-zone::after{content:"MOVER";position:absolute;left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:96px;text-align:center;font-size:9px;font-weight:900;letter-spacing:.7px;color:rgba(223,250,255,.6);text-shadow:0 2px 6px rgba(0,0,0,.7);opacity:.8;transition:opacity .15s;pointer-events:none}
-  .mc-zone.active::before,.mc-zone.active::after{opacity:0}
-  .mc-pad{position:absolute;left:0;top:0;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.16),rgba(255,255,255,.05) 62%,rgba(255,255,255,.09));border:2px solid rgba(255,255,255,.28);box-shadow:inset 0 0 26px rgba(0,0,0,.5),0 8px 20px rgba(0,0,0,.35);transform:translate(-50%,-50%);opacity:0;transition:opacity .12s;pointer-events:none;will-change:left,top,opacity}
-  .mc-pad.active{opacity:1;border-color:rgba(0,224,255,.6);box-shadow:inset 0 0 26px rgba(0,224,255,.2),0 8px 20px rgba(0,0,0,.4)}
-  .mc-pad::before,.mc-pad::after{content:"";position:absolute;background:rgba(255,255,255,.12);pointer-events:none;border-radius:2px}
-  .mc-pad::before{left:50%;top:11%;width:2px;height:78%;transform:translateX(-50%)}
-  .mc-pad::after{top:50%;left:11%;height:2px;width:78%;transform:translateY(-50%)}
-  .mc-stick{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#eef8ff,#a8bede 52%,#5b7092);border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 -4px 9px rgba(0,0,0,.3);transform:translate(-50%,-50%);pointer-events:none;will-change:transform}
-  .mc-actions{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:140px;height:136px;touch-action:none;pointer-events:none}
+  /* joystick fixo estilo Roblox: base parada no canto inferior esquerdo, bolinha menor segue o dedo */
+  .mc-pad{position:absolute;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));top:auto;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.055),rgba(255,255,255,.015) 62%,rgba(255,255,255,.03));border:1.5px solid rgba(255,255,255,.15);box-shadow:inset 0 0 20px rgba(0,0,0,.32),0 4px 14px rgba(0,0,0,.22);opacity:.62;transition:opacity .15s,border-color .15s,box-shadow .15s;pointer-events:none}
+  .mc-pad.active{opacity:.95;border-color:rgba(150,225,255,.4);box-shadow:inset 0 0 22px rgba(120,210,255,.1),0 4px 14px rgba(0,0,0,.26)}
+  .mc-pad::before,.mc-pad::after{content:"";position:absolute;background:rgba(255,255,255,.075);pointer-events:none;border-radius:2px}
+  .mc-pad::before{left:50%;top:14%;width:1.5px;height:72%;transform:translateX(-50%)}
+  .mc-pad::after{top:50%;left:14%;height:1.5px;width:72%;transform:translateY(-50%)}
+  .mc-stick{position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 36% 30%,rgba(236,244,255,.86),rgba(155,177,208,.68) 55%,rgba(92,112,146,.78));border:1px solid rgba(255,255,255,.42);box-shadow:0 3px 10px rgba(0,0,0,.36),inset 0 -3px 7px rgba(0,0,0,.24);transform:translate(-50%,-50%);opacity:.85;transition:opacity .12s,box-shadow .12s;pointer-events:none;will-change:transform}
+  .mc-pad.active .mc-stick{opacity:1;box-shadow:0 3px 11px rgba(0,0,0,.4),inset 0 -3px 7px rgba(0,0,0,.24),0 0 12px rgba(140,220,255,.16)}
+  .mc-actions{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:140px;height:136px;touch-action:none;pointer-events:none;opacity:.86}
   .mc-actions.solo{width:78px;height:78px}
-  .mc-action{position:absolute;width:58px;height:58px;padding:0 3px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(18,25,44,.62);color:#eaf6ff;font-weight:900;font-size:10px;letter-spacing:.2px;line-height:1.05;text-align:center;display:grid;place-items:center;touch-action:none;pointer-events:auto;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 6px 16px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .08s,filter .08s}
-  .mc-action.primary{right:0;bottom:0;width:78px;height:78px;font-size:13px;background:linear-gradient(150deg,rgba(255,214,102,.96),rgba(255,143,30,.94));color:#201200;border-color:rgba(255,255,255,.6)}
-  .mc-action.secondary{left:0;bottom:0;background:rgba(255,61,94,.3);border-color:rgba(255,120,145,.62);color:#ffe3ea}
-  .mc-action.alt{left:0;top:0;background:rgba(0,224,255,.22);border-color:rgba(90,230,255,.58);color:#dffaff}
-  .mc-action.alt2{right:0;top:0;background:rgba(182,255,61,.2);border-color:rgba(200,255,110,.52);color:#eaffc9}
-  .mc-action:active,.mc-action.active{transform:scale(.93);filter:brightness(1.18)}
+  .mc-action{position:absolute;width:58px;height:58px;padding:0 3px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(18,25,44,.48);color:rgba(234,246,255,.92);font-weight:800;font-size:10px;letter-spacing:.2px;line-height:1.05;text-align:center;display:grid;place-items:center;touch-action:none;pointer-events:auto;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .08s,filter .08s}
+  .mc-action.primary{right:0;bottom:0;width:78px;height:78px;font-size:13px;background:linear-gradient(150deg,rgba(255,214,102,.88),rgba(255,143,30,.86));color:#201200;border-color:rgba(255,255,255,.42)}
+  .mc-action.secondary{left:0;bottom:0;background:rgba(255,61,94,.22);border-color:rgba(255,120,145,.46);color:rgba(255,227,234,.92)}
+  .mc-action.alt{left:0;top:0;background:rgba(0,224,255,.15);border-color:rgba(90,230,255,.42);color:rgba(223,250,255,.9)}
+  .mc-action.alt2{right:0;top:0;background:rgba(182,255,61,.13);border-color:rgba(200,255,110,.38);color:rgba(234,255,201,.9)}
+  .mc-action:active,.mc-action.active{transform:scale(.93);filter:brightness(1.14);opacity:1}
   .stage-fs{position:absolute;top:52px;right:10px;bottom:auto;z-index:12;width:38px;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.22);background:rgba(10,14,28,.72);color:#dffaff;font-size:17px;font-weight:900;display:grid;place-items:center;cursor:pointer}
   .stage-fs:hover{background:rgba(0,224,255,.22)}
   .stage:fullscreen,.stage.pseudo-fs{width:100vw;height:100vh;height:100dvh;min-height:0;background:#05060d;display:block;overflow:hidden}
@@ -372,7 +371,7 @@
   @media(max-width:720px){
     .stage{min-height:0}
     .mc-pad{width:108px;height:108px}
-    .mc-stick{width:50px;height:50px}
+    .mc-stick{width:42px;height:42px}
     .mc-actions{width:132px;height:128px}
     .mc-action{width:54px;height:54px}
     .mc-action.primary{width:72px;height:72px}
@@ -380,7 +379,7 @@
   }
   @media(max-width:380px){
     .mc-pad{width:96px;height:96px}
-    .mc-stick{width:44px;height:44px}
+    .mc-stick{width:38px;height:38px}
     .mc-actions{width:122px;height:118px}
     .mc-action{width:50px;height:50px;font-size:9px}
     .mc-action.primary{width:66px;height:66px;font-size:12px}
@@ -388,7 +387,7 @@
   }
   @media(max-height:430px){
     .mc-pad{width:96px;height:96px}
-    .mc-stick{width:44px;height:44px}
+    .mc-stick{width:38px;height:38px}
     .mc-actions{width:122px;height:118px}
     .mc-action{width:50px;height:50px;font-size:9px}
     .mc-action.primary{width:66px;height:66px;font-size:12px}
@@ -532,7 +531,7 @@
         </div>
       </div>
       <div class="mobile-controls" id="mobileControls" aria-label="Controles para celular">
-        <div class="mc-zone" id="mcZone" role="application" aria-label="Joystick flutuante: toque e arraste nesta área para mover"></div>
+        <div class="mc-zone" id="mcZone" role="application" aria-label="Joystick fixo: toque e arraste nesta área para mover"></div>
         <div class="mc-pad" id="mcPad" aria-hidden="true">
           <div class="mc-stick" id="mcStick"></div>
         </div>
@@ -648,33 +647,33 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="art.js?v=52"></script>
-<script src="game.js?v=52"></script>
-<script src="db-config.js?v=52"></script>
-<script src="filtro-nomes.js?v=52"></script>
-<script src="cloud.js?v=52"></script>
-<script src="account.js?v=52"></script>
-<script src="shop.js?v=52"></script>
-<script src="skin-art.js?v=52"></script>
-<script src="engines-a.js?v=52"></script>
-<script src="engines-b.js?v=52"></script>
-<script src="engines-c.js?v=52"></script>
-<script src="engines-d.js?v=52"></script>
-<script src="engines-e.js?v=52"></script>
-<script src="engines-f.js?v=52"></script>
-<script src="engines-g.js?v=52"></script>
-<script src="engines-h.js?v=52"></script>
-<script src="engines-i.js?v=52"></script>
-<script src="engines-j.js?v=52"></script>
-<script src="engines-k.js?v=52"></script>
-<script src="engines-l.js?v=52"></script>
-<script src="engines-m.js?v=52"></script>
-<script src="engines-n.js?v=52"></script>
-<script src="engines-o.js?v=52"></script>
-<script src="engines-p.js?v=52"></script>
-<script src="engines-q.js?v=52"></script>
-<script src="engines-r.js?v=52"></script>
-<script src="mobile.js?v=52"></script>
+<script src="art.js?v=53"></script>
+<script src="game.js?v=53"></script>
+<script src="db-config.js?v=53"></script>
+<script src="filtro-nomes.js?v=53"></script>
+<script src="cloud.js?v=53"></script>
+<script src="account.js?v=53"></script>
+<script src="shop.js?v=53"></script>
+<script src="skin-art.js?v=53"></script>
+<script src="engines-a.js?v=53"></script>
+<script src="engines-b.js?v=53"></script>
+<script src="engines-c.js?v=53"></script>
+<script src="engines-d.js?v=53"></script>
+<script src="engines-e.js?v=53"></script>
+<script src="engines-f.js?v=53"></script>
+<script src="engines-g.js?v=53"></script>
+<script src="engines-h.js?v=53"></script>
+<script src="engines-i.js?v=53"></script>
+<script src="engines-j.js?v=53"></script>
+<script src="engines-k.js?v=53"></script>
+<script src="engines-l.js?v=53"></script>
+<script src="engines-m.js?v=53"></script>
+<script src="engines-n.js?v=53"></script>
+<script src="engines-o.js?v=53"></script>
+<script src="engines-p.js?v=53"></script>
+<script src="engines-q.js?v=53"></script>
+<script src="engines-r.js?v=53"></script>
+<script src="mobile.js?v=53"></script>
 </body>
 </html>
 
