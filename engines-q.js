@@ -9,14 +9,18 @@
    invocação, phaser, orbes, regeneração, ricochete, blink) e
    ataques próprios (anel, leque, investida, espiral, invocação,
    chuva, laser, varredura, nova, meteoros, minas, cruz, parede,
-   ricochete, teleguiados). Antes da partida escolha 1 de 5
-   classes (Sobrevivente, Mago, Assassino, Guerreiro ou Ogro),
-   cada uma com arma e atributos próprios; cartas raras podem
-   trocar a arma. Tiro automático no inimigo mais próximo, dash
-   com Espaço/Shift e, ao fim de cada onda, uma escolha entre 3
-   melhorias (só uma!) com raridades comum, rara, épica, lendária,
-   mítica e secreta (raríssimas e muito fortes), sem duplicatas,
-   sinergias e sorte ponderada com pity. 8 corações base.
+   ricochete, teleguiados). Antes da partida, no lobby, escolha 1
+   de 5 classes (Sobrevivente, Mago, Assassino, Guerreiro ou Ogro)
+   e a arma inicial (pistola, cajado, adaga, espada ou bastão) —
+   a arma só muda no lobby. Cada arma tem 3 melhorias exclusivas,
+   e cartas que dependem do que você não tem (ex.: giro orbital sem
+   lâminas orbitais) não aparecem. Ataque automático no inimigo
+   mais próximo: a espada gigante fica na mão e gira em volta do
+   personagem quando há inimigos no alcance; o bastão dá golpes em
+   área. Dash com Espaço/Shift e, ao fim de cada onda, uma escolha
+   entre 3 melhorias (só uma!) com raridades comum, rara, épica,
+   lendária, mítica e secreta (raríssimas e muito fortes), sem
+   duplicatas, sinergias e sorte ponderada com pity. 8 corações base.
    Movimento WASD/setas/TiaoPad. Resolução interna 3x (1920x1200).
    ========================================================= */
 
@@ -380,7 +384,7 @@ function createCrypt(meta){
   };
   const zoneOf = w => (WAVES[w - 1] && WAVES[w - 1].zone) || 'crypt';
 
-  /* ---------- melhorias (pool de 93: 24 comuns, 26 raras, 20 épicas, 14 lendárias, 7 míticas e 2 secretas) ---------- */
+  /* ---------- melhorias (pool de 103: 24 comuns, 26 raras, 25 épicas, 19 lendárias, 7 míticas e 2 secretas) ---------- */
   const BASE_HP = 8;
   const STORM_EVERY = 4, STORM_MULT = 1.5;
   const dashS = lv => 1.25 * Math.pow(0.75, lv);
@@ -398,24 +402,26 @@ function createCrypt(meta){
   /* canais de efeito: MUL multiplica entre melhorias; os demais somam por nivel */
   const MUL_STATS = { dmg:1, rate:1, speed:1, orbitDmg:1, orbitSpd:1, projSpd:1, projSize:1, range:1, score:1, luck:1 };
   const STAT_META = {
-    dmg:['Dano','%','Lâminas mais fortes'], rate:['Cadência','%','Atira mais rápido'], speed:['Velocidade','%','Movimento mais ágil'],
+    dmg:['Dano','%','Lâminas mais fortes'], rate:['Cadência','%','Ataques mais rápidos'], speed:['Velocidade','%','Movimento mais ágil'],
     hp:['Corações','','Mais fôlego na arena'], pierce:['Perfuração','','Atravessa a fileira'], count:['Projéteis','','Tiro em leque'],
     crit:['Crítico','%','Acerto crítico: dano extra'], critDmg:['Dano crítico','%','Críticos mais devastadores'],
     orbit:['Lâminas orbitais','','Giram ao redor e cortam'], orbitDmg:['Dano orbital','%','Órbita mais afiada'], orbitSpd:['Giro orbital','%','Órbita mais veloz'],
     boomPct:['Explosão dos abates','%','Abates explodem em área'], boomRad:['Raio da explosão','','Área maior'], boomBase:['Abate explosivo','','Abates explodem em área'],
     dashCd:['Recarga do dash','red','Dash mais frequente'], vampLv:['Cura por abates','vamp','Cura ao abater'], shieldMax:['Cargas de escudo','','Escudo rúnico'],
-    shieldCd:['Recarga do escudo','red','Escudo recarrega antes'], burn:['Queimadura','%','Tiros incendeiam'], burnDur:['Duração da queimadura','s','Fogo dura mais'],
-    frost:['Lentidão pelo gelo','%','Tiros resfriam'], freeze:['Chance de congelar','%','Pode congelar inimigos'], chain:['Raios em cadeia','','Relâmpagos em cadeia'],
-    chainPct:['Dano em cadeia','%','Dano do relâmpago'], ric:['Ricochetes','','Tiros quicam nas paredes'], back:['Tiros para trás','','Dispara para trás'],
+    shieldCd:['Recarga do escudo','red','Escudo recarrega antes'], burn:['Queimadura','%','Ataques incendeiam'], burnDur:['Duração da queimadura','s','Fogo dura mais'],
+    frost:['Lentidão pelo gelo','%','Ataques resfriam'], freeze:['Chance de congelar','%','Pode congelar inimigos'], chain:['Raios em cadeia','','Relâmpagos em cadeia'],
+    chainPct:['Dano em cadeia','%','Dano do relâmpago'], ric:['Ricochetes','','Projéteis quicam nas paredes'], back:['Tiros para trás','','Dispara para trás'],
     side:['Tiros laterais','','Dispara pelos lados'], projSpd:['Velocidade do tiro','%','Tiros mais velozes'], projSize:['Tamanho do tiro','%','Tiros maiores'],
-    range:['Alcance do tiro','%','Alcance maior'], auraR:['Raio da aura','px','Aura queima por perto'], auraDps:['Dano da aura','%','Aura mais forte'],
+    range:['Alcance','%','Alcance maior'], auraR:['Raio da aura','px','Aura queima por perto'], auraDps:['Dano da aura','%','Aura mais forte'],
     thorn:['Espinhos','%','Fere quem te toca'], nova:['Projéteis da nova','','Nova ao levar dano'], novaDmg:['Dano da nova','%','Nova mais forte'],
     dodge:['Esquiva','%','Chance de evitar dano'], ghost:['Invulnerabilidade','s','Fica invulnerável por mais tempo'],
     exec:['Dano em feridos','%','Fere melhor inimigos abaixo de 35%'], berserk:['Dano por coração perdido','%','Fúria quando está ferido'],
     alpha:['Dano no primeiro golpe','%','Golpe de abertura'], score:['Pontos','%','Mais pontos'], luck:['Sorte','%','Melhores raridades'],
     slowFoes:['Lentidão dos inimigos','red','Inimigos mais lentos'], dashDmg:['Dano do dash','%','Corta ao dar dash'], reborn:['Renascer','reborn','Volta à vida'],
     critBoomPct:['Explosão crítica','%','Críticos explodem'], critBoomRad:['Raio da explosão crítica','','Área da explosão crítica'],
-    pierceAll:['Perfuração total','tot','Tiros perfuram tudo']
+    pierceAll:['Perfuração total','tot','Tiros perfuram tudo'],
+    swordR:['Alcance da espada','px','Golpe gira mais longe'], swordDmg:['Dano da espada','%','Giro mais forte'], swordCd:['Recarga do giro','red','Gira mais vezes'],
+    clubR:['Alcance do bastão','px','Golpe alcança mais longe'], clubDmg:['Dano do bastão','%','Golpe mais forte'], clubCd:['Recarga do golpe','red','Golpe mais frequente']
   };
   const fmtN = n => (Math.round(n * 100) / 100).toString().replace('.', ',');
   const pctN = n => Math.round(n * 100);
@@ -465,7 +471,8 @@ function createCrypt(meta){
     auraR:'Aura', auraDps:'Dano aura', thorn:'Espinhos', nova:'Nova', novaDmg:'Dano nova', dodge:'Esquiva',
     ghost:'Invuln.', exec:'Feridos', berserk:'Fúria', alpha:'1º golpe', score:'Pontos', luck:'Sorte',
     slowFoes:'Lentidão', dashDmg:'Dano dash', reborn:'Renasce', critBoomPct:'Expl. crít.', critBoomRad:'Raio crít.',
-    pierceAll:'Perfura tudo'
+    pierceAll:'Perfura tudo', swordR:'Alcance espada', swordDmg:'Dano espada', swordCd:'Recarga giro',
+    clubR:'Alcance bastão', clubDmg:'Dano bastão', clubCd:'Recarga golpe'
   };
   function compactStat(k, v, lv){
     const lab = SHORT_LABEL[k] || (STAT_META[k] ? STAT_META[k][0] : k);
@@ -501,12 +508,18 @@ function createCrypt(meta){
   function U(id, name, max, tags, fx, note){
     return { id, name, max, tags: tags.split(','), fx, note: note || '', lines: fxLines(fx, note || '') };
   }
+  /* carta exclusiva de uma arma (w = gun/staff/dagger/sword/club): so aparece com ela equipada */
+  function WU(w, id, name, max, tags, fx, note){
+    const u = U(id, name, max, tags, fx, note);
+    u.w = w;
+    return u;
+  }
   function withRar(list, rarity){ for(const u of list) if(!u.rarity) u.rarity = rarity; return list; }
 
   /* ===== COMUNS (24 — uma carta por familia de efeito) ===== */
   const UP_COMMON = [
     U('dmg','FIO AFIADO',6,'dano,lamina',{dmg:0.25},'Lâminas mais fortes'),
-    U('rate','GATILHO RÁPIDO',4,'lamina,cadencia',{rate:0.16},'Atira mais rápido'),
+    U('rate','GATILHO RÁPIDO',4,'lamina,cadencia',{rate:0.16},'Ataques mais rápidos'),
     U('speed','BOTAS LEVES',4,'mobilidade',{speed:0.12},'Movimento mais ágil'),
     U('life','CORAÇÃO EXTRA',3,'vitalidade',{hp:1},'Mais fôlego na arena'),
     U('pierce','PONTA PERFURANTE',3,'lamina',{pierce:1},'Atravessa a fileira'),
@@ -527,11 +540,11 @@ function createCrypt(meta){
     U('alpha','GOLPE FURTIVO',3,'dano,lamina',{alpha:0.10},'Primeiro golpe forte'),
     U('exec','CARRASCO',3,'dano',{exec:0.10},'Fere quem está caindo'),
     U('berserk','ÓDIO CRESCENTE',3,'dano,vitalidade',{berserk:0.08},'Mais forte machucado'),
-    U('burn','TOCHA INCENDIÁRIA',4,'dano,fogo',{burn:8},'Tiros incendeiam'),
-    U('frost','ORVALHO GELADO',4,'arcano',{frost:5},'Tiros resfriam')
+    U('burn','TOCHA INCENDIÁRIA',4,'dano,fogo',{burn:8},'Ataques incendeiam'),
+    U('frost','ORVALHO GELADO',4,'arcano',{frost:5},'Ataques resfriam')
   ];
 
-  /* ===== RARAS (26 = 21 cartas + 5 cartas de troca de arma) ===== */
+  /* ===== RARAS (26 = 21 gerais + 5 exclusivas de arma) ===== */
   const UP_RARE = [
     U('multi','LÂMINA DUPLA',3,'lamina,dano',{count:1},'Tiro em leque'),
     U('r_precisao','MIRA DE PRECISÃO',2,'critico,dano',{crit:0.08,critDmg:0.15},'Mira e dano crítico'),
@@ -549,24 +562,20 @@ function createCrypt(meta){
     U('r_furia','FÚRIA DE BATALHA',2,'dano,cadencia',{dmg:0.10,rate:0.05},'Dano e cadência'),
     U('r_temperado','AÇO TEMPERADO',3,'dano,critico',{dmg:0.09,crit:0.03},'Liga resistente'),
     U('r_sangue','SANGUE FERVENTE',2,'dano,mobilidade',{dmg:0.08,speed:0.06},'Pressa e força'),
-    U('r_gatilho','GATILHO LEVE',2,'cadencia,mobilidade',{rate:0.08,speed:0.04},'Dispara sem esforço'),
+    U('r_gatilho','GATILHO LEVE',2,'cadencia,mobilidade',{rate:0.08,speed:0.04},'Ataques e passos mais leves'),
     U('r_cinetica','FÚRIA CINÉTICA',2,'cadencia,lamina',{rate:0.09,projSpd:0.08},'Tudo mais rápido'),
     U('r_silenciosos','PASSOS SILENCIOSOS',2,'mobilidade',{speed:0.07,dodge:2},'Anda sem ser notado'),
     U('r_selvagem','CORRIDA SELVAGEM',2,'mobilidade',{speed:0.08,dashCd:0.06},'Corrida e dash'),
     U('r_pelagem','PELAGEM GROSSA',2,'vitalidade,arcano',{hp:1,ghost:0.15},'Vida e defesa'),
-    { id:'w_cajado', name:'CAJADO ARCANO', rarity:'rara', max:1, tags:['arma','arcano'], weapon:'staff',
-      lines: () => ['Troca a arma para cajado', 'Projétil arcano médio'] },
-    { id:'w_adaga', name:'ADAGA RÁPIDA', rarity:'rara', max:1, tags:['arma','lamina'], weapon:'dagger',
-      lines: () => ['Troca a arma para adaga', 'Alcance curto, tiro rápido'] },
-    { id:'w_espada', name:'ESPADA ORBITAL', rarity:'rara', max:1, tags:['arma','lamina'], weapon:'sword',
-      lines: () => ['Troca a arma para espada', 'Corte orbital a cada 2s'] },
-    { id:'w_pistola', name:'PISTOLA DE VOLTA', rarity:'rara', max:1, tags:['arma','lamina'], weapon:'gun',
-      lines: () => ['Troca a arma para pistola', 'Tiro equilibrado'] },
-    { id:'w_bastao', name:'BASTÃO BRUTAL', rarity:'rara', max:1, tags:['arma','brutal'], weapon:'club',
-      lines: () => ['Troca a arma para bastão', 'Golpe em área poderoso'] }
+    WU('gun', 'gun_perfurante', 'MUNIÇÃO PERFURANTE', 2, 'arma,lamina', {pierce:2,projSpd:0.12}, 'Balas atravessam 2 inimigos e voam mais rápido'),
+    WU('staff', 'staff_cristal', 'CAJADO CRISTALINO', 2, 'arma,arcano,dano', {projSize:0.22,dmg:0.10}, 'Orbes maiores e mais fortes'),
+    WU('dagger', 'dagger_afiada', 'ADAGA AFIADA', 2, 'arma,lamina,critico', {crit:0.07,critDmg:0.2,projSpd:0.1}, 'Críticos mais frequentes e fortes'),
+    WU('sword', 'sword_fio', 'FIO LONGO', 3, 'arma,lamina', {swordR:14,dmg:0.08}, 'Espada maior e mais forte'),
+    WU('club', 'club_cravos', 'CRAVOS DE FERRO', 3, 'arma,brutal,dano', {clubDmg:0.25,crit:0.04}, 'Golpe do bastão mais forte')
   ];
 
-  /* ===== ÉPICAS (20 = 3 especiais + 17 novas) ===== */
+  /* ===== ÉPICAS (25 = 3 especiais + 17 gerais + 5 exclusivas de arma) ===== */
+
   const UP_EPIC = [
     { id:'boom', name:'COROA EXPLOSIVA', rarity:'epica', max:3, tags:['arcano','dano'], special:true,
       lines: lv => ['Abates explodem: ' + BOOM_PCT[lv] + '% → ' + BOOM_PCT[lv + 1] + '%', 'Raio da explosão: ' + BOOM_RAD[lv + 1]] },
@@ -590,10 +599,15 @@ function createCrypt(meta){
     U('e_zero','ZERO ABSOLUTO',2,'arcano',{frost:16,freeze:3},'Frio intenso e congelamento'),
     U('e_trovao','TROVÃO EM CADEIA',2,'dano,arcano',{chain:2,chainPct:45},'Raio salta entre inimigos'),
     U('e_saltos','SALTOS MÚLTIPLOS',2,'dano,lamina',{ric:2},'Dois ricochetes extras'),
-    U('e_saraivada','SARAIVADA',2,'dano,lamina',{count:1,rate:0.06},'Projétil extra e cadência')
+    U('e_saraivada','SARAIVADA',2,'dano,lamina',{count:1,rate:0.06},'Projétil extra e cadência'),
+    WU('gun', 'gun_metralha', 'METRALHADORA', 2, 'arma,lamina,dano', {count:1,rate:0.12,projSpd:0.08}, 'Projétil extra e rajada mais rápida'),
+    WU('staff', 'staff_gemeos', 'ORBES GÊMEOS', 2, 'arma,arcano', {count:1,projSize:0.18}, 'Um orbe extra por rajada'),
+    WU('dagger', 'dagger_danca', 'DANÇA DAS LÂMINAS', 2, 'arma,lamina', {count:2,rate:0.08}, 'Mais adagas por rajada'),
+    WU('sword', 'sword_moinho', 'MOINHO DE AÇO', 2, 'arma,lamina,dano', {swordDmg:0.3,swordCd:0.15,swordR:8}, 'Giro mais forte, rápido e amplo'),
+    WU('club', 'club_terremoto', 'TERREMOTO', 2, 'arma,brutal', {clubR:18,clubDmg:0.35,rate:0.12}, 'Golpe maior, mais forte e rápido')
   ];
 
-  /* ===== LENDÁRIAS (14) ===== */
+  /* ===== LENDÁRIAS (19 = 14 gerais + 5 exclusivas de arma) ===== */
   const UP_LEG = [
     { id:'phoenix', name:'PENAS DA FÊNIX', rarity:'lendaria', max:1, tags:['vitalidade','arcano'], special:true,
       lines: () => ['Renasce 1 vez com metade dos corações', 'Invulnerável por 2,5s'] },
@@ -610,7 +624,12 @@ function createCrypt(meta){
     U('l_alquimia','ALQUIMIA LETAL',1,'dano,arcano',{burn:40,frost:30,freeze:8,dmg:0.12},'Queima, resfria e congela'),
     U('l_abismo','FÚRIA DO ABISMO',1,'dano,vitalidade',{berserk:18,dmg:0.15,hp:1},'Fúria por coração perdido'),
     U('l_cacador','CAÇADOR DE GIGANTES',1,'dano,lamina',{exec:40,critDmg:0.4,alpha:25},'Devasta feridos e aberturas'),
-    U('l_segunda','SEGUNDA CHANCE',1,'vitalidade,arcano',{reborn:1,ghost:0.4,hp:1},'Renasce mais uma vez')
+    U('l_segunda','SEGUNDA CHANCE',1,'vitalidade,arcano',{reborn:1,ghost:0.4,hp:1},'Renasce mais uma vez'),
+    WU('gun', 'gun_chuva', 'CHUVA DE CHUMBO', 1, 'arma,lamina,dano', {count:2,pierce:3,rate:0.15,dmg:0.2}, 'Rajada enorme que perfura tudo'),
+    WU('staff', 'staff_estelar', 'CAJADO ESTELAR', 1, 'arma,arcano,dano', {count:2,projSize:0.35,dmg:0.3,burn:25}, 'Rajada de orbes gigantes em chamas'),
+    WU('dagger', 'dagger_sombra', 'LÂMINA DAS SOMBRAS', 1, 'arma,lamina,critico,dano', {count:2,rate:0.2,crit:0.15,critDmg:0.5,pierce:2}, 'Enxame de adagas que corta e perfura'),
+    WU('sword', 'sword_excalibur', 'ESPADA DO JUÍZO', 1, 'arma,lamina,dano,critico', {swordR:22,swordDmg:0.8,swordCd:0.25,crit:0.12,critDmg:0.4,dmg:0.2}, 'Giro devastador que corta em área'),
+    WU('club', 'club_tita', 'BASTÃO DO TITÃ', 1, 'arma,brutal,dano', {clubR:26,clubDmg:0.9,rate:0.2,crit:0.12,critDmg:0.4,dmg:0.2}, 'Golpe colossal que esmaga tudo por perto')
   ];
 
   /* ===== MÍTICAS (7) ===== */
@@ -639,6 +658,18 @@ function createCrypt(meta){
     withRar(UP_LEG, 'lendaria'), withRar(UP_MYTH, 'mitica'), withRar(UP_SECRET, 'secreta')
   );
   const upById = id => UPGRADES.find(x => x.id === id);
+  /* cartas voltadas a projéteis/tiros: não aparecem para armas corpo a corpo (espada/bastão) */
+  const PROJ_ONLY = ['multi','pierce','projspd','projsize','r_traseiro','r_laterais','r_ricochete','r_cinetica',
+    'e_gigantes','e_saltos','e_saraivada','l_chuva_aco','storm','m_guerra','singularidade'];
+  for(const u of UPGRADES) if(PROJ_ONLY.indexOf(u.id) >= 0) u.projOnly = true;
+  /* cartas que só servem se você já tiver o efeito (nada de melhoria inútil) */
+  const NEED = {
+    orbitdmg: g => (g.orbit || 0) > 0,
+    orbitSpd: g => (g.orbit || 0) > 0,
+    shieldcd: g => (g.shieldMax || 0) > 0,
+    critd: g => (g.crit || 0) > 0,
+    e_crit_boom: g => (g.crit || 0) > 0
+  };
 
   /* cartas de tesouro: só entram se o pool acabar (evita oferta morta) */
   const FALLBACKS = [
@@ -652,12 +683,13 @@ function createCrypt(meta){
 
   /* ---------- classes jogaveis e armas ---------- */
   const WEAPONS = {
-    gun:    { name:'PISTOLA', cad:1.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.0,  col:'#ffe08a' },
-    staff:  { name:'CAJADO',  cad:1.3, range:1.15, size:1.6, spd:0.95, dmg:1.35, col:'#b07bff' },
-    dagger: { name:'ADAGA',   cad:0.6, range:0.62, size:0.8, spd:1.15, dmg:0.8,  col:'#9be7ff' },
-    sword:  { name:'ESPADA',  cad:1.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.0,  col:'#ffe9a8' },
-    club:   { name:'BASTÃO',  cad:2.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.7,  col:'#d9b27c' }
+    gun:    { name:'PISTOLA', cad:1.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.0,  col:'#ffe08a', note:'Tiro equilibrado' },
+    staff:  { name:'CAJADO',  cad:1.3, range:1.15, size:1.6, spd:0.95, dmg:1.35, col:'#b07bff', note:'Orbe arcano grande' },
+    dagger: { name:'ADAGA',   cad:0.6, range:0.62, size:0.8, spd:1.15, dmg:0.8,  col:'#9be7ff', note:'Tiro rápido e curto' },
+    sword:  { name:'ESPADA',  cad:1.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.0,  col:'#ffe9a8', note:'Espada gigante que gira em volta' },
+    club:   { name:'BASTÃO',  cad:2.0, range:1.0,  size:1.0, spd:1.0,  dmg:1.7,  col:'#d9b27c', note:'Golpe em área lento e forte' }
   };
+  const WEAPON_ORDER = ['gun', 'staff', 'dagger', 'sword', 'club'];
   const CLASSES = {
     normal:    { name:'SOBREVIVENTE', icon:'gun',    hpM:1,    dmgM:1,   speedM:1,    weapon:'gun',
                  desc:['Pistola equilibrada','Dano e cadência médios'] },
@@ -666,18 +698,21 @@ function createCrypt(meta){
     assassino: { name:'ASSASSINO',    icon:'dagger', hpM:0.85, dmgM:0.8, speedM:1.2,  weapon:'dagger',
                  desc:['Adagas velozes','Alcance curto,','tiro rápido'] },
     guerreiro: { name:'GUERREIRO',    icon:'sword',  hpM:1.3,  dmgM:1.0, speedM:0.95, weapon:'sword',
-                 desc:['Espada orbital','Corta em volta','a cada 2s'] },
+                 desc:['Espada gigante na mão','Gira em volta','quando há inimigos'] },
     ogro:      { name:'OGRO',         icon:'club',   hpM:2,    dmgM:1.5, speedM:0.25, weapon:'club',
                  desc:['Bastão esmagador','Golpe em área lento','¼ da velocidade'] }
   };
   const CLASS_ORDER = ['normal', 'mago', 'assassino', 'guerreiro', 'ogro'];
-  const CLS_W = 112, CLS_GAP = 10, CLS_H = 200, CLS_Y = 104;
+  const CLS_W = 112, CLS_GAP = 10, CLS_H = 148, CLS_Y = 64;
   const CLS_X0 = (W - (CLASS_ORDER.length * CLS_W + (CLASS_ORDER.length - 1) * CLS_GAP)) / 2;
+  const WPN_Y = 232, WPN_H = 46;
+  const PLAY_BTN = { x: W / 2 - 115, y: 318, w: 230, h: 32 };
 
   /* ---------- icones procedurais (substituem os emojis) ---------- */
   function iconKind(up){
     const id = (up && up.id || '').toLowerCase();
     const tags = ((up && up.tags) || []).join(',');
+    if(up && up.w) return up.w;
     if(up && up.weapon) return up.weapon;
     if(id === 'singularidade') return 'void';
     if(id === 'eternidade') return 'heart';
@@ -914,6 +949,33 @@ function createCrypt(meta){
     ctx.restore();
   }
 
+  /* espada grande empunhada / girando: desenhada ao longo do eixo +x (cabo na origem, ponta em len) */
+  function drawHeldSword(len, glow){
+    const tip = Math.max(30, len);
+    const b0 = 12.6;
+    if(glow > 1){
+      ctx.save(); ctx.globalAlpha = 0.22; ctx.fillStyle = '#ffe9a8';
+      ctx.beginPath(); ctx.ellipse(tip * 0.62, 0, tip * 0.42, 8, 0, 0, TAU); ctx.fill(); ctx.restore();
+    }
+    // cabo + pomo
+    ctx.fillStyle = '#8a5a2b'; rr(-8, -2.2, 17, 4.4, 1.8); ctx.fill();
+    ctx.fillStyle = '#ffd166'; dot(-8.5, 0, 2.4);
+    // guarda
+    ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#7a5a12'; ctx.lineWidth = 1;
+    rr(8.6, -8.5, 4.4, 17, 2); ctx.fill(); ctx.stroke();
+    // lamina larga com ponta
+    ctx.fillStyle = '#eef2ff'; ctx.strokeStyle = '#343a58'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(b0, -5.2); ctx.lineTo(tip - 10, -5.2); ctx.lineTo(tip, 0); ctx.lineTo(tip - 10, 5.2); ctx.lineTo(b0, 5.2); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // fio central
+    ctx.fillStyle = 'rgba(255,255,255,.82)';
+    ctx.beginPath();
+    ctx.moveTo(b0, -1.6); ctx.lineTo(tip - 9, -1.6); ctx.lineTo(tip - 2.5, 0); ctx.lineTo(tip - 9, 1.6); ctx.lineTo(b0, 1.6); ctx.closePath(); ctx.fill();
+    // runa dourada
+    ctx.fillStyle = '#ffd166'; dot((b0 + tip - 10) / 2, 0, 1.6);
+  }
+
   /* layout do cartão de melhoria (também usado no hit-test de clique) */
   const RY0 = 82, RH = 252, RW = 176, RGAP = 12, RX0 = (W - (3 * RW + 2 * RGAP)) / 2;
 
@@ -922,14 +984,16 @@ function createCrypt(meta){
     unit: 'PONTOS', hudUnit: o.hudUnit || 'pts', ownHud: true,
     resScale: 3,
     desc: o.desc,
-    ctrl: '<span class="key">WASD</span>/<span class="key">setas</span> mover · tiro automático · <span class="key">Espaço</span>/<span class="key">Shift</span> dash · <span class="key">1</span>-<span class="key">5</span> ou <span class="key">clique</span> escolher classe e melhorias',
+    ctrl: '<span class="key">WASD</span>/<span class="key">setas</span> mover · ataque automático · <span class="key">Espaço</span>/<span class="key">Shift</span> dash · lobby: <span class="key">←</span><span class="key">→</span> classe, <span class="key">1</span>-<span class="key">5</span> arma, <span class="key">Enter</span> jogar · melhorias: <span class="key">1</span>-<span class="key">3</span> ou <span class="key">clique</span>',
     overTitle: o.over,
 
     init(){
       this.running = true; this.over = false; this.score = 0; this.t = 0;
       this.state = 'class';
       this.classId = 'normal'; this.cls = CLASSES.normal; this.classSel = 0; this.weaponOverride = null;
-      this.aimA = 0; this.swordT = 0; this.swordA = 0; this.swordFlash = 0; this.clubFlash = 0;
+      this.lobbyWeapon = CLASSES.normal.weapon; this.hovClass = -1; this.hovWeapon = -1; this.hovPlay = false;
+      this.aimA = 0; this.swordCd = 0.25; this.swordSpin = 0; this.swordSpinA = 0; this.swordSpinDur = 0.36; this.swordSpinId = 0;
+      this.swordFlash = 0; this.clubFlash = 0;
       this.p = { x: W / 2, y: (AY0 + AY1) / 2 + 12, vx: 0, vy: 0, face: 1 };
       this.inX = 0; this.inY = 0; this.moving = false; this.held = {};
       this.maxHp = BASE_HP; this.hp = BASE_HP; this.invuln = 1.6;
@@ -1176,6 +1240,13 @@ function createCrypt(meta){
       this.projSpdM = (1 + (fx.projSpd || 0)) * Wp.spd;
       this.projSizeM = (1 + (fx.projSize || 0)) * Wp.size;
       this.rangeM = (1 + (fx.range || 0)) * Wp.range;
+      // espada (giro) e bastão (golpe em área): alcance em px, dano e recarga
+      this.swordR = (92 + (fx.swordR || 0)) * (this.rangeM || 1);
+      this.swordDmgM = 1 + (fx.swordDmg || 0);
+      this.swordCdM = Math.max(0.35, 1 - (fx.swordCd || 0));
+      this.clubR = (78 + (fx.clubR || 0)) * (this.rangeM || 1);
+      this.clubDmgM = 1 + (fx.clubDmg || 0);
+      this.clubCdM = Math.max(0.35, 1 - (fx.clubCd || 0));
       this.scoreM = 1 + (fx.score || 0);
       this.luck = fx.luck || 0;
       this.critBoomPct = fx.critBoomPct || 0;
@@ -1211,7 +1282,8 @@ function createCrypt(meta){
           lines = cl;
         }
       }
-      return { id: up.id, up, name: up.name, rarity: up.rarity, tags: up.tags, max: up.max, lv, syn, lines, maxed: false };
+      const tags = up.w ? [WEAPONS[up.w].name.toLowerCase()].concat(up.tags.filter(t => t !== 'arma')) : up.tags;
+      return { id: up.id, up, name: up.name, rarity: up.rarity, tags, max: up.max, lv, syn, lines, maxed: false };
     },
 
     /* sorteia 3 cartas distintas: pesos por raridade + onda + pity + sinergia ×2
@@ -1219,7 +1291,15 @@ function createCrypt(meta){
     rollOffers(n){
       const wave = this.wave;
       const curW = this.weaponOverride || (this.cls || CLASSES.normal).weapon;
-      const pool = UPGRADES.filter(u => (this.lv[u.id] || 0) < u.max && (u.rarity !== 'secreta' || wave >= 8) && !(u.weapon && u.weapon === curW));
+      const melee = curW === 'sword' || curW === 'club';
+      const pool = UPGRADES.filter(u => {
+        if((this.lv[u.id] || 0) >= u.max) return false;
+        if(u.rarity === 'secreta' && wave < 8) return false;
+        if(u.w && u.w !== curW) return false;                     // exclusiva de outra arma
+        if(melee && u.projOnly) return false;                     // carta de tiro com espada/bastão
+        if(NEED[u.id] && !NEED[u.id](this)) return false;         // exige algo que você já tem
+        return true;
+      });
       const out = [];
       const used = new Set();
       let anyRarePlus = false, anyHi = false;
@@ -1291,12 +1371,10 @@ function createCrypt(meta){
         if(!this.taken.includes(up.id)) this.taken.push(up.id);
         for(const tg of up.tags) this.tagCount[tg] = (this.tagCount[tg] || 0) + 1;
         const prevMax = this.maxHp, prevShieldMax = this.shieldMax;
-        if(up.weapon) this.weaponOverride = up.weapon;
         this.recalcStats();
         if(this.maxHp > prevMax) this.hp = Math.min(this.maxHp, this.hp + (this.maxHp - prevMax));
         if(this.shieldMax > prevShieldMax){ this.shield = this.shieldMax; this.shieldT = 0; }
         if(up.id === 'dash') this.dashCd = Math.min(this.dashCd, this.dashCdMax);
-        if(up.weapon){ this.swordT = 0.3; this.swordFlash = 0; this.clubFlash = 0; this.fireCd = 0.2; }
       }
       this.score += 25; hudUpdate();
       this.picked = { id: up.id, name: up.name, rarity: up.rarity };
@@ -1445,42 +1523,36 @@ function createCrypt(meta){
         }
       }
 
-      // ----- arma automatica: tiro no inimigo mais proximo, espada orbital ou bastao -----
+      // ----- arma automatica: tiro, espada gigante na mao (giro em volta) ou bastao -----
       const tgt = this.nearestEnemy();
+      if(this.swordFlash > 0) this.swordFlash -= dt;
       if(this.clubFlash > 0) this.clubFlash -= dt;
+      if(this.swordCd > 0) this.swordCd -= dt;
+      if(this.swordSpin <= 0){
+        // mira suave no inimigo mais proximo; sem inimigos aponta para onde anda
+        const ta = tgt ? Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x)
+          : (Math.hypot(p.vx, p.vy) > 14 ? Math.atan2(p.vy, p.vx) : (p.face < 0 ? Math.PI : 0));
+        let da = ta - this.aimA; da = Math.atan2(Math.sin(da), Math.cos(da));
+        const turn = (tgt ? 18 : 10) * dt;
+        this.aimA += clamp(da, -turn, turn);
+      }
       if(this.weapon === 'sword'){
-        this.swordA += dt * 2.4;
-        if(tgt) this.aimA = Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x);
-        // lamina orbital: corta quem encosta
-        const orbR = 58;
-        const sx = p.x + Math.cos(this.swordA) * orbR, sy = p.y - 2 + Math.sin(this.swordA) * orbR;
-        for(const e of this.enemies){
-          if(e.dead || e.spawnT > 0 || e.orbCd > 0) continue;
-          if(Math.hypot(e.x - sx, e.y - sy) < e.r + 12){
-            e.orbCd = 0.5;
-            this.damageEnemy(e, this.dmg * 0.7, { x: sx, y: sy, kb: 0.35, crit: Math.random() < this.crit });
-            this.burst(sx, sy, '#ffe9a8', 3, 70);
-          }
+        if(this.swordSpin > 0){
+          this.updateSwordSpin(dt);
+        } else if(tgt && this.swordCd <= 0){
+          const dist = Math.hypot(tgt.x - p.x, tgt.y - (p.y - 2)) - tgt.r;
+          if(dist <= this.swordR) this.startSwordSpin(tgt);
         }
-        // golpe em area a cada 2s
-        this.swordT -= dt;
-        if(tgt && this.swordT <= 0){
-          this.swordT = 2.0;
-          this.swordSwing();
-        }
-        if(this.swordFlash > 0) this.swordFlash -= dt;
       } else if(this.weapon === 'club'){
-        if(tgt) this.aimA = Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x);
         if(tgt && this.fireCd <= 0){
           this.clubSwing(tgt);
-          this.fireCd = this.fireInt;
+          this.fireCd = Math.max(0.25, this.fireInt * (this.clubCdM || 1));
         }
       } else if(tgt && this.fireCd <= 0){
         this.fire(tgt);
         this.fireCd = this.fireInt;
       }
 
-      // ----- spawn da onda (chefes invocam os proprios lacaios) -----
       if(!this.waveIsBoss && this.toSpawn > 0){
         this.spawnT -= dt;
         const cap = this.cfg.maxAlive;
@@ -1629,40 +1701,76 @@ function createCrypt(meta){
       this.burst(p.x + Math.cos(base) * 16, p.y - 2 + Math.sin(base) * 16, Wp.col, 2, 55, { angle: base, spread: 0.5 });
     },
 
-    swordSwing(){
+    /* espada: fica na mao; com inimigo no alcance, gira em volta do personagem */
+    startSwordSpin(tgt){
       const p = this.p;
-      const R = 96;
+      const base = tgt ? Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x) : (this.aimA || 0);
+      this.aimA = base;
+      this.swordSpinDur = 0.36;
+      this.swordSpin = this.swordSpinDur;
+      this.swordSpinA = base - 1.15;
+      this.swordSpinId = (this.swordSpinId || 0) + 1;
+      this.swordCd = Math.max(0.45, this.fireInt * 1.9 * (this.swordCdM || 1));
+      this.burst(p.x + Math.cos(base) * 14, p.y - 2 + Math.sin(base) * 14, '#ffe9a8', 4, 90, { angle: base, spread: 0.9 });
+      this.shake = Math.max(this.shake, 0.05);
+    },
+
+    updateSwordSpin(dt){
+      const p = this.p;
+      const R = this.swordR;
+      const dur = this.swordSpinDur || 0.36;
+      const sweep = (TAU / dur) * dt;
+      const a0 = this.swordSpinA;
+      const a1 = a0 + sweep;
+      this.swordSpinA = a1;
+      this.swordSpin -= dt;
+      const mid = a0 + sweep * 0.5;
+      const tol = sweep * 0.5 + 0.2;
+      // lamina varre a area: cada inimigo no alcance leva um corte quando a espada passa
       for(const e of this.enemies.slice()){
         if(e.dead || e.spawnT > 0) continue;
-        if(Math.hypot(e.x - p.x, e.y - p.y) < R + e.r){
-          this.damageEnemy(e, this.dmg * 3.0, { x: p.x, y: p.y, kb: 0.9, crit: Math.random() < this.crit });
-        }
+        if(Math.hypot(e.x - p.x, e.y - (p.y - 2)) > R + e.r) continue;
+        if(e.swordSpinId === this.swordSpinId) continue;
+        const ea = Math.atan2(e.y - (p.y - 2), e.x - p.x);
+        const da = Math.atan2(Math.sin(ea - mid), Math.cos(ea - mid));
+        if(Math.abs(da) > tol) continue;
+        e.swordSpinId = this.swordSpinId;
+        const dmg = this.shotBase(e) * 2.0 * (this.swordDmgM || 1);
+        const crit = Math.random() < this.crit;
+        this.damageEnemy(e, dmg * (crit ? this.critMult : 1), { x: p.x, y: p.y, kb: 0.85, crit });
+        if(this.chain > 0) this.chainFrom(e, dmg);
+        this.burst(e.x, e.y, '#fff7c2', 5, 120);
       }
-      // a espada tambem rebate projeteis inimigos proximos
+      // o giro tambem rebate projeteis inimigos proximos
       for(let i = this.ebullets.length - 1; i >= 0; i--){
         const b = this.ebullets[i];
-        if(Math.hypot(b.x - p.x, b.y - p.y) < R){
-          this.burst(b.x, b.y, '#ffe9a8', 3, 60);
+        if(Math.hypot(b.x - p.x, b.y - (p.y - 2)) < R){
+          this.burst(b.x, b.y, '#ffe9a8', 3, 70);
           this.ebullets.splice(i, 1);
         }
       }
-      this.swordFlash = 0.34;
-      this.ring(p.x, p.y - 2, R, '#ffe9a8', 0.34);
-      this.ring(p.x, p.y - 2, R * 0.55, '#fff7c2', 0.24);
-      this.burst(p.x, p.y - 2, '#ffe9a8', 10, 170);
-      this.shake = Math.max(this.shake, 0.1);
+      if(this.swordSpin <= 0){
+        this.swordSpin = 0;
+        this.swordFlash = 0.34;
+        this.ring(p.x, p.y - 2, R, '#ffe9a8', 0.3);
+        this.ring(p.x, p.y - 2, R * 0.6, '#fff7c2', 0.22);
+        this.burst(p.x, p.y - 2, '#ffe9a8', 10, 160);
+        this.shake = Math.max(this.shake, 0.12);
+      }
     },
 
     clubSwing(tgt){
       const p = this.p;
       const base = Math.atan2(tgt.y - (p.y - 2), tgt.x - p.x);
       this.aimA = base;
-      const R = 78;
-      const bdmg = this.shotBase(tgt);
+      const R = this.clubR;
+      const bdmg = this.shotBase(tgt) * 2.0 * (this.clubDmgM || 1);
       for(const e of this.enemies.slice()){
         if(e.dead || e.spawnT > 0) continue;
         if(Math.hypot(e.x - p.x, e.y - (p.y - 2)) < R + e.r){
-          this.damageEnemy(e, bdmg * 2.0, { x: p.x, y: p.y, kb: 1.15, crit: Math.random() < this.crit });
+          const crit = Math.random() < this.crit;
+          this.damageEnemy(e, bdmg * (crit ? this.critMult : 1), { x: p.x, y: p.y, kb: 1.15, crit });
+          if(this.chain > 0) this.chainFrom(e, bdmg);
         }
       }
       // o bastao tambem rebate projeteis inimigos proximos
@@ -3295,39 +3403,55 @@ function createCrypt(meta){
       const wp = this.weapon || 'gun';
       ctx.save();
       if(wp === 'sword'){
-        const orbR = 58;
-        const a = this.swordA;
-        const sx = p.x + Math.cos(a) * orbR, sy = p.y - 2 + Math.sin(a) * orbR;
-        ctx.strokeStyle = 'rgba(255,233,168,.18)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(p.x, p.y - 2, orbR, a - 1.1, a); ctx.stroke();
-        ctx.translate(sx, sy); ctx.rotate(a + Math.PI / 2);
-        ctx.fillStyle = 'rgba(255,233,168,.28)';
-        ctx.beginPath(); ctx.ellipse(0, -6, 6, 22, 0, 0, TAU); ctx.fill();
-        ctx.fillStyle = '#f4f7ff'; ctx.strokeStyle = '#4a3208'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(5.2, -18); ctx.lineTo(4, 4); ctx.lineTo(-4, 4); ctx.lineTo(-5.2, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,.7)';
-        ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(1.6, -18); ctx.lineTo(1.4, 4); ctx.lineTo(-1.4, 4); ctx.lineTo(-1.6, -18); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#ffd166'; rr(-9, 4, 18, 4, 1.6); ctx.fill();
-        ctx.fillStyle = '#8a5a2b'; rr(-2.2, 8, 4.4, 8, 1.4); ctx.fill();
-        ctx.fillStyle = '#ffd166'; dot(0, 17, 2.2);
-        ctx.restore();
+        const R = this.swordR || 92;
+        const WL = Math.max(48, R - 30);
+        if(this.swordSpin > 0){
+          // giro em volta do personagem: rastro + lamina varrendo
+          const a = this.swordSpinA;
+          const orbR = Math.max(14, R - WL);
+          const k = clamp(1 - this.swordSpin / (this.swordSpinDur || 0.36), 0, 1);
+          const trail = 1.4 + k * 1.1;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = 0.20; ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = WL * 0.5;
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, orbR + WL * 0.55, a - trail, a); ctx.stroke();
+          ctx.globalAlpha = 0.45; ctx.strokeStyle = '#fff7c2'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, R - 3, a - trail * 0.9, a); ctx.stroke();
+          ctx.restore();
+          ctx.save();
+          ctx.translate(p.x + Math.cos(a) * orbR, p.y - 2 + Math.sin(a) * orbR);
+          ctx.rotate(a);
+          drawHeldSword(WL, 1.2);
+          ctx.restore();
+        } else {
+          // espada grande na mao, apontando para o inimigo mais proximo (ou para onde anda)
+          const a = this.aimA || 0;
+          ctx.save();
+          ctx.translate(p.x + Math.cos(a) * 8, p.y - 2 + Math.sin(a) * 8);
+          ctx.rotate(a);
+          drawHeldSword(WL, 1);
+          ctx.restore();
+        }
         if(this.swordFlash > 0){
           const k = clamp(this.swordFlash / 0.34, 0, 1);
           ctx.save();
           ctx.globalAlpha = k * 0.85;
           ctx.strokeStyle = '#fff7c2'; ctx.lineWidth = 5 * k + 1;
-          ctx.beginPath(); ctx.arc(p.x, p.y - 2, 96 * (1.06 - 0.2 * k), 0, TAU); ctx.stroke();
-          ctx.globalAlpha = k * 0.32;
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, R * (1.05 - 0.08 * k), 0, TAU); ctx.stroke();
+          ctx.globalAlpha = k * 0.22;
           ctx.fillStyle = '#ffe9a8';
-          ctx.beginPath(); ctx.arc(p.x, p.y - 2, 96, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, R, 0, TAU); ctx.fill();
           ctx.restore();
         }
+        ctx.restore();
       } else if(wp === 'club'){
         const a = this.aimA || 0;
         const k = this.clubFlash > 0 ? clamp(this.clubFlash / 0.32, 0, 1) : 0;
         const sw = k > 0 ? (-1.0 + (1 - k) * 1.9) : 0;
+        const reachK = clamp((this.clubR || 78) / 78, 1, 1.6);
         ctx.translate(p.x + Math.cos(a) * 8, p.y - 2 + Math.sin(a) * 8);
         ctx.rotate(a + sw);
+        ctx.scale(reachK, Math.min(1.18, Math.sqrt(reachK)));
         // cabo
         ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(15, 0); ctx.stroke();
@@ -3342,13 +3466,14 @@ function createCrypt(meta){
         }
         ctx.restore();
         if(k > 0){
+          const R = this.clubR || 78;
           ctx.save();
           ctx.globalAlpha = k * 0.8;
           ctx.strokeStyle = '#f0d2a0'; ctx.lineWidth = 4.5 * k + 1;
-          ctx.beginPath(); ctx.arc(p.x, p.y - 2, 78 * (1.05 - 0.16 * k), 0, TAU); ctx.stroke();
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, R * (1.05 - 0.16 * k), 0, TAU); ctx.stroke();
           ctx.globalAlpha = k * 0.22;
           ctx.fillStyle = '#d9b27c';
-          ctx.beginPath(); ctx.arc(p.x, p.y - 2, 78, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y - 2, R, 0, TAU); ctx.fill();
           ctx.restore();
         }
       } else {
@@ -5355,73 +5480,147 @@ function createCrypt(meta){
     },
 
     drawClassMenu(){
-      ctx.fillStyle = 'rgba(7,3,16,.84)';
+      const time = this.t || 0;
+      // fundo
+      ctx.fillStyle = '#08040f';
       ctx.fillRect(0, 0, W, H);
-      const g = ctx.createRadialGradient(W / 2, 190, 40, W / 2, 190, 380);
-      g.addColorStop(0, 'rgba(120,70,220,.30)');
-      g.addColorStop(0.6, 'rgba(60,30,120,.10)');
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const bgGlow = ctx.createRadialGradient(W / 2, 150, 30, W / 2, 190, 420);
+      bgGlow.addColorStop(0, 'rgba(120,70,220,.34)');
+      bgGlow.addColorStop(0.55, 'rgba(60,30,120,.14)');
+      bgGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = bgGlow; ctx.fillRect(0, 0, W, H);
+      // brasas subindo ao fundo
+      for(let i = 0; i < 26; i++){
+        const px = (i * 97 + 31) % W;
+        const sp = 12 + (i % 5) * 5;
+        const py = H - ((time * sp + i * 53) % (H + 40)) + 10;
+        const a = 0.10 + 0.10 * Math.sin(time * 2 + i);
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(255,209,102,' + a.toFixed(3) + ')' : 'rgba(176,123,255,' + a.toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(px, py, 1.2 + (i % 3) * 0.5, 0, TAU); ctx.fill();
+      }
       ctx.textAlign = 'center';
-      ctx.font = 'bold 24px ' + FONT;
-      ctx.fillStyle = 'rgba(0,0,0,.7)';
-      ctx.fillText('ESCOLHA SUA CLASSE', W / 2 + 2, 55);
-      const tg = ctx.createLinearGradient(0, 30, 0, 56);
+      // titulo
+      ctx.font = 'bold 9px ' + FONT; ctx.fillStyle = '#a79bd0';
+      ctx.fillText('CRIPTA DO TIÃO  ·  LOBBY', W / 2, 17);
+      ctx.font = 'bold 22px ' + FONT;
+      ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillText('ESCOLHA CLASSE E ARMA', W / 2 + 2, 40);
+      const tg = ctx.createLinearGradient(0, 20, 0, 44);
       tg.addColorStop(0, '#fff2b8'); tg.addColorStop(1, '#ffb347');
-      ctx.fillStyle = tg;
-      ctx.fillText('ESCOLHA SUA CLASSE', W / 2, 53);
-      ctx.font = 'bold 10px ' + FONT;
-      ctx.fillStyle = '#d8c8ff';
-      ctx.fillText('Cada classe tem uma arma e atributos próprios · sobreviva às 100 ondas e aos 20 chefes', W / 2, 77);
-      const accents = ['#b3c0d6', '#b07bff', '#7fe7ff', '#ffd166', '#ff8a4d'];
+      ctx.fillStyle = tg; ctx.fillText('ESCOLHA CLASSE E ARMA', W / 2, 38);
+      ctx.font = 'bold 8.5px ' + FONT; ctx.fillStyle = '#d8c8ff';
+      ctx.fillText('A arma só pode ser trocada aqui no lobby · cada arma tem melhorias exclusivas', W / 2, 52);
+      // cartas de classe
+      const accents = ['#8fb4ff', '#b07bff', '#7fe7ff', '#ffd166', '#ff8a4d'];
       for(let i = 0; i < CLASS_ORDER.length; i++){
         const id = CLASS_ORDER[i], C = CLASSES[id];
         const x = CLS_X0 + i * (CLS_W + CLS_GAP);
         const focus = i === this.classSel;
-        const y = CLS_Y - (focus ? 6 : 0);
+        const hover = i === this.hovClass && !focus;
+        const y = CLS_Y - (focus ? 4 : 0);
         const accent = accents[i] || '#b3c0d6';
         ctx.save();
-        if(focus){ ctx.shadowColor = accent; ctx.shadowBlur = 18; }
+        if(focus){ ctx.shadowColor = accent; ctx.shadowBlur = 16 + 4 * Math.sin(time * 3.2 + i); }
         rr(x, y, CLS_W, CLS_H, 12);
         const bg = ctx.createLinearGradient(0, y, 0, y + CLS_H);
-        bg.addColorStop(0, focus ? '#2a1d4d' : '#1c1636'); bg.addColorStop(1, '#0d0a1c');
+        bg.addColorStop(0, focus ? '#2d2054' : (hover ? '#241b46' : '#1a1433'));
+        bg.addColorStop(1, '#0b0818');
         ctx.fillStyle = bg; ctx.fill();
         ctx.restore();
         rr(x + 1.5, y + 1.5, CLS_W - 3, CLS_H - 3, 11);
-        ctx.strokeStyle = accent; ctx.globalAlpha = focus ? 1 : 0.45; ctx.lineWidth = focus ? 2.6 : 1.4; ctx.stroke();
+        ctx.strokeStyle = accent; ctx.globalAlpha = focus ? 1 : (hover ? 0.85 : 0.4); ctx.lineWidth = focus ? 2.6 : 1.3; ctx.stroke();
         ctx.globalAlpha = 1;
-        ctx.save();
-        rr(x, y, CLS_W, CLS_H, 12); ctx.clip();
-        const band = ctx.createLinearGradient(0, y, 0, y + 30);
+        ctx.save(); rr(x, y, CLS_W, CLS_H, 12); ctx.clip();
+        const band = ctx.createLinearGradient(0, y, 0, y + 34);
         band.addColorStop(0, accent); band.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.globalAlpha = 0.22; ctx.fillStyle = band; ctx.fillRect(x, y, CLS_W, 30);
+        ctx.globalAlpha = focus ? 0.3 : 0.16; ctx.fillStyle = band; ctx.fillRect(x, y, CLS_W, 34);
         ctx.restore();
         const cx = x + CLS_W / 2;
-        ctx.textAlign = 'left';
-        ctx.fillStyle = accent; ctx.font = 'bold 9px ' + FONT;
-        ctx.fillText(String(i + 1), x + 8, y + 15);
+        if(focus){
+          ctx.save(); ctx.globalAlpha = 0.32 + 0.12 * Math.sin(time * 4 + i);
+          ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(cx, y + 29, 18, 0, TAU); ctx.fill(); ctx.restore();
+        }
+        drawUpIcon(C.icon, cx, y + 29, 15);
         ctx.textAlign = 'center';
-        drawUpIcon(C.icon, cx, y + 52, 20);
         ctx.font = 'bold 12px ' + FONT; ctx.fillStyle = '#ffffff';
-        ctx.fillText(C.name, cx, y + 92);
-        const wname = id === 'guerreiro' ? 'ESPADA ORBITAL' : WEAPONS[C.weapon].name;
-        ctx.font = 'bold 8.5px ' + FONT; ctx.fillStyle = accent;
-        ctx.fillText('ARMA: ' + wname, cx, y + 107);
+        ctx.fillText(C.name, cx, y + 55);
+        ctx.font = 'bold 7.5px ' + FONT; ctx.fillStyle = accent;
+        ctx.fillText('ARMA PADRÃO: ' + WEAPONS[C.weapon].name, cx, y + 67);
         ctx.font = '7.5px ' + FONT; ctx.fillStyle = '#cfc4ea';
-        for(let k = 0; k < C.desc.length; k++) ctx.fillText(C.desc[k], cx, y + 121 + k * 10.5);
+        for(let k = 0; k < C.desc.length; k++) ctx.fillText(C.desc[k], cx, y + 81 + k * 9.6);
         const hpBase = Math.max(1, Math.round(BASE_HP * C.hpM));
         ctx.font = 'bold 8px ' + FONT; ctx.fillStyle = '#ffe9a8';
-        ctx.fillText('HP ' + hpBase + ' · DANO ×' + fmtN(C.dmgM), cx, y + 159);
+        ctx.fillText('HP ' + hpBase + ' · DANO ×' + fmtN(C.dmgM), cx, y + 116);
         ctx.font = '7.5px ' + FONT; ctx.fillStyle = '#e8dcff';
-        ctx.fillText('VELOCIDADE ×' + fmtN(C.speedM), cx, y + 170);
-        ctx.font = '7.5px ' + FONT; ctx.fillStyle = '#9a8fc0';
-        ctx.fillText(focus ? '▶ SELECIONADA ◀' : 'clique ou tecla ' + (i + 1), cx, y + 188);
+        ctx.fillText('VELOCIDADE ×' + fmtN(C.speedM), cx, y + 127);
+        ctx.font = 'bold 7px ' + FONT;
+        ctx.fillStyle = focus ? accent : '#9a8fc0';
+        ctx.fillText(focus ? '▶ SELECIONADA ◀' : (hover ? 'clique para escolher' : 'clique ou ← →'), cx, y + 141);
       }
+      // faixa de armas
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 9px ' + FONT; ctx.fillStyle = '#ffe9a8';
+      ctx.fillText('ARMA INICIAL', CLS_X0, 227);
+      ctx.textAlign = 'right';
+      ctx.font = '8px ' + FONT; ctx.fillStyle = '#a79bd0';
+      ctx.fillText('troque a arma só aqui no lobby', W - CLS_X0, 227);
+      for(let i = 0; i < WEAPON_ORDER.length; i++){
+        const wid = WEAPON_ORDER[i], WP = WEAPONS[wid];
+        const x = CLS_X0 + i * (CLS_W + CLS_GAP), y = WPN_Y;
+        const sel = wid === this.lobbyWeapon;
+        const hover = i === this.hovWeapon && !sel;
+        ctx.save();
+        if(sel){ ctx.shadowColor = WP.col; ctx.shadowBlur = 14; }
+        rr(x, y, CLS_W, WPN_H, 10);
+        const wbg = ctx.createLinearGradient(0, y, 0, y + WPN_H);
+        wbg.addColorStop(0, sel ? '#33255e' : (hover ? '#1e1838' : '#151026'));
+        wbg.addColorStop(1, sel ? '#120d24' : '#0a0714');
+        ctx.fillStyle = wbg; ctx.fill();
+        ctx.restore();
+        rr(x + 1.2, y + 1.2, CLS_W - 2.4, WPN_H - 2.4, 9);
+        ctx.strokeStyle = WP.col; ctx.globalAlpha = sel ? 1 : (hover ? 0.7 : 0.3); ctx.lineWidth = sel ? 2.4 : 1.2; ctx.stroke();
+        ctx.globalAlpha = 1;
+        drawUpIcon(wid, x + 22, y + 23, 11);
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 9.5px ' + FONT; ctx.fillStyle = sel ? '#ffffff' : '#d8ccec';
+        ctx.fillText(WP.name, x + 42, y + 19);
+        ctx.font = '7px ' + FONT; ctx.fillStyle = sel ? WP.col : '#9a8fc0';
+        ctx.fillText('DANO ×' + fmtN(WP.dmg), x + 42, y + 30);
+        const cdS = wid === 'sword' ? 0.42 * 1.9 : 0.42 * WP.cad;
+        ctx.fillStyle = '#9a8fc0';
+        ctx.fillText((wid === 'sword' || wid === 'club' ? 'GOLPE ' : 'TIRO ') + fmt2(cdS) + 's', x + 42, y + 40);
+        if(sel){
+          ctx.textAlign = 'right';
+          ctx.fillStyle = WP.col; ctx.font = 'bold 8px ' + FONT;
+          ctx.fillText(String(i + 1), x + CLS_W - 6, y + 12);
+        }
+      }
+      // detalhes da arma selecionada
+      const SW = WEAPONS[this.lobbyWeapon] || WEAPONS.gun;
       ctx.textAlign = 'center';
-      ctx.font = 'bold 10px ' + FONT; ctx.fillStyle = '#e8dcff';
-      ctx.fillText('← → ESCOLHER  ·  ENTER/ESPAÇO/CLIQUE CONFIRMAR  ·  TECLAS 1-5', W / 2, 344);
-      ctx.font = '9px ' + FONT; ctx.fillStyle = 'rgba(190,170,235,.65)';
-      ctx.fillText('A escolha vale para toda a partida — cartas raras podem trocar sua arma depois.', W / 2, 362);
+      ctx.font = 'bold 10px ' + FONT; ctx.fillStyle = SW.col;
+      ctx.fillText(SW.name + ' — ' + (SW.note || 'Tiro equilibrado'), W / 2, 293);
+      const ex = UPGRADES.filter(u => u.w === this.lobbyWeapon).map(u => u.name).join(' · ');
+      ctx.font = '7.5px ' + FONT; ctx.fillStyle = '#b9acd9';
+      ctx.fillText('Melhorias exclusivas: ' + ex, W / 2, 305);
+      // botao jogar
+      const B = PLAY_BTN, bhov = this.hovPlay;
+      const pulse = 0.5 + 0.5 * Math.sin(time * 4.2);
+      ctx.save();
+      ctx.shadowColor = '#ffb347'; ctx.shadowBlur = (bhov ? 18 : 10) + 5 * pulse;
+      rr(B.x, B.y, B.w, B.h, 11);
+      const bgb = ctx.createLinearGradient(0, B.y, 0, B.y + B.h);
+      bgb.addColorStop(0, bhov ? '#ffe9a8' : '#ffd166'); bgb.addColorStop(1, '#e08a2e');
+      ctx.fillStyle = bgb; ctx.fill();
+      ctx.restore();
+      rr(B.x + 1.5, B.y + 1.5, B.w - 3, B.h - 3, 9.5);
+      ctx.strokeStyle = '#fff7d6'; ctx.globalAlpha = 0.55 + 0.3 * pulse; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = '#241203'; ctx.font = 'bold 13px ' + FONT;
+      ctx.fillText('▶  JOGAR  ·  ENTER', B.x + B.w / 2, B.y + 21);
+      // rodapé
+      ctx.font = 'bold 8.5px ' + FONT; ctx.fillStyle = '#e8dcff';
+      ctx.fillText('← → CLASSE  ·  ↑ ↓ / Q E ARMA  ·  1-5 ARMA  ·  ENTER/ESPAÇO JOGAR', W / 2, 366);
+      ctx.font = '7.5px ' + FONT; ctx.fillStyle = '#8f83b8';
+      ctx.fillText('Clique na classe e na arma · 3 melhorias exclusivas por arma · a arma não muda durante a partida', W / 2, 379);
       ctx.textAlign = 'left';
     },
 
@@ -5433,15 +5632,42 @@ function createCrypt(meta){
       return -1;
     },
 
+    weaponAt(x, y){
+      for(let i = 0; i < WEAPON_ORDER.length; i++){
+        const cx = CLS_X0 + i * (CLS_W + CLS_GAP);
+        if(x >= cx && x <= cx + CLS_W && y >= WPN_Y - 4 && y <= WPN_Y + WPN_H + 4) return i;
+      }
+      return -1;
+    },
+
+    playBtnAt(x, y){
+      const B = PLAY_BTN;
+      return x >= B.x && x <= B.x + B.w && y >= B.y && y <= B.y + B.h;
+    },
+
+    selectLobbyClass(i){
+      const n = CLASS_ORDER.length;
+      this.classSel = ((i % n) + n) % n;
+      this.lobbyWeapon = CLASSES[CLASS_ORDER[this.classSel]].weapon;
+    },
+
+    cycleLobbyWeapon(step){
+      const n = WEAPON_ORDER.length;
+      const cur = WEAPON_ORDER.indexOf(this.lobbyWeapon);
+      this.lobbyWeapon = WEAPON_ORDER[(((cur < 0 ? 0 : cur) + step) % n + n) % n];
+    },
+
     startClass(id){
       if(this.state !== 'class') return;
       const C = CLASSES[id] || CLASSES.normal;
       this.classId = CLASSES[id] ? id : 'normal';
       this.cls = C;
-      this.weaponOverride = null;
+      // arma escolhida no lobby (a arma só muda aqui, nunca no meio da partida)
+      this.weaponOverride = WEAPONS[this.lobbyWeapon] ? this.lobbyWeapon : C.weapon;
       this.recalcStats();
       this.hp = this.maxHp;
-      this.swordT = 0.35; this.swordA = 0; this.swordFlash = 0; this.clubFlash = 0;
+      this.aimA = 0; this.swordCd = 0.25; this.swordSpin = 0; this.swordSpinA = 0; this.swordFlash = 0; this.clubFlash = 0; this.fireCd = 0.25;
+      this.hovClass = -1; this.hovWeapon = -1; this.hovPlay = false;
       this.state = 'play';
       this.overTitle = this.baseOver;
       this.startWave(1);
@@ -5776,8 +6002,14 @@ function createCrypt(meta){
 
     click(x, y){
       if(this.state === 'class'){
-        const i = this.classAt(x, y);
-        if(i >= 0){ this.classSel = i; this.startClass(CLASS_ORDER[i]); }
+        const wi = this.weaponAt(x, y);
+        if(wi >= 0){ this.lobbyWeapon = WEAPON_ORDER[wi]; return; }
+        if(this.playBtnAt(x, y)){ this.startClass(CLASS_ORDER[this.classSel]); return; }
+        const ci = this.classAt(x, y);
+        if(ci >= 0){
+          // clicar na classe seleciona e volta para a arma padrao dela; iniciar so no botao JOGAR
+          this.classSel = ci; this.lobbyWeapon = CLASSES[CLASS_ORDER[ci]].weapon;
+        }
         return;
       }
       if(this.state === 'reward'){
@@ -5788,8 +6020,11 @@ function createCrypt(meta){
 
     moveTo(x, y){
       if(this.state === 'class'){
-        const i = this.classAt(x, y);
-        if(i >= 0) this.classSel = i;
+        const wi = this.weaponAt(x, y);
+        const ci = wi >= 0 ? -1 : this.classAt(x, y);
+        this.hovWeapon = wi;
+        this.hovClass = ci;
+        this.hovPlay = wi < 0 && ci < 0 && this.playBtnAt(x, y);
         return;
       }
       if(this.state === 'reward'){
@@ -5801,14 +6036,13 @@ function createCrypt(meta){
     key(code){
       if(!this.running || this.over) return false;
       if(this.state === 'class'){
-        const n = CLASS_ORDER.length;
-        if(code === 'ArrowLeft' || code === 'KeyA'){ this.classSel = (this.classSel + n - 1) % n; return true; }
-        if(code === 'ArrowRight' || code === 'KeyD'){ this.classSel = (this.classSel + 1) % n; return true; }
-        if(code === 'Digit1' || code === 'Numpad1'){ this.startClass(CLASS_ORDER[0]); return true; }
-        if(code === 'Digit2' || code === 'Numpad2'){ this.startClass(CLASS_ORDER[1]); return true; }
-        if(code === 'Digit3' || code === 'Numpad3'){ this.startClass(CLASS_ORDER[2]); return true; }
-        if(code === 'Digit4' || code === 'Numpad4'){ this.startClass(CLASS_ORDER[3]); return true; }
-        if(code === 'Digit5' || code === 'Numpad5'){ this.startClass(CLASS_ORDER[4]); return true; }
+        if(code === 'ArrowLeft' || code === 'KeyA'){ this.selectLobbyClass(this.classSel - 1); return true; }
+        if(code === 'ArrowRight' || code === 'KeyD'){ this.selectLobbyClass(this.classSel + 1); return true; }
+        if(code === 'ArrowUp' || code === 'KeyW' || code === 'KeyQ'){ this.cycleLobbyWeapon(-1); return true; }
+        if(code === 'ArrowDown' || code === 'KeyS' || code === 'KeyE'){ this.cycleLobbyWeapon(1); return true; }
+        const digits = ['Digit1', 'Numpad1', 'Digit2', 'Numpad2', 'Digit3', 'Numpad3', 'Digit4', 'Numpad4', 'Digit5', 'Numpad5'];
+        const di = digits.indexOf(code);
+        if(di >= 0){ this.lobbyWeapon = WEAPON_ORDER[di >> 1]; return true; }
         if(code === 'Enter' || code === 'NumpadEnter' || code === 'Space'){ this.startClass(CLASS_ORDER[this.classSel]); return true; }
         return false;
       }
