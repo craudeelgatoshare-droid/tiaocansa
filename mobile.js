@@ -29,8 +29,12 @@
   const TP = window.TiaoPad = window.TiaoPad || { x:0, y:0, active:false };
 
   function game(){ return (typeof activeGame !== 'undefined') ? activeGame : null; }
-  function isFullscreen(){
+  let pseudoFs = false, fsTimer = null;
+  function isNativeFs(){
     return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+  }
+  function isFullscreen(){
+    return isNativeFs() || pseudoFs;
   }
   function startFromOverlay(){
     const btn = document.getElementById('ovBtn');
@@ -387,6 +391,28 @@
   cv.addEventListener('pointermove', mapPoint, { passive: true });
 
   /* ---------- tela cheia ---------- */
+  // Alguns navegadores internos de apps (ex.: YouTube, Instagram, TikTok) e o
+  // Safari do iPhone não têm a Fullscreen API. Nesses casos usamos uma
+  // "pseudo tela cheia": o palco vira um overlay fixo que ocupa a tela toda.
+  function measureFs(){
+    if(!stage) return;
+    const r = stage.getBoundingClientRect();
+    if(r.width > 0) stage.style.setProperty('--fs-w', Math.round(r.width) + 'px');
+    if(r.height > 0) stage.style.setProperty('--fs-h', Math.round(r.height) + 'px');
+  }
+  function clearFsVars(){
+    if(!stage) return;
+    stage.style.removeProperty('--fs-w');
+    stage.style.removeProperty('--fs-h');
+  }
+  function lockLandscape(){
+    try{
+      if(screen.orientation && screen.orientation.lock){
+        const p = screen.orientation.lock('landscape');
+        if(p && p.catch) p.catch(function(){});
+      }
+    }catch(e){}
+  }
   function updateFsButton(){
     if(!fsBtn) return;
     const fs = isFullscreen();
@@ -394,45 +420,104 @@
     fsBtn.title = fs ? 'Sair da tela cheia' : 'Tela cheia';
     fsBtn.setAttribute('aria-label', fs ? 'Sair da tela cheia' : 'Entrar em tela cheia');
   }
-  function onFullscreenChange(){
+  function enterPseudoFs(){
+    if(pseudoFs || !stage) return;
+    pseudoFs = true;
+    stage.classList.add('pseudo-fs');
+    document.documentElement.classList.add('fs-lock');
+    if(document.body) document.body.classList.add('fs-lock');
+    measureFs();
     updateFsButton();
     resetInputs();
     applyConfig();
-    if(isFullscreen()){
-      try{
-        if(screen.orientation && screen.orientation.lock){
-          screen.orientation.lock('landscape').catch(function(){});
-        }
-      }catch(e){}
+    if(typeof showToast === 'function') showToast('Tela cheia ativada');
+  }
+  function exitPseudoFs(){
+    if(!pseudoFs) return;
+    pseudoFs = false;
+    stage.classList.remove('pseudo-fs');
+    document.documentElement.classList.remove('fs-lock');
+    if(document.body) document.body.classList.remove('fs-lock');
+    clearFsVars();
+    updateFsButton();
+    resetInputs();
+    applyConfig();
+  }
+  function enterFullscreen(){
+    const req = stage && (stage.requestFullscreen || stage.webkitRequestFullscreen || stage.msRequestFullscreen);
+    if(!req){ enterPseudoFs(); return; }
+    let done = false;
+    function fallback(){
+      if(done) return;
+      done = true;
+      if(fsTimer){ clearTimeout(fsTimer); fsTimer = null; }
+      if(!isNativeFs()) enterPseudoFs();
     }
+    try{
+      const p = req.call(stage, { navigationUI: 'hide' });
+      if(p && typeof p.catch === 'function') p.catch(fallback);
+    }catch(err){
+      fallback();
+      return;
+    }
+    // se a API existir mas o navegador/app ignorar o pedido, cai no fallback
+    if(fsTimer) clearTimeout(fsTimer);
+    fsTimer = setTimeout(function(){
+      fsTimer = null;
+      if(!done){
+        done = true;
+        if(!isNativeFs()) enterPseudoFs();
+      }
+    }, 500);
+  }
+  function onFullscreenChange(){
+    if(fsTimer){ clearTimeout(fsTimer); fsTimer = null; }
+    if(isNativeFs()){
+      // entrou em tela cheia nativa: garante que o fallback não fique ativo junto
+      if(pseudoFs){
+        pseudoFs = false;
+        stage.classList.remove('pseudo-fs');
+        document.documentElement.classList.remove('fs-lock');
+        if(document.body) document.body.classList.remove('fs-lock');
+      }
+      measureFs();
+      lockLandscape();
+    } else {
+      clearFsVars();
+    }
+    updateFsButton();
+    resetInputs();
+    applyConfig();
   }
 
   if(fsBtn && stage){
     fsBtn.addEventListener('click', function(){
-      if(isFullscreen()){
+      if(isNativeFs()){
         const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-        if(exit) exit.call(document);
+        if(exit){
+          try{
+            const q = exit.call(document);
+            if(q && typeof q.catch === 'function') q.catch(function(){});
+          }catch(e){}
+        }
         return;
       }
-      const req = stage.requestFullscreen || stage.webkitRequestFullscreen || stage.msRequestFullscreen;
-      if(req){
-        try{
-          const p = req.call(stage, { navigationUI: 'hide' });
-          if(p && p.catch){
-            p.catch(function(){
-              if(typeof showToast === 'function') showToast('Tela cheia não disponível neste navegador.');
-            });
-          }
-        }catch(err){
-          if(typeof showToast === 'function') showToast('Tela cheia não disponível neste navegador.');
-        }
-      } else if(typeof showToast === 'function'){
-        showToast('Tela cheia não disponível neste navegador.');
-      }
+      if(pseudoFs){ exitPseudoFs(); return; }
+      enterFullscreen();
     });
   }
   document.addEventListener('fullscreenchange', onFullscreenChange);
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
   document.addEventListener('msfullscreenchange', onFullscreenChange);
+  window.addEventListener('resize', function(){
+    if(pseudoFs || isNativeFs()) measureFs();
+  });
+  window.addEventListener('orientationchange', function(){
+    setTimeout(function(){ if(pseudoFs || isNativeFs()) measureFs(); }, 120);
+    setTimeout(function(){ if(pseudoFs || isNativeFs()) measureFs(); }, 450);
+  });
+  document.addEventListener('keydown', function(e){
+    if(pseudoFs && (e.key === 'Escape' || e.keyCode === 27)) exitPseudoFs();
+  });
   updateFsButton();
 })();

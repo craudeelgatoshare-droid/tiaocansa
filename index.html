@@ -353,16 +353,18 @@
   .mc-action:active,.mc-action.active{transform:scale(.93);filter:brightness(1.18)}
   .stage-fs{position:absolute;top:52px;right:10px;bottom:auto;z-index:12;width:38px;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.22);background:rgba(10,14,28,.72);color:#dffaff;font-size:17px;font-weight:900;display:grid;place-items:center;cursor:pointer}
   .stage-fs:hover{background:rgba(0,224,255,.22)}
-  .stage:fullscreen{width:100vw;height:100vh;height:100dvh;min-height:0;background:#05060d;display:block;overflow:hidden}
-  .stage:fullscreen canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,160vh);width:min(100vw,160dvh);height:auto;max-width:none;max-height:none;image-rendering:auto}
-  .stage:fullscreen .hud{left:50%;right:auto;transform:translateX(-50%);width:min(100vw,160vh);width:min(100vw,160dvh);max-width:none;padding:0 14px;box-sizing:border-box;top:calc((100vh - min(62.5vw,100vh))/2 + 10px);top:calc((100dvh - min(62.5vw,100dvh))/2 + 10px + env(safe-area-inset-top))}
-  .stage:fullscreen .overlay{padding:20px 18px;z-index:17}
-  .stage:fullscreen .mobile-controls{position:absolute;left:0;right:0;bottom:0;width:100%;max-width:none;margin:0;padding:26px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0));border:0;border-radius:0;pointer-events:none;z-index:16}
-  .stage:fullscreen .mc-pad,.stage:fullscreen .mc-actions{pointer-events:auto}
-  .stage:fullscreen .stage-fs{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right));z-index:18;background:rgba(10,14,28,.55)}
-  .stage:fullscreen::after{content:"↻ Gire o celular para jogar em paisagem";position:absolute;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:none;padding:7px 13px;border-radius:999px;background:rgba(5,6,13,.62);border:1px solid rgba(255,255,255,.12);color:#9fb0d8;font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none}
+  .stage:fullscreen,.stage.pseudo-fs{width:100vw;height:100vh;height:100dvh;min-height:0;background:#05060d;display:block;overflow:hidden}
+  .stage.pseudo-fs{position:fixed;left:0;right:0;top:0;bottom:0;width:auto;height:auto;z-index:9999;margin:0;border-radius:0;max-width:none;max-height:none}
+  html.fs-lock,body.fs-lock{overflow:hidden;overscroll-behavior:none;height:100%}
+  .stage:fullscreen canvas,.stage.pseudo-fs canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,160vh);width:min(100vw,160dvh);width:min(var(--fs-w,100vw),calc(var(--fs-h,100vh) * 1.6));height:auto;max-width:none;max-height:none;image-rendering:auto}
+  .stage:fullscreen .hud,.stage.pseudo-fs .hud{left:50%;right:auto;transform:translateX(-50%);width:min(100vw,160vh);width:min(100vw,160dvh);width:min(var(--fs-w,100vw),calc(var(--fs-h,100vh) * 1.6));max-width:none;padding:0 14px;box-sizing:border-box;top:calc((100vh - min(62.5vw,100vh))/2 + 10px);top:calc((100dvh - min(62.5vw,100dvh))/2 + 10px + env(safe-area-inset-top));top:calc((var(--fs-h,100vh) - min(calc(var(--fs-w,100vw) * 0.625),var(--fs-h,100vh)))/2 + 10px + env(safe-area-inset-top))}
+  .stage:fullscreen .overlay,.stage.pseudo-fs .overlay{padding:20px 18px;z-index:17}
+  .stage:fullscreen .mobile-controls,.stage.pseudo-fs .mobile-controls{position:absolute;left:0;right:0;bottom:0;width:100%;max-width:none;margin:0;padding:26px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0));border:0;border-radius:0;pointer-events:none;z-index:16}
+  .stage:fullscreen .mc-pad,.stage:fullscreen .mc-actions,.stage.pseudo-fs .mc-pad,.stage.pseudo-fs .mc-actions{pointer-events:auto}
+  .stage:fullscreen .stage-fs,.stage.pseudo-fs .stage-fs{top:auto;bottom:calc(150px + env(safe-area-inset-bottom));right:calc(12px + env(safe-area-inset-right));z-index:18;background:rgba(10,14,28,.55)}
+  .stage:fullscreen::after,.stage.pseudo-fs::after{content:"↻ Gire o celular para jogar em paisagem";position:absolute;left:50%;bottom:calc(170px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:15;display:none;padding:7px 13px;border-radius:999px;background:rgba(5,6,13,.62);border:1px solid rgba(255,255,255,.12);color:#9fb0d8;font-size:12px;font-weight:800;white-space:nowrap;pointer-events:none}
   @media(orientation:portrait){
-    .stage:fullscreen::after{display:block}
+    .stage:fullscreen::after,.stage.pseudo-fs::after{display:block}
   }
   @media(max-width:720px){
     .stage{min-height:0}
@@ -388,7 +390,7 @@
     .mc-action{width:50px;height:50px;font-size:9px}
     .mc-action.primary{width:66px;height:66px;font-size:12px}
     .mc-actions.solo{width:66px;height:66px}
-    .stage:fullscreen .stage-fs{bottom:calc(132px + env(safe-area-inset-bottom))}
+    .stage:fullscreen .stage-fs,.stage.pseudo-fs .stage-fs{bottom:calc(132px + env(safe-area-inset-bottom))}
   }
 
   /* ---------- FOOTER ---------- */
@@ -642,33 +644,33 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="art.js?v=50"></script>
-<script src="game.js?v=50"></script>
-<script src="db-config.js?v=50"></script>
-<script src="filtro-nomes.js?v=50"></script>
-<script src="cloud.js?v=50"></script>
-<script src="account.js?v=50"></script>
-<script src="shop.js?v=50"></script>
-<script src="skin-art.js?v=50"></script>
-<script src="engines-a.js?v=50"></script>
-<script src="engines-b.js?v=50"></script>
-<script src="engines-c.js?v=50"></script>
-<script src="engines-d.js?v=50"></script>
-<script src="engines-e.js?v=50"></script>
-<script src="engines-f.js?v=50"></script>
-<script src="engines-g.js?v=50"></script>
-<script src="engines-h.js?v=50"></script>
-<script src="engines-i.js?v=50"></script>
-<script src="engines-j.js?v=50"></script>
-<script src="engines-k.js?v=50"></script>
-<script src="engines-l.js?v=50"></script>
-<script src="engines-m.js?v=50"></script>
-<script src="engines-n.js?v=50"></script>
-<script src="engines-o.js?v=50"></script>
-<script src="engines-p.js?v=50"></script>
-<script src="engines-q.js?v=50"></script>
-<script src="engines-r.js?v=50"></script>
-<script src="mobile.js?v=50"></script>
+<script src="art.js?v=51"></script>
+<script src="game.js?v=51"></script>
+<script src="db-config.js?v=51"></script>
+<script src="filtro-nomes.js?v=51"></script>
+<script src="cloud.js?v=51"></script>
+<script src="account.js?v=51"></script>
+<script src="shop.js?v=51"></script>
+<script src="skin-art.js?v=51"></script>
+<script src="engines-a.js?v=51"></script>
+<script src="engines-b.js?v=51"></script>
+<script src="engines-c.js?v=51"></script>
+<script src="engines-d.js?v=51"></script>
+<script src="engines-e.js?v=51"></script>
+<script src="engines-f.js?v=51"></script>
+<script src="engines-g.js?v=51"></script>
+<script src="engines-h.js?v=51"></script>
+<script src="engines-i.js?v=51"></script>
+<script src="engines-j.js?v=51"></script>
+<script src="engines-k.js?v=51"></script>
+<script src="engines-l.js?v=51"></script>
+<script src="engines-m.js?v=51"></script>
+<script src="engines-n.js?v=51"></script>
+<script src="engines-o.js?v=51"></script>
+<script src="engines-p.js?v=51"></script>
+<script src="engines-q.js?v=51"></script>
+<script src="engines-r.js?v=51"></script>
+<script src="mobile.js?v=51"></script>
 </body>
 </html>
 
