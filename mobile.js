@@ -1,8 +1,8 @@
 /* =========================================================
    TIÃO GAMES — controles para celular + tela cheia
    Joystick fixo estilo Roblox: a base (bola maior) fica parada no
-   canto inferior esquerdo e a bolinha menor acompanha o dedo dentro
-   da área de ativação + botões redondos.
+   canto inferior esquerdo e a bolinha menor segue o dedo com limite
+   dentro da base + botões redondos.
    Cada jogo recebe apenas os controles de que precisa:
    jogos de toque puro ficam sem controles.
    ========================================================= */
@@ -176,8 +176,6 @@
     TP.x = 0; TP.y = 0; TP.active = false;
     padEl.classList.remove('active');
     zoneEl.classList.remove('active');
-    stick.style.left = '';
-    stick.style.top = '';
     stick.style.transform = 'translate(-50%,-50%)';
     [btnPrimary, btnSecondary, btnS1, btnS2].forEach(function(btn){
       if(btn && btn.__mcStop) btn.__mcStop();
@@ -204,15 +202,8 @@
     const r = padEl.getBoundingClientRect();
     if(!r.width) return;
 
-    // a bolinha menor acompanha o dedo ate a posicao exata do toque (como no Roblox);
-    // a bola maior (base) permanece parada no canto inferior esquerdo.
-    // left/top sao relativos a area interna da base (descontando a borda).
-    const bw = (r.width - padEl.clientWidth) / 2;
-    const bh = (r.height - padEl.clientHeight) / 2;
-    stick.style.left = (clientX - r.left - bw).toFixed(1) + 'px';
-    stick.style.top = (clientY - r.top - bh).toFixed(1) + 'px';
-    stick.style.transform = 'translate(-50%,-50%)';
-
+    // a bolinha menor acompanha o dedo, mas com limite: ela so pode se afastar
+    // no maximo ate a borda interna da base (a bola maior fica parada no canto)
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
     let dx = clientX - cx;
@@ -223,6 +214,7 @@
       dx = dx / len * max;
       dy = dy / len * max;
     }
+    stick.style.transform = 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px))';
 
     // vetor normalizado, com zona morta e curso completo
     let nx = max ? dx / max : 0;
@@ -277,8 +269,6 @@
     setPadAxis('y', null);
     padEl.classList.remove('active');
     zoneEl.classList.remove('active');
-    stick.style.left = '';
-    stick.style.top = '';
     stick.style.transform = 'translate(-50%,-50%)';
   }
 
