@@ -1,6 +1,7 @@
 /* =========================================================
    TIÃO GAMES — controles para celular + tela cheia
-   Joystick estilo Minecraft/Roblox + botões redondos.
+   Joystick flutuante estilo Roblox (aparece onde o dedo toca, dentro
+   da área de toque) + botões redondos.
    Cada jogo recebe apenas os controles de que precisa:
    jogos de toque puro ficam sem controles.
    ========================================================= */
@@ -12,7 +13,8 @@
   const padEl = document.getElementById('mcPad');
   const stick = document.getElementById('mcStick');
   const actionsEl = document.getElementById('mcActions');
-  if(!controls || !cv || !padEl || !stick || !actionsEl) return;
+  const zoneEl = document.getElementById('mcZone');
+  if(!controls || !cv || !padEl || !stick || !actionsEl || !zoneEl) return;
 
   const coarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
                  ('ontouchstart' in window) ||
@@ -152,6 +154,9 @@
     padPointer = null;
     TP.x = 0; TP.y = 0; TP.active = false;
     padEl.classList.remove('active');
+    zoneEl.classList.remove('active');
+    padEl.style.left = '';
+    padEl.style.top = '';
     stick.style.transform = 'translate(-50%,-50%)';
     [btnPrimary, btnSecondary, btnS1, btnS2].forEach(function(btn){
       if(btn && btn.__mcStop) btn.__mcStop();
@@ -182,7 +187,7 @@
     const cy = r.top + r.height / 2;
     let dx = clientX - cx;
     let dy = clientY - cy;
-    const max = r.width * 0.28;
+    const max = Math.max(20, r.width / 2 - (stick.offsetWidth || 54) / 2 - 3);
     const len = Math.hypot(dx, dy);
     if(len > max && len > 0){
       dx = dx / len * max;
@@ -242,27 +247,34 @@
     setPadAxis('x', null);
     setPadAxis('y', null);
     padEl.classList.remove('active');
+    zoneEl.classList.remove('active');
     stick.style.transform = 'translate(-50%,-50%)';
   }
 
-  padEl.addEventListener('pointerdown', function(e){
+  // ---- joystick flutuante (estilo Roblox): a área mcZone captura o toque e o
+  // joystick nasce exatamente onde o dedo encostou, seguindo o arrasto ----
+  zoneEl.addEventListener('pointerdown', function(e){
     if(!currentCfg().pad) return;
     if(padPointer !== null) return;
     e.preventDefault();
     padPointer = e.pointerId;
-    try{ padEl.setPointerCapture(e.pointerId); }catch(err){}
+    try{ zoneEl.setPointerCapture(e.pointerId); }catch(err){}
+    const cr = controls.getBoundingClientRect();
+    padEl.style.left = (e.clientX - cr.left).toFixed(1) + 'px';
+    padEl.style.top = (e.clientY - cr.top).toFixed(1) + 'px';
     padEl.classList.add('active');
+    zoneEl.classList.add('active');
     updatePadFromPoint(e.clientX, e.clientY);
     startPadRepeat();
   });
-  padEl.addEventListener('pointermove', function(e){
+  zoneEl.addEventListener('pointermove', function(e){
     if(e.pointerId !== padPointer) return;
     e.preventDefault();
     updatePadFromPoint(e.clientX, e.clientY);
   });
-  padEl.addEventListener('pointerup', endPad);
-  padEl.addEventListener('pointercancel', endPad);
-  padEl.addEventListener('lostpointercapture', endPad);
+  zoneEl.addEventListener('pointerup', endPad);
+  zoneEl.addEventListener('pointercancel', endPad);
+  zoneEl.addEventListener('lostpointercapture', endPad);
 
   /* ---------- botões de ação ---------- */
   function pressPower(g){
