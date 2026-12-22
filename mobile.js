@@ -123,6 +123,7 @@
     controls.classList.toggle('mc-no-pad', !hasPad);
     controls.classList.toggle('mc-no-actions', visible === 0);
     syncVisibility();
+    syncZone();
   }
 
   function syncVisibility(){
@@ -130,6 +131,25 @@
     const allow = cfg.show !== false;
     const show = allow && (coarse || isFullscreen());
     controls.classList.toggle('show', show);
+  }
+
+  // Em menus/lobby/recompensa (ex.: selecao de classe e cartas da Cripta,
+  // escolha de dificuldade do Pong) a area do joystick nao pode capturar os
+  // toques: o jogo precisa receber os cliques no canvas.
+  function zoneAllowed(){
+    const g = game();
+    if(!g) return false;
+    if(g.choosing) return false; // Pong: escolha de dificuldade
+    if(typeof g.state === 'string' && g.state !== 'play') return false; // Cripta: lobby/recompensa
+    if(typeof g.mode === 'string' && g.mode !== 'play') return false; // BMX: menu de fases
+    if(typeof g.phase === 'string' && g.phase !== 'play' && g.phase !== 'prep' && g.phase !== 'wave') return false;
+    return true;
+  }
+  function syncZone(){
+    const menu = !zoneAllowed();
+    const has = controls.classList.contains('mc-menu');
+    if(has !== menu) controls.classList.toggle('mc-menu', menu);
+    if(menu && padPointer !== null) endPad();
   }
 
   /* ---------- reset de entradas ao trocar de jogo/tela ---------- */
@@ -156,6 +176,8 @@
     TP.x = 0; TP.y = 0; TP.active = false;
     padEl.classList.remove('active');
     zoneEl.classList.remove('active');
+    stick.style.left = '';
+    stick.style.top = '';
     stick.style.transform = 'translate(-50%,-50%)';
     [btnPrimary, btnSecondary, btnS1, btnS2].forEach(function(btn){
       if(btn && btn.__mcStop) btn.__mcStop();
@@ -182,6 +204,15 @@
     const r = padEl.getBoundingClientRect();
     if(!r.width) return;
 
+    // a bolinha menor acompanha o dedo ate a posicao exata do toque (como no Roblox);
+    // a bola maior (base) permanece parada no canto inferior esquerdo.
+    // left/top sao relativos a area interna da base (descontando a borda).
+    const bw = (r.width - padEl.clientWidth) / 2;
+    const bh = (r.height - padEl.clientHeight) / 2;
+    stick.style.left = (clientX - r.left - bw).toFixed(1) + 'px';
+    stick.style.top = (clientY - r.top - bh).toFixed(1) + 'px';
+    stick.style.transform = 'translate(-50%,-50%)';
+
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
     let dx = clientX - cx;
@@ -192,7 +223,6 @@
       dx = dx / len * max;
       dy = dy / len * max;
     }
-    stick.style.transform = 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px))';
 
     // vetor normalizado, com zona morta e curso completo
     let nx = max ? dx / max : 0;
@@ -247,13 +277,31 @@
     setPadAxis('y', null);
     padEl.classList.remove('active');
     zoneEl.classList.remove('active');
+    stick.style.left = '';
+    stick.style.top = '';
     stick.style.transform = 'translate(-50%,-50%)';
   }
 
   // ---- joystick fixo (estilo Roblox): a bola maior (base) fica parada no canto
-  // inferior esquerdo; a área mcZone inteira ativa o controle e a bolinha menor
-  // acompanha o dedo (limitada ao raio da base), voltando ao centro ao soltar ----
+  // inferior esquerdo e a bolinha menor vai ate o dedo; a área mcZone inteira
+  // ativa o controle durante o jogo (em menus ela fica desativada) e a bolinha
+  // volta ao centro da base ao soltar ----
   zoneEl.addEventListener('pointerdown', function(e){
+    if(!zoneAllowed()){
+      // seguranca: se o estado de menu mudou agora e a classe ainda nao atualizou,
+      // repassa o toque como clique no canvas em vez de ativar o joystick
+      const g = game();
+      applyConfig();
+      if(g && g.running && g.click){
+        const r = cv.getBoundingClientRect();
+        if(r.width && r.height){
+          const lw = (typeof W !== 'undefined') ? W : 640, lh = (typeof H !== 'undefined') ? H : 400;
+          g.click((e.clientX - r.left) * lw / r.width, (e.clientY - r.top) * lh / r.height);
+        }
+      }
+      applyConfig();
+      return;
+    }
     if(!currentCfg().pad) return;
     if(padPointer !== null) return;
     e.preventDefault();
@@ -383,12 +431,14 @@
     window.launchGame = function(){
       resetInputs();
       const ret = original.apply(this, arguments);
+      resetInputs();
+      applyConfig();
       setTimeout(function(){ resetInputs(); applyConfig(); }, 0);
       return ret;
     };
   }
   applyConfig();
-  setInterval(applyConfig, 900);
+  setInterval(applyConfig, 120);
 
   /* ---------- canvas: guarda o último ponto tocado ---------- */
   function mapPoint(e){
@@ -396,7 +446,7 @@
     lastX = (e.clientX - r.left) * cv.width / r.width;
     lastY = (e.clientY - r.top) * cv.height / r.height;
   }
-  cv.addEventListener('pointerdown', mapPoint, { passive: true });
+  cv.addEventListener('pointerdown', function(e){ mapPoint(e); applyConfig(); }, { passive: true });
   cv.addEventListener('pointermove', mapPoint, { passive: true });
 
   /* ---------- tela cheia ---------- */
