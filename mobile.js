@@ -1,8 +1,9 @@
 /* =========================================================
    TIÃO GAMES — controles para celular + tela cheia
    Joystick fixo estilo Roblox: a base (bola maior) fica parada no
-   canto inferior esquerdo e a bolinha menor segue o dedo com limite
-   dentro da base + botões redondos.
+   canto inferior esquerdo e a bolinha menor segue o arrasto do dedo
+   (medido a partir do ponto onde o toque comecou), com limite dentro
+   da base + botões redondos.
    Cada jogo recebe apenas os controles de que precisa:
    jogos de toque puro ficam sem controles.
    ========================================================= */
@@ -156,6 +157,8 @@
   const padCodes = { x:null, y:null };
   let padPointer = null;
   let padTimer = null;
+  // ponto onde o toque comecou: o arrasto e medido a partir dele, nao do centro da base
+  let padOriginX = 0, padOriginY = 0;
 
   function stopPadRepeat(){
     if(padTimer){ clearInterval(padTimer); padTimer = null; }
@@ -202,12 +205,12 @@
     const r = padEl.getBoundingClientRect();
     if(!r.width) return;
 
-    // a bolinha menor acompanha o dedo, mas com limite: ela so pode se afastar
-    // no maximo ate a borda interna da base (a bola maior fica parada no canto)
-    const cx = r.left + r.width / 2;
-    const cy = r.top + r.height / 2;
-    let dx = clientX - cx;
-    let dy = clientY - cy;
+    // O arrasto e medido a partir do ponto onde o dedo tocou (e nao do centro
+    // da base): assim ir para a direita funciona mesmo que o dedo tenha
+    // comecado mais acima/ao lado, sem puxar o movimento para o canto.
+    // A bolinha menor continua limitada a borda interna da base, que fica parada.
+    let dx = clientX - padOriginX;
+    let dy = clientY - padOriginY;
     const max = Math.max(20, r.width / 2 - (stick.offsetWidth || 46) / 2 - 3);
     const len = Math.hypot(dx, dy);
     if(len > max && len > 0){
@@ -273,9 +276,10 @@
   }
 
   // ---- joystick fixo (estilo Roblox): a bola maior (base) fica parada no canto
-  // inferior esquerdo e a bolinha menor vai ate o dedo; a área mcZone inteira
-  // ativa o controle durante o jogo (em menus ela fica desativada) e a bolinha
-  // volta ao centro da base ao soltar ----
+  // inferior esquerdo e a bolinha menor segue o arrasto do dedo a partir do
+  // ponto em que o toque comecou, limitada a borda interna da base; a área
+  // mcZone inteira ativa o controle durante o jogo (em menus ela fica
+  // desativada) e a bolinha volta ao centro da base ao soltar ----
   zoneEl.addEventListener('pointerdown', function(e){
     if(!zoneAllowed()){
       // seguranca: se o estado de menu mudou agora e a classe ainda nao atualizou,
@@ -299,6 +303,8 @@
     try{ zoneEl.setPointerCapture(e.pointerId); }catch(err){}
     padEl.classList.add('active');
     zoneEl.classList.add('active');
+    padOriginX = e.clientX;
+    padOriginY = e.clientY;
     updatePadFromPoint(e.clientX, e.clientY);
     startPadRepeat();
   });
