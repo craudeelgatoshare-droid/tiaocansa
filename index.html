@@ -346,10 +346,14 @@
   .mc-stick{position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 36% 30%,rgba(236,244,255,.86),rgba(155,177,208,.68) 55%,rgba(92,112,146,.78));border:1px solid rgba(255,255,255,.42);box-shadow:0 3px 10px rgba(0,0,0,.36),inset 0 -3px 7px rgba(0,0,0,.24);transform:translate(-50%,-50%);opacity:.85;transition:opacity .12s,box-shadow .12s;pointer-events:none;will-change:transform}
   .mc-pad.active .mc-stick{opacity:1;box-shadow:0 3px 11px rgba(0,0,0,.4),inset 0 -3px 7px rgba(0,0,0,.24),0 0 12px rgba(140,220,255,.16)}
   .mc-actions{position:absolute;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:140px;height:136px;touch-action:none;pointer-events:none;opacity:.86}
-  .mc-actions.solo{width:78px;height:78px}
+  .mc-actions.solo{right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:88px;height:88px;opacity:.96}
   .mc-action{position:absolute;width:58px;height:58px;padding:0 3px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(18,25,44,.48);color:rgba(234,246,255,.92);font-weight:800;font-size:10px;letter-spacing:.2px;line-height:1.05;text-align:center;display:grid;place-items:center;touch-action:none;pointer-events:auto;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 4px 12px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .08s,filter .08s}
   .mc-action.primary{right:0;bottom:0;width:78px;height:78px;font-size:13px;background:linear-gradient(150deg,rgba(255,214,102,.88),rgba(255,143,30,.86));color:#201200;border-color:rgba(255,255,255,.42)}
-  .mc-action.secondary{left:0;bottom:0;background:rgba(255,61,94,.22);border-color:rgba(255,120,145,.46);color:rgba(255,227,234,.92)}
+  .mc-action::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+  .mc-action.secondary{left:0;bottom:0;background:rgba(255,61,94,.34);border-color:rgba(255,135,158,.62);color:rgba(255,238,243,.97);font-size:11px}
+  .mc-action.secondary::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+  .mc-actions.solo .mc-action{left:auto;right:0;top:auto;bottom:0;width:88px;height:88px;font-size:14px}
+  .mc-actions.solo .mc-action.secondary{background:radial-gradient(circle at 50% 34%,rgba(255,104,130,.6),rgba(186,26,58,.52));border-color:rgba(255,165,184,.78);box-shadow:0 4px 16px rgba(0,0,0,.38),0 0 14px rgba(255,80,110,.18),inset 0 1px 0 rgba(255,255,255,.15)}
   .mc-action.alt{left:0;top:0;background:rgba(0,224,255,.15);border-color:rgba(90,230,255,.42);color:rgba(223,250,255,.9)}
   .mc-action.alt2{right:0;top:0;background:rgba(182,255,61,.13);border-color:rgba(200,255,110,.38);color:rgba(234,255,201,.9)}
   .mc-action:active,.mc-action.active{transform:scale(.93);filter:brightness(1.14);opacity:1}
@@ -379,7 +383,8 @@
     .mc-actions{width:132px;height:128px}
     .mc-action{width:54px;height:54px}
     .mc-action.primary{width:72px;height:72px}
-    .mc-actions.solo{width:72px;height:72px}
+    .mc-actions.solo{width:84px;height:84px}
+    .mc-actions.solo .mc-action{width:84px;height:84px;font-size:13px}
   }
   @media(max-width:380px){
     .mc-pad{width:96px;height:96px}
@@ -387,7 +392,8 @@
     .mc-actions{width:122px;height:118px}
     .mc-action{width:50px;height:50px;font-size:9px}
     .mc-action.primary{width:66px;height:66px;font-size:12px}
-    .mc-actions.solo{width:66px;height:66px}
+    .mc-actions.solo{width:80px;height:80px}
+    .mc-actions.solo .mc-action{width:80px;height:80px;font-size:12px}
   }
   @media(max-height:430px){
     .mc-pad{width:96px;height:96px}
@@ -395,7 +401,8 @@
     .mc-actions{width:122px;height:118px}
     .mc-action{width:50px;height:50px;font-size:9px}
     .mc-action.primary{width:66px;height:66px;font-size:12px}
-    .mc-actions.solo{width:66px;height:66px}
+    .mc-actions.solo{width:80px;height:80px}
+    .mc-actions.solo .mc-action{width:80px;height:80px;font-size:12px}
     .stage:fullscreen .stage-fs,.stage.pseudo-fs .stage-fs{bottom:calc(132px + env(safe-area-inset-bottom))}
   }
 
@@ -651,33 +658,33 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="art.js?v=55"></script>
-<script src="game.js?v=55"></script>
-<script src="db-config.js?v=55"></script>
-<script src="filtro-nomes.js?v=55"></script>
-<script src="cloud.js?v=55"></script>
-<script src="account.js?v=55"></script>
-<script src="shop.js?v=55"></script>
-<script src="skin-art.js?v=55"></script>
-<script src="engines-a.js?v=55"></script>
-<script src="engines-b.js?v=55"></script>
-<script src="engines-c.js?v=55"></script>
-<script src="engines-d.js?v=55"></script>
-<script src="engines-e.js?v=55"></script>
-<script src="engines-f.js?v=55"></script>
-<script src="engines-g.js?v=55"></script>
-<script src="engines-h.js?v=55"></script>
-<script src="engines-i.js?v=55"></script>
-<script src="engines-j.js?v=55"></script>
-<script src="engines-k.js?v=55"></script>
-<script src="engines-l.js?v=55"></script>
-<script src="engines-m.js?v=55"></script>
-<script src="engines-n.js?v=55"></script>
-<script src="engines-o.js?v=55"></script>
-<script src="engines-p.js?v=55"></script>
-<script src="engines-q.js?v=55"></script>
-<script src="engines-r.js?v=55"></script>
-<script src="mobile.js?v=55"></script>
+<script src="art.js?v=56"></script>
+<script src="game.js?v=56"></script>
+<script src="db-config.js?v=56"></script>
+<script src="filtro-nomes.js?v=56"></script>
+<script src="cloud.js?v=56"></script>
+<script src="account.js?v=56"></script>
+<script src="shop.js?v=56"></script>
+<script src="skin-art.js?v=56"></script>
+<script src="engines-a.js?v=56"></script>
+<script src="engines-b.js?v=56"></script>
+<script src="engines-c.js?v=56"></script>
+<script src="engines-d.js?v=56"></script>
+<script src="engines-e.js?v=56"></script>
+<script src="engines-f.js?v=56"></script>
+<script src="engines-g.js?v=56"></script>
+<script src="engines-h.js?v=56"></script>
+<script src="engines-i.js?v=56"></script>
+<script src="engines-j.js?v=56"></script>
+<script src="engines-k.js?v=56"></script>
+<script src="engines-l.js?v=56"></script>
+<script src="engines-m.js?v=56"></script>
+<script src="engines-n.js?v=56"></script>
+<script src="engines-o.js?v=56"></script>
+<script src="engines-p.js?v=56"></script>
+<script src="engines-q.js?v=56"></script>
+<script src="engines-r.js?v=56"></script>
+<script src="mobile.js?v=56"></script>
 </body>
 </html>
 
