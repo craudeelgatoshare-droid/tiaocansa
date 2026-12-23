@@ -1858,5 +1858,6 @@ function createBmx(meta){
   };
 }
 
+ENGINES.arm = createArm;
 ENGINES.bmx = createBmx;
 

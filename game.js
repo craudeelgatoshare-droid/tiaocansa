@@ -100,7 +100,9 @@ const GAMES = [
    opts:{hudUnit:"pts", desc:"Ajude o Tião-sapo a atravessar 3 faixas de carros, caminhões e ônibus e depois o rio em cima de troncos e tartarugas. Chegue às 5 casas antes do tempo acabar: cada casa dá pontos e o tempo restante vira bônus. São 3 vidas, e a cada nível o trânsito e a correnteza ficam mais rápidos. Use as setas/WASD, o joystick ou toque no canvas para pular de casa em casa; segure a direção para pular várias.", over:"🐸 O Tião ficou sem vidas!"}},
 
   {id:33, title:"Ninja da Fruta", cat:"Ação", emoji:"🍉", g:"linear-gradient(135deg,#3a1430,#2f9e44)", players:"—", rating:5, tag:"NOVO", engine:"fruit",
-   opts:{hudUnit:"pts", desc:"Corte melancias, laranjas, limões, maçãs e kiwis lançados para o alto arrastando o mouse ou o dedo. Corte várias frutas em um único golpe para montar combos e ganhar bônus crescentes. Frutas que caem sem serem cortadas custam 1 coração, e as bombas explodem tirando 1 coração: comece com 3 corações. A fruta dourada rara vale 100 pontos e devolve 1 coração. Os lançamentos ficam mais rápidos e numerosos com o tempo.", over:"🍉 As frutas caíram!"}}
+   opts:{hudUnit:"pts", desc:"Corte melancias, laranjas, limões, maçãs e kiwis lançados para o alto arrastando o mouse ou o dedo. Corte várias frutas em um único golpe para montar combos e ganhar bônus crescentes. Frutas que caem sem serem cortadas custam 1 coração, e as bombas explodem tirando 1 coração: comece com 3 corações. A fruta dourada rara vale 100 pontos e devolve 1 coração. Os lançamentos ficam mais rápidos e numerosos com o tempo.", over:"🍉 As frutas caíram!"}},
+  {id:34, title:"Túnel Cósmico 3D", cat:"Ação", emoji:"🌌", g:"linear-gradient(135deg,#140b3c,#5b21b6)", players:"—", rating:5, tag:"NOVO", engine:"cosmic",
+   opts:{hudUnit:"pts", desc:"Pilote a nave do Tião por um túnel espacial em 3D de verdade, que serpenteia e acelera sem parar. Desvie dos cristais hostis com o joystick ou as setas (← → ↑ ↓ / WASD), colete núcleos de energia dourados e segure ESPAÇO para ligar o TURBO: mais velocidade, invencibilidade e bônus ao atravessar cristais. Você tem 3 escudos e cada cristal que acerta tira 1. A cada 500 m de túnel você ganha +50 pontos, e os obstáculos ficam mais rápidos e frequentes com a distância. Os padrões de cristais nunca fecham a passagem: sempre existe uma rota livre para desviar.", over:"🌌 Sua nave foi destruída!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */
@@ -170,7 +172,7 @@ const COIN_MUL = {
   9:2.00, 10:2.20, 11:1.45, 12:2.40, 13:2.40, 14:2.20, 15:1.60,
   16:1.35, 17:1.80, 18:2.40, 19:1.40, 20:1.40,
   21:1.55, 22:1.65, 23:1.50, 24:2.10, 25:0.42,
-  26:1.35, 27:0.48, 28:1.45, 29:1.35, 30:1.30, 31:1.30, 32:1.30, 33:1.35
+  26:1.35, 27:0.48, 28:1.45, 29:1.35, 30:1.30, 31:1.30, 32:1.30, 33:1.35, 34:1.30
 };
 
 function calculateCoins(game){

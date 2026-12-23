@@ -66,6 +66,7 @@
     crypt:    { pad:'xy', analog:true, secondary:{key:'ShiftLeft', label:'DASH', hold:true} },
     frogger:  { pad:'xy', padRepeat:150, padDiag:false },
     fruit:    { show:false },
+    cosmic:   { pad:'xy', analog:true, primary:{key:'Space', label:'TURBO', hold:true} },
     fishing:  { pad:'x', analog:true, primary:{key:'Space', label:'PUXAR'} },
     catch:    { pad:'xy', analog:true },
     mines:    { show:false },

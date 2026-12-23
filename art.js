@@ -1179,4 +1179,57 @@ GAME_ART[33] = artSVG(33, '#1a0f2e', '#3a1430', '#ff6b8a', `
   <text x="24" y="26" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#ffe0ea">NINJA DA FRUTA</text>
 `);
 
+/* 34 — Túnel Cósmico 3D */
+GAME_ART[34] = artSVG(34, '#0a0824', '#1b0d4a', '#7a5cff', `
+  <g fill="#dfe8ff" opacity=".75">
+    <circle cx="26" cy="38" r="1.4"/><circle cx="62" cy="18" r="1.2"/><circle cx="96" cy="58" r="1.4"/>
+    <circle cx="240" cy="20" r="1.4"/><circle cx="286" cy="44" r="1.2"/><circle cx="300" cy="96" r="1.3"/>
+    <circle cx="18" cy="102" r="1.2"/><circle cx="118" cy="30" r="1"/><circle cx="208" cy="52" r="1.2"/>
+  </g>
+  <circle cx="160" cy="76" r="34" fill="url(#gl34)" opacity=".9"/>
+  <g fill="none" stroke-linecap="round">
+    <ellipse cx="160" cy="76" rx="128" ry="60" stroke="#5fd8ff" stroke-width="2.2" opacity=".55" transform="rotate(-7 160 76)"/>
+    <ellipse cx="160" cy="76" rx="98" ry="46" stroke="#a578ff" stroke-width="2" opacity=".65" transform="rotate(5 160 76)"/>
+    <ellipse cx="160" cy="76" rx="72" ry="34" stroke="#5fd8ff" stroke-width="1.8" opacity=".72" transform="rotate(-4 160 76)"/>
+    <ellipse cx="160" cy="76" rx="50" ry="23" stroke="#ffb056" stroke-width="1.8" opacity=".85" transform="rotate(6 160 76)"/>
+    <ellipse cx="160" cy="76" rx="31" ry="14" stroke="#a578ff" stroke-width="1.5" opacity=".85" transform="rotate(-6 160 76)"/>
+    <ellipse cx="160" cy="76" rx="15" ry="7" stroke="#d6ecff" stroke-width="1.3" opacity=".95"/>
+    <path d="M36 46 Q160 124 286 94" stroke="#8f5cff" stroke-width="1.1" opacity=".35"/>
+    <path d="M38 108 Q154 26 290 54" stroke="#5fd8ff" stroke-width="1.1" opacity=".3"/>
+  </g>
+  <g transform="translate(56 74) rotate(-18)">
+    <polygon points="0,-17 11,0 0,17 -11,0" fill="#ff5c95"/>
+    <polygon points="0,-17 11,0 0,0" fill="#ffc2da"/>
+    <polygon points="-11,0 0,-17 0,0" fill="#ff8fb8"/>
+    <polygon points="0,0 11,0 0,17" fill="#c2205f"/>
+  </g>
+  <g transform="translate(262 40) rotate(16)">
+    <polygon points="0,-11 7,0 0,11 -7,0" fill="#ff5c95"/>
+    <polygon points="0,-11 7,0 0,0" fill="#ffc2da"/>
+    <polygon points="-7,0 0,-11 0,0" fill="#ff8fb8"/>
+    <polygon points="0,0 7,0 0,11" fill="#c2205f"/>
+  </g>
+  <g transform="translate(214 94)">
+    <circle cx="0" cy="0" r="15" fill="url(#gl34)" opacity=".9"/>
+    <polygon points="0,-10 7,0 0,10 -7,0" fill="#ffd75c"/>
+    <polygon points="0,-10 7,0 0,0" fill="#fff6c8"/>
+    <polygon points="-7,0 0,-10 0,0" fill="#ffe98f"/>
+    <polygon points="0,0 7,0 0,10" fill="#c98a1c"/>
+  </g>
+  <g transform="translate(150 116)">
+    <polygon points="-72,-9 -20,-2 -18,9 -60,15" fill="#2f6fd0" stroke="#8fc4ff" stroke-width="1.3"/>
+    <polygon points="72,-9 20,-2 18,9 60,15" fill="#2f6fd0" stroke="#8fc4ff" stroke-width="1.3"/>
+    <polygon points="-66,-6 -20,-1 -20,4 -56,8" fill="#4b8be8"/>
+    <polygon points="66,-6 20,-1 20,4 56,8" fill="#4b8be8"/>
+    <polygon points="-72,-9 -80,-16 -62,-14" fill="#ffa63d"/>
+    <polygon points="72,-9 80,-16 62,-14" fill="#ffa63d"/>
+    <polygon points="0,-25 -15,10 0,24 15,10" fill="#ffb347" stroke="#ffe2ae" stroke-width="1.3"/>
+    <polygon points="0,-25 -6,8 0,24 -1,-4" fill="#ffd27f" opacity=".85"/>
+    <ellipse cx="-9" cy="23" rx="5" ry="3.4" fill="#7ff3ff"/>
+    <ellipse cx="9" cy="23" rx="5" ry="3.4" fill="#7ff3ff"/>
+    <path d="M-9 26 L-12 39 M9 26 L12 39" stroke="#7ff3ff" stroke-width="3.4" stroke-linecap="round" opacity=".7"/>
+  </g>
+  <text x="20" y="26" font-family="Segoe UI, Arial" font-size="12" font-weight="700" fill="#eae4ff">TÚNEL CÓSMICO 3D</text>
+`);
+
 window.GAME_ART = GAME_ART;
