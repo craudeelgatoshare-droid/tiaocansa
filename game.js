@@ -12,9 +12,6 @@ const GAMES = [
   {id:3, title:"Corrida Neon", cat:"Corrida", emoji:"🏎️", g:"linear-gradient(135deg,#00c6ff,#0072ff)", players:"84 mil", rating:4, tag:"JOGÁVEL", engine:"race",
    opts:{sky:"#071019", road:"#0d2033", border:"#00e0ff", car:"#2f7df6", hudUnit:"pts", desc:"Desvie dos carros, colete cristais para encher o nitro e acelere. Você tem 3 vidas.", over:"💥 Batida!"}},
 
-  {id:4, title:"Ilha Perdida", cat:"Aventura", emoji:"🏝️", g:"linear-gradient(135deg,#11998e,#38ef7d)", players:"71 mil", rating:4, tag:"JOGÁVEL", engine:"catch",
-   opts:{item:"🍎", basket:"🧺", bg1:"#2b1a4a", bg2:"#0b5d5a", hudUnit:"coletados", desc:"Explore a ilha, colete frutas e encontre os 3 pedaços do mapa antes que a maré suba. Fuja dos caranguejos, abra o baú e parta para a próxima ilha.", over:"🌊 A maré levou você!"}},
-
   {id:5, title:"Genius das Cores", cat:"Puzzle", emoji:"🧩", g:"linear-gradient(135deg,#f7971e,#ffd200)", players:"63 mil", rating:4, tag:"JOGÁVEL", engine:"simon",
    opts:{colors:["#ffb000","#00e08a","#00b7ff","#ff4f8b"], hudUnit:"rodadas", desc:"Memorize e repita a sequência de cores do genius. A cada rodada a sequência fica maior.", over:"❌ Sequência errada!"}},
 
@@ -78,12 +75,6 @@ const GAMES = [
   {id:25, title:"Foguete de Barra", cat:"Arcade", emoji:"🚀", g:"linear-gradient(135deg,#1a2a6c,#b21f1f)", players:"—", rating:5, tag:"NOVO", engine:"rocket",
    opts:{hudUnit:"m", desc:"Pilote o foguete do Tião por uma caverna neon. Toque ESPAÇO para dar impulso, desvie das minas e colete estrelas. 3 vidas e 75 segundos.", over:"🚀 O foguete explodiu!"}},
 
-  {id:26, title:"Braço de Ferro", cat:"Ação", emoji:"💪", g:"linear-gradient(135deg,#ff512f,#ffd166)", players:"—", rating:5, tag:"NOVO", engine:"arm",
-   opts:{hudUnit:"vitórias", desc:"Dispute a queda de braço contra o Rival. Aperte ESPAÇO ou toque sem parar: se você parar, ele empurra de volta. Você tem 5 vidas, cada toque vale mais e o rival empurra menos: segure a barra no seu lado o máximo que puder.", over:"💪 O rival venceu a queda de braço!"}},
-
-  {id:27, title:"Downhill do Tião", cat:"Corrida", emoji:"🚵", g:"linear-gradient(135deg,#f2994a,#2f80ed)", players:"—", rating:5, tag:"NOVO", engine:"bmx",
-   opts:{hudUnit:"pts", desc:"Estilo Moto X3M: 22 fases contra o relógio, com mapas grandes e fixos cheios de montanhas, depressões, rampas, loops, TNT, caixas, serras, espinhos, bolas de demolição e plataformas móveis. ↑ acelera, ↓ freia, ←/→ empinam sem limite no chão e giram no ar (mortal ou frontflip). Alinhe a bike antes de aterrissar: o piloto só capota quando encosta no chão. Cada mortal tira 0,5s do tempo; termine rápido para ganhar 3 estrelas, usar checkpoints e desbloquear a próxima fase.", over:"🚵 O Tião capotou na descida!"}},
-
   {id:28, title:"Torre do Tião", cat:"Estratégia", emoji:"🏰", g:"linear-gradient(135deg,#123d2a,#b6ff3d)", players:"—", rating:5, tag:"NOVO", engine:"pixeltd",
    opts:{hudUnit:"pts", desc:"Tower defense em pixel art em alta resolução com hub antes da partida: escolha até 8 entre 92 torres (ataque, fazendas de ouro e suportes). São 5 mapas com caminhos diferentes e duas dificuldades: no Normal são 150 ondas (30 por mapa, chefes a cada 5); no Extreme são 100 ondas (20 por mapa) com inimigos exclusivos, mais fortes, rápidos e numerosos, chefes a cada 4 e só 10 vidas. Botões de 2x e auto-ondas, clique direito vende a torre.", over:"🧟 Os zumbis tomaram o reino!"}},
 
@@ -98,11 +89,6 @@ const GAMES = [
 
   {id:32, title:"Travessia do Tião", cat:"Arcade", emoji:"🐸", g:"linear-gradient(135deg,#0e6f8f,#1d6b3a)", players:"—", rating:5, tag:"NOVO", engine:"frogger",
    opts:{hudUnit:"pts", desc:"Ajude o Tião-sapo a atravessar 3 faixas de carros, caminhões e ônibus e depois o rio em cima de troncos e tartarugas. Chegue às 5 casas antes do tempo acabar: cada casa dá pontos e o tempo restante vira bônus. São 3 vidas, e a cada nível o trânsito e a correnteza ficam mais rápidos. Use as setas/WASD, o joystick ou toque no canvas para pular de casa em casa; segure a direção para pular várias.", over:"🐸 O Tião ficou sem vidas!"}},
-
-  {id:33, title:"Ninja da Fruta", cat:"Ação", emoji:"🍉", g:"linear-gradient(135deg,#3a1430,#2f9e44)", players:"—", rating:5, tag:"NOVO", engine:"fruit",
-   opts:{hudUnit:"pts", desc:"Corte melancias, laranjas, limões, maçãs e kiwis lançados para o alto arrastando o mouse ou o dedo. Corte várias frutas em um único golpe para montar combos e ganhar bônus crescentes. Frutas que caem sem serem cortadas custam 1 coração, e as bombas explodem tirando 1 coração: comece com 3 corações. A fruta dourada rara vale 100 pontos e devolve 1 coração. Os lançamentos ficam mais rápidos e numerosos com o tempo.", over:"🍉 As frutas caíram!"}},
-  {id:34, title:"Túnel Cósmico 3D", cat:"Ação", emoji:"🌌", g:"linear-gradient(135deg,#140b3c,#5b21b6)", players:"—", rating:5, tag:"NOVO", engine:"cosmic",
-   opts:{hudUnit:"pts", desc:"Pilote a nave do Tião por um túnel espacial em 3D de verdade, que serpenteia e acelera sem parar. Desvie dos cristais hostis com o joystick ou as setas (← → ↑ ↓ / WASD), colete núcleos de energia dourados e segure ESPAÇO para ligar o TURBO: mais velocidade, invencibilidade e bônus ao atravessar cristais. Você tem 3 escudos e cada cristal que acerta tira 1. A cada 500 m de túnel você ganha +50 pontos, e os obstáculos ficam mais rápidos e frequentes com a distância. Os padrões de cristais nunca fecham a passagem: sempre existe uma rota livre para desviar.", over:"🌌 Sua nave foi destruída!"}}
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */
@@ -146,7 +132,7 @@ function gamesPlayedByOwner(){
       const list = all[id] || [];
       if(list.some(e => String(e.name || '').trim().toLowerCase() === name)) seen[id] = true;
     }
-    return Object.keys(seen).length;
+    return GAMES.filter(g => seen[g.id]).length;
   }catch(e){ return 0; }
 }
 function hasPlayedAllGames(){
@@ -168,11 +154,11 @@ function setSubscribed(){
 
 /* multiplicador de moedas por jogo — pontuações altas rendem mais, mas com retorno decrescente */
 const COIN_MUL = {
-  1:0.50, 2:1.55, 3:0.36, 4:1.50, 5:2.40, 6:1.55, 7:0.38, 8:1.40,
+  1:0.50, 2:1.55, 3:0.36, 5:2.40, 6:1.55, 7:0.38, 8:1.40,
   9:2.00, 10:2.20, 11:1.45, 12:2.40, 13:2.40, 14:2.20, 15:1.60,
   16:1.35, 17:1.80, 18:2.40, 19:1.40, 20:1.40,
   21:1.55, 22:1.65, 23:1.50, 24:2.10, 25:0.42,
-  26:1.35, 27:0.48, 28:1.45, 29:1.35, 30:1.30, 31:1.30, 32:1.30, 33:1.35, 34:1.30
+  28:1.45, 29:1.35, 30:1.30, 31:1.30, 32:1.30
 };
 
 function calculateCoins(game){

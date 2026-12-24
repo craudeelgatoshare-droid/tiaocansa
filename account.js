@@ -131,6 +131,7 @@ const Auth = {
     const key = String(name).toLowerCase();
     let n = 0;
     for(const id in all){
+      if(typeof GAMES !== 'undefined' && !GAMES.some(g => String(g.id) === String(id))) continue;
       if(all[id].some(e => e.name.toLowerCase() === key)) n++;
     }
     return n;
@@ -391,6 +392,7 @@ function aggregateAll(since){
   const all = rankingScores();
   const players = {};
   for(const id in all){
+    if(typeof GAMES !== 'undefined' && !GAMES.some(g => String(g.id) === String(id))) continue;
     const byPlayer = {};
     for(const e of all[id]){
       if(since && (e.date || 0) < since) continue;
