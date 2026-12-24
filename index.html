@@ -491,6 +491,32 @@
     .stage:fullscreen .stage-fs,.stage.pseudo-fs .stage-fs{bottom:calc(132px + env(safe-area-inset-bottom))}
   }
 
+  /* ---------- LUGARES: início, jogos, loja e ranking ---------- */
+  [data-view][hidden]{display:none !important}
+  body[data-route="jogos"] #jogos,
+  body[data-route="loja"] #loja,
+  body[data-route="ranking"] #ranking{margin-top:28px}
+  #jogos[data-view],#loja[data-view],#ranking[data-view]{min-height:calc(100vh - 280px)}
+  .mobile-tabs{display:none}
+  @media(max-width:900px){
+    body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+    .mobile-tabs{
+      display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;
+      padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));
+      background:rgba(6,10,23,.9);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
+      border-top:1px solid rgba(53,230,255,.22);
+      box-shadow:0 -12px 32px rgba(2,5,14,.45);
+    }
+    .mobile-tabs a{
+      flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+      padding:6px 2px;border-radius:11px;font-size:10.5px;font-weight:800;letter-spacing:.2px;
+      color:var(--muted);transition:background .18s,color .18s;
+    }
+    .mobile-tabs a span{font-size:17px;line-height:1}
+    .mobile-tabs a.active{color:var(--amber2);background:rgba(255,159,28,.13);box-shadow:inset 0 0 0 1px rgba(255,180,60,.35)}
+    .play-wrap.show ~ .mobile-tabs{display:none}
+  }
+
   /* ---------- FOOTER ---------- */
   footer{max-width:1240px;margin:64px auto 0;padding:26px 28px 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;position:relative}
   footer::before{content:"";position:absolute;top:-1px;left:28px;width:150px;height:1px;background:linear-gradient(90deg,var(--amber),transparent)}
@@ -542,12 +568,12 @@
 <body>
 
 <header class="nav">
-  <a class="logo" href="#top"><img class="logo-icon" src="favicon.svg" alt="Tião Curioso">TIÃO<span>GAMES</span></a>
-  <nav class="nav-links">
-    <a href="#top" class="active">Início</a>
-    <a href="#jogos">Jogos</a>
-    <a href="#loja">Loja</a>
-    <a href="#ranking">Ranking</a>
+  <a class="logo" href="#inicio"><img class="logo-icon" src="favicon.svg" alt="Tião Curioso">TIÃO<span>GAMES</span></a>
+  <nav class="nav-links" aria-label="Navegação principal">
+    <a href="#inicio" data-route="inicio" class="active" aria-current="page">Início</a>
+    <a href="#jogos" data-route="jogos">Jogos</a>
+    <a href="#loja" data-route="loja">Loja</a>
+    <a href="#ranking" data-route="ranking">Ranking</a>
   </nav>
   <div class="search">
     <span>🔍</span>
@@ -565,7 +591,7 @@
   </button>
 </header>
 
-<section class="channel-strip" aria-label="Canal Tião Curioso">
+<section class="channel-strip" data-view="inicio" aria-label="Canal Tião Curioso">
   <img class="channel-avatar" src="favicon.svg" alt="Tião Curioso">
   <div class="channel-copy">
     <b>Tião Curioso <span>CANAL</span></b>
@@ -581,7 +607,7 @@
   <button class="btn-sub" onclick="subscribeChannel()"><span class="play"></span>INSCREVA-SE</button>
 </section>
 
-<section class="hero" id="top">
+<section class="hero" id="top" data-view="inicio">
   <div class="hero-main">
     <span class="tag">🔥 Em destaque</span>
     <h1>ESCAPE DA<br><em>LAVA</em> INFINITA</h1>
@@ -601,7 +627,7 @@
         <div class="go">Ver ranking →</div>
       </div>
     </div>
-    <div class="mini" onclick="document.getElementById('jogos').scrollIntoView({behavior:'smooth'})">
+    <div class="mini" onclick="scrollToGames()">
       <div class="emoji">🎮</div>
       <div>
         <h3>34 jogos, 34 mecânicas</h3>
@@ -612,7 +638,7 @@
   </div>
 </section>
 
-<section class="section" id="jogos">
+<section class="section" id="jogos" data-view="jogos">
   <div class="section-head">
     <h2>Catálogo de jogos</h2>
     <span class="count" id="count"></span>
@@ -621,7 +647,7 @@
   <div class="grid" id="grid"></div>
 </section>
 
-<section class="play-wrap" id="play">
+<section class="play-wrap" id="play" data-view="jogos">
   <div class="play-box">
     <div class="stage">
       <canvas id="game" width="640" height="400"></canvas>
@@ -654,7 +680,7 @@
       </div>
     </div>
     <div class="side">
-      <a class="back" href="#jogos" onclick="hidePlay()">← Voltar aos jogos</a>
+      <a class="back" href="#jogos" onclick="hidePlay(); scrollToGames(); return false;">← Voltar aos jogos</a>
       <h3 id="sideTitle">🔥 Escape da Lava</h3>
       <p id="sideDesc">Corra e pule os blocos de lava. A velocidade aumenta com o tempo.</p>
       <div class="scorebox">
@@ -667,7 +693,7 @@
   </div>
 </section>
 
-<section class="section" id="loja">
+<section class="section" id="loja" data-view="loja">
   <div class="section-head">
     <h2>🛍️ Loja de skins</h2>
     <span class="count" id="shopCount">Skins de personagem</span>
@@ -683,7 +709,7 @@
   <p class="shop-note">Ganhe moedas jogando qualquer um dos 34 jogos. Personagens valem em todos os jogos; naves brilham em Alunissagem Neon; outfits de academia aparecem na Academia do Hulk; carros valem na Corrida Neon. Quanto maior a pontuação, mais moedas.</p>
 </section>
 
-<section class="section" id="ranking">
+<section class="section" id="ranking" data-view="ranking">
   <div class="section-head">
     <h2>🏆 Ranking</h2>
     <span class="count" id="rankCount"></span>
@@ -706,6 +732,13 @@
     <p class="rank-note" id="rankNote">Ranking local: os recordes ficam salvos neste navegador.</p>
   </div>
 </section>
+
+<nav class="mobile-tabs" aria-label="Ir para">
+  <a href="#inicio" data-route="inicio" class="active" aria-current="page"><span aria-hidden="true">🏠</span>Início</a>
+  <a href="#jogos" data-route="jogos"><span aria-hidden="true">🎮</span>Jogos</a>
+  <a href="#loja" data-route="loja"><span aria-hidden="true">🛍️</span>Loja</a>
+  <a href="#ranking" data-route="ranking"><span aria-hidden="true">🏆</span>Ranking</a>
+</nav>
 
 <footer>
   <div><b>TIÃO GAMES</b> — 34 jogos originais em HTML, CSS e JavaScript puro.</div>
@@ -785,6 +818,136 @@
 <script src="engines-r.js?v=58"></script>
 <script src="engines-s.js?v=58"></script>
 <script src="mobile.js?v=58"></script>
+<script>
+/* ---------- LUGARES: início, jogos, loja e ranking (rotas #inicio #jogos #loja #ranking) ---------- */
+(function(){
+  const TITLES = {
+    inicio: 'Tião Games — Portal de Jogos',
+    jogos: 'Jogos — Tião Games',
+    loja: 'Loja — Tião Games',
+    ranking: 'Ranking — Tião Games'
+  };
+  let current = null;
+  let pausedByRoute = false;
+
+  function normalizeRoute(raw){
+    const r = String(raw || '').replace(/^#/, '').replace(/^\/+/, '').toLowerCase();
+    if(r === 'jogos' || r === 'catalogo' || r === 'play') return 'jogos';
+    if(r === 'loja' || r === 'shop') return 'loja';
+    if(r === 'ranking' || r === 'rank') return 'ranking';
+    return 'inicio';
+  }
+  function routeFromLocation(){ return normalizeRoute(location.hash); }
+  function scrollTop(){
+    try{ window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+    catch(e){ window.scrollTo(0, 0); }
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }
+  function markLinks(route){
+    document.querySelectorAll('a[data-route]').forEach(function(el){
+      const on = el.getAttribute('data-route') === route;
+      el.classList.toggle('active', on);
+      if(on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+    });
+  }
+  function applyRoute(route, opts){
+    route = normalizeRoute(route);
+    opts = opts || {};
+    if(current === route){
+      if(opts.top) scrollTop();
+      return;
+    }
+    const game = (typeof activeGame !== 'undefined') ? activeGame : null;
+    // saiu do lugar "Jogos" com uma partida rodando: congela para não perder o jogo
+    if(current === 'jogos' && route !== 'jogos' && game && game.running){
+      game.running = false;
+      pausedByRoute = true;
+    }
+    document.querySelectorAll('[data-view]').forEach(function(el){
+      el.hidden = el.getAttribute('data-view') !== route;
+    });
+    document.body.setAttribute('data-route', route);
+    markLinks(route);
+    document.title = TITLES[route] || TITLES.inicio;
+    // voltou para "Jogos": retoma a partida que tinha sido congelada e volta para a área do jogo
+    let resumed = false;
+    if(route === 'jogos' && pausedByRoute){
+      pausedByRoute = false;
+      if(game && !game.over){ game.running = true; resumed = true; }
+    }
+    current = route;
+    if(!opts.keepScroll){
+      const playEl = document.getElementById('play');
+      if(resumed && playEl && playEl.classList.contains('show')){
+        try{ playEl.scrollIntoView({ behavior: 'instant', block: 'start' }); }
+        catch(err){ scrollTop(); }
+      } else scrollTop();
+    }
+  }
+  function go(route, opts){
+    route = normalizeRoute(route);
+    const hash = '#' + route;
+    if(location.hash !== hash){
+      try{ history.pushState(null, '', hash); }catch(e){ location.hash = route; }
+    }
+    applyRoute(route, opts);
+  }
+  window.TiaoNav = { go: go, current: function(){ return current; } };
+
+  /* funções antigas de rolagem agora trocam de lugar (e voltam ao topo se já estiver nele) */
+  window.scrollToGames = function(){ go('jogos', { top: true }); };
+  window.scrollToRanking = function(){ go('ranking', { top: true }); };
+  window.scrollToShop = function(){ go('loja', { top: true }); };
+
+  /* abrir um jogo leva para o lugar "Jogos" e mostra a área do jogo */
+  const origShowPlay = window.showPlay;
+  window.showPlay = function(){
+    pausedByRoute = false;
+    if(current !== 'jogos') go('jogos', { keepScroll: true });
+    if(typeof origShowPlay === 'function') origShowPlay();
+  };
+
+  /* Perfil > Ver ranking: garante o lugar "Ranking" antes do handler original (account.js) */
+  const profileRank = document.getElementById('profileRank');
+  if(profileRank){
+    profileRank.addEventListener('click', function(){ go('ranking'); }, true);
+  }
+
+  /* buscar em qualquer lugar leva para o catálogo (lugar "Jogos") */
+  const search = document.getElementById('search');
+  if(search){
+    search.addEventListener('input', function(){
+      if(current !== 'jogos' && search.value.trim()) go('jogos');
+    });
+  }
+
+  /* links de lugar: navegação interna sem o salto nativo até a âncora */
+  document.addEventListener('click', function(e){
+    const a = e.target && e.target.closest ? e.target.closest('a[data-route]') : null;
+    if(!a) return;
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const route = normalizeRoute(a.getAttribute('data-route'));
+    if(route === current){
+      if(location.hash !== '#' + route){
+        try{ history.replaceState(null, '', '#' + route); }catch(err){}
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      go(route);
+    }
+  });
+
+  window.addEventListener('hashchange', function(){ applyRoute(routeFromLocation()); });
+  window.addEventListener('popstate', function(){ applyRoute(routeFromLocation()); });
+
+  /* rota inicial (link direto: index.html#loja, #jogos, #ranking) */
+  const initial = routeFromLocation();
+  try{ history.replaceState(null, '', '#' + initial); }catch(e){}
+  applyRoute(initial, { keepScroll: false });
+})();
+</script>
 </body>
 </html>
 
