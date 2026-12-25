@@ -27,6 +27,9 @@
     --amber-dim:rgba(255,159,28,.14);
     --txt:#eef4ff;
     --muted:#8fa3c9;
+    /* halftone: trama de pontos (ciano + âmbar) usada no fundo e nas superfícies */
+    --halftone:radial-gradient(circle at 50% 50%,rgba(125,241,255,.17) 0 1.25px,transparent 1.75px);
+    --halftone-amber:radial-gradient(circle at 50% 50%,rgba(255,200,87,.16) 0 1.5px,transparent 2px);
     --radius:20px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -39,13 +42,16 @@
   body{
     font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
     background:
+      var(--halftone),
+      var(--halftone-amber),
       radial-gradient(900px 520px at 88% -10%, rgba(53,230,255,.17) 0%, transparent 62%),
       radial-gradient(780px 480px at -6% 6%, rgba(56,110,255,.22) 0%, transparent 62%),
       radial-gradient(760px 540px at 55% 108%, rgba(255,159,28,.10) 0%, transparent 64%),
       linear-gradient(rgba(130,180,255,.038) 1px, transparent 1px),
       linear-gradient(90deg, rgba(130,180,255,.038) 1px, transparent 1px),
       linear-gradient(180deg,#070c1c 0%,#060a17 55%,#050813 100%);
-    background-size:auto,auto,auto,48px 48px,48px 48px,auto;
+    background-size:13px 13px,27px 27px,auto,auto,auto,48px 48px,48px 48px,auto;
+    background-position:0 0,9px 11px,0 0,0 0,0 0,0 0,0 0,0 0;
     color:var(--txt); min-height:100vh; overflow-x:hidden;
   }
   a{color:inherit;text-decoration:none}
@@ -101,6 +107,7 @@
   .search{
     margin-left:auto;display:flex;align-items:center;gap:8px;
     background:rgba(4,8,19,.62);border:1px solid rgba(120,165,255,.18);
+    position:relative;
     padding:8px 12px;border-radius:12px;min-width:170px;max-width:290px;flex:1;
     box-shadow:inset 0 1px 3px rgba(0,0,0,.28);
     transition:border-color .18s,box-shadow .18s,background .18s;
@@ -110,6 +117,31 @@
   .search:focus-within .ico{color:var(--cyan2)}
   .search input{background:none;border:none;outline:none;color:var(--txt);width:100%;min-width:0;font-size:13.5px}
   .search input::placeholder{color:#667ba3}
+  /* Recognition over recall: sugestões visíveis (recentes, encontrados e sugestões) */
+  .search-suggest{
+    position:absolute;top:calc(100% + 10px);right:0;width:min(340px,calc(100vw - 28px));z-index:80;
+    padding:6px;border-radius:16px;background:linear-gradient(165deg,#132446,#0b152c);
+    border:1px solid rgba(53,230,255,.28);
+    box-shadow:0 22px 54px rgba(2,5,14,.62),0 0 0 1px rgba(53,230,255,.05),inset 0 1px 0 rgba(255,255,255,.06);
+    max-height:min(62vh,380px);overflow:auto;
+  }
+  .search-suggest[hidden]{display:none}
+  .suggest-label{padding:8px 10px 5px;font-size:10px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:#6f86b3}
+  .suggest-item{
+    display:flex;align-items:center;gap:10px;width:100%;padding:8px 9px;border-radius:11px;text-align:left;
+    color:var(--txt);transition:background .08s,border-color .08s;border:1px solid transparent;
+  }
+  .suggest-item:hover,.suggest-item.active{background:rgba(53,230,255,.10);border-color:rgba(53,230,255,.24)}
+  .suggest-ico{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:17px;
+    border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 14px rgba(0,0,0,.35);
+    color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45);
+  }
+  .suggest-txt{min-width:0;flex:1}
+  .suggest-txt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .suggest-txt small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .suggest-go{font-size:10.5px;font-weight:900;color:var(--amber2);letter-spacing:.3px;flex:none}
+  .suggest-empty{padding:12px 10px;color:var(--muted);font-size:12px;font-weight:600;line-height:1.45}
   .account{
     display:inline-flex;align-items:center;gap:8px;flex-shrink:0;
     background:rgba(4,8,19,.62);border:1px solid rgba(120,165,255,.18);
@@ -153,8 +185,10 @@
     display:flex;align-items:center;gap:14px;flex-wrap:wrap;
     border-radius:18px;border:1px solid rgba(53,230,255,.2);
     background:
+      var(--halftone),
       linear-gradient(100deg,rgba(53,230,255,.10),rgba(52,105,230,.14) 48%,rgba(255,159,28,.09)),
       rgba(10,18,38,.84);
+    background-size:11px 11px,auto,auto;
     box-shadow:0 14px 36px rgba(2,5,14,.38), inset 0 1px 0 rgba(255,255,255,.05);
     position:relative;overflow:hidden;
   }
@@ -192,9 +226,13 @@
   .hero-main{
     position:relative;border-radius:26px;overflow:hidden;min-height:340px;
     background:
+      var(--halftone),
+      var(--halftone-amber),
       radial-gradient(560px 300px at 84% 10%, rgba(53,230,255,.26), transparent 64%),
       radial-gradient(420px 280px at 6% 98%, rgba(255,159,28,.22), transparent 66%),
       linear-gradient(125deg,#0d1b3d 0%,#122a55 48%,#0a1430 100%);
+    background-size:10px 10px,17px 17px,auto,auto,auto;
+    background-position:0 0,4px 6px,0 0,0 0,0 0;
     border:1px solid rgba(53,230,255,.22);
     padding:40px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;
     box-shadow:0 26px 60px rgba(2,5,14,.5), inset 0 1px 0 rgba(255,255,255,.07);
@@ -241,7 +279,8 @@
   .hero-side{display:flex;flex-direction:column;gap:20px}
   .mini{
     flex:1;border-radius:20px;padding:22px;border:1px solid var(--line);
-    background:linear-gradient(150deg,rgba(18,32,63,.92),rgba(10,19,40,.92));
+    background:var(--halftone),linear-gradient(150deg,rgba(18,32,63,.92),rgba(10,19,40,.92));
+    background-size:12px 12px,auto;
     display:flex;flex-direction:column;justify-content:space-between;min-height:152px;cursor:pointer;
     transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden;
     box-shadow:0 14px 36px rgba(2,5,14,.28), inset 0 1px 0 rgba(255,255,255,.04);
@@ -266,7 +305,10 @@
   .section-head h2 .ico{width:1.05em;height:1.05em;color:var(--amber2);filter:drop-shadow(0 0 10px rgba(255,159,28,.35))}
   .section-head .count{color:var(--cyan2);font-size:12px;font-weight:800;letter-spacing:.2px;background:rgba(53,230,255,.08);border:1px solid rgba(53,230,255,.22);padding:5px 11px;border-radius:999px}
   .chips{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-  .chip{padding:9px 15px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(14,25,51,.8);border:1px solid var(--line);color:var(--muted);transition:.18s}
+  .chip{display:inline-flex;align-items:center;gap:7px;padding:9px 13px 9px 15px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(14,25,51,.8);border:1px solid var(--line);color:var(--muted);transition:.18s}
+  .chip-n{font-size:10.5px;font-weight:900;line-height:1;min-width:20px;padding:3px 6px;border-radius:999px;background:rgba(120,165,255,.14);color:#a9c1ee;letter-spacing:0;text-align:center;transition:.18s}
+  .chip:hover .chip-n{background:rgba(53,230,255,.18);color:#dff8ff}
+  .chip.active .chip-n{background:rgba(29,16,0,.16);color:var(--amber-ink)}
   .chip:hover{color:#fff;border-color:rgba(53,230,255,.5);background:var(--cyan-dim)}
   .chip.active{background:linear-gradient(135deg,var(--amber2),var(--amber));color:var(--amber-ink);border-color:transparent;box-shadow:0 8px 22px rgba(255,159,28,.28)}
   @media(max-width:1100px){
@@ -275,7 +317,7 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:4px}
   .card{
     position:relative;border-radius:var(--radius);overflow:hidden;cursor:pointer;
-    background:linear-gradient(180deg,#101c38,#0a1328);border:1px solid var(--line);
+    background:var(--halftone),linear-gradient(180deg,#101c38,#0a1328);background-size:12px 12px,auto;border:1px solid var(--line);
     transition:transform .22s,box-shadow .25s,border-color .22s;box-shadow:0 10px 26px rgba(2,5,14,.28);
   }
   .card:hover{transform:translateY(-7px);border-color:rgba(53,230,255,.55);box-shadow:0 24px 52px rgba(2,5,14,.6),0 0 0 1px rgba(53,230,255,.18),0 0 34px rgba(53,230,255,.10)}
@@ -300,6 +342,9 @@
   .card-play{color:var(--amber2);opacity:.85;transform:translateX(0);transition:.2s}
   .card:hover .card-play{opacity:1;transform:translateX(3px)}
   .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:60px 0;font-weight:600}
+  .empty b{display:block;color:#dfe9ff;font-size:16px;font-weight:800;margin-bottom:5px}
+  .empty small{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-bottom:16px}
+  .empty .btn{font-size:13px;padding:10px 16px}
 
   /* ---------- PLAY ---------- */
   .play-wrap{display:none;max-width:1240px;margin:44px auto 0;padding:0 28px;scroll-margin-top:84px}
@@ -316,7 +361,7 @@
   .overlay h3{font-size:28px;margin-bottom:6px;letter-spacing:-.4px}
   .overlay p{color:#b9c9e8;font-size:14px;margin-bottom:18px}
   .overlay .hero-actions{justify-content:center;margin-top:0}
-  .side{padding:22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:16px;background:linear-gradient(180deg,rgba(18,32,63,.55),rgba(10,18,38,.35))}
+  .side{padding:22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:16px;background:var(--halftone),linear-gradient(180deg,rgba(18,32,63,.55),rgba(10,18,38,.35));background-size:12px 12px,auto}
   .side h3{display:flex;align-items:center;gap:8px;font-size:19px;letter-spacing:-.2px}
   .side h3 .ico{width:20px;height:20px;color:var(--amber2);flex-shrink:0;filter:drop-shadow(0 0 8px rgba(255,159,28,.3))}
   .side h3 span{min-width:0}
@@ -348,8 +393,10 @@
   .shop-tab .ico{width:16px;height:16px}
   .shop-tab:hover{color:#fff;border-color:rgba(53,230,255,.5);background:var(--cyan-dim)}
   .shop-tab.active{background:linear-gradient(135deg,var(--amber2),var(--amber));color:var(--amber-ink);border-color:transparent;box-shadow:0 8px 22px rgba(255,159,28,.26)}
+  .tab-n{font-size:10.5px;font-weight:900;line-height:1;min-width:19px;padding:3px 6px;border-radius:999px;background:rgba(120,165,255,.14);color:#a9c1ee;text-align:center}
+  .shop-tab.active .tab-n{background:rgba(29,16,0,.16);color:var(--amber-ink)}
   .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-  .skin-card{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(170deg,#111d3a,#0a1328);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s}
+  .skin-card{position:relative;border-radius:18px;overflow:hidden;background:var(--halftone),linear-gradient(170deg,#111d3a,#0a1328);background-size:12px 12px,auto;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s}
   .skin-card:hover{transform:translateY(-4px);border-color:rgba(53,230,255,.45);box-shadow:0 18px 40px rgba(2,5,14,.5)}
   .skin-card.equipped{border-color:rgba(53,230,255,.6);box-shadow:0 0 0 1px rgba(53,230,255,.22) inset,0 0 26px rgba(53,230,255,.10)}
   .skin-card.owned .skin-price{color:var(--cyan2)}
@@ -362,7 +409,7 @@
   .car-preview svg{width:100%;height:100%;display:block}
   .car-preview{width:150px;height:112px;display:grid;place-items:center}
   .skin-art{height:150px;display:grid;place-items:center;background:radial-gradient(220px 130px at 50% 35%,rgba(53,230,255,.16),transparent 70%),linear-gradient(160deg,#16284e,#0a1328);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
-  .skin-art::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(140,190,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(140,190,255,.045) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%);pointer-events:none}
+  .skin-art::after{content:"";position:absolute;inset:0;background-image:var(--halftone),linear-gradient(rgba(140,190,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(140,190,255,.045) 1px,transparent 1px);background-size:9px 9px,26px 26px,26px 26px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%);pointer-events:none}
   .skin-info{padding:14px 15px 8px;flex:1}
   .skin-info h4{font-size:15px;margin-bottom:5px}
   .skin-info p{color:var(--muted);font-size:12px;line-height:1.45;font-weight:600}
@@ -406,7 +453,7 @@
   .rank-controls{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .rank-select{background:rgba(14,25,51,.85);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;color:#eaf3ff;font-weight:700;font-size:13px;outline:none;max-width:260px;transition:border-color .18s,box-shadow .18s}
   .rank-select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(53,230,255,.12)}
-  .rank-card{position:relative;background:linear-gradient(170deg,rgba(17,29,58,.92),rgba(9,17,36,.95));border:1px solid var(--line);border-radius:18px;padding:6px;overflow:hidden;box-shadow:0 20px 52px rgba(2,5,14,.4), inset 0 1px 0 rgba(255,255,255,.04)}
+  .rank-card{position:relative;background:var(--halftone),linear-gradient(170deg,rgba(17,29,58,.92),rgba(9,17,36,.95));background-size:12px 12px,auto;border:1px solid var(--line);border-radius:18px;padding:6px;overflow:hidden;box-shadow:0 20px 52px rgba(2,5,14,.4), inset 0 1px 0 rgba(255,255,255,.04)}
   .rank-card::before{content:"";position:absolute;inset:0;background:radial-gradient(460px 170px at 88% -20%,rgba(53,230,255,.12),transparent 70%);pointer-events:none}
   .rank-table{width:100%;border-collapse:collapse;font-size:14px;position:relative}
   .rank-table th{text-align:left;color:#7e94bd;font-size:11px;text-transform:uppercase;letter-spacing:.8px;padding:12px 16px}
@@ -436,7 +483,7 @@
   .modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px}
   .modal[hidden]{display:none}
   .modal-backdrop{position:absolute;inset:0;background:rgba(3,6,14,.82);backdrop-filter:blur(7px)}
-  .modal-card{position:relative;width:min(430px,100%);background:linear-gradient(165deg,#12203f,#0a1328);border:1px solid rgba(53,230,255,.22);border-radius:22px;padding:26px;box-shadow:0 30px 90px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);max-height:90vh;overflow:auto}
+  .modal-card{position:relative;width:min(430px,100%);background:var(--halftone),linear-gradient(165deg,#12203f,#0a1328);background-size:11px 11px,auto;border:1px solid rgba(53,230,255,.22);border-radius:22px;padding:26px;box-shadow:0 30px 90px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);max-height:90vh;overflow:auto}
   .modal-x{position:absolute;top:13px;right:13px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#8fa3c9;line-height:1;transition:.18s}
   .modal-x .ico{width:18px;height:18px}
   .modal-x:hover{color:#fff;background:rgba(53,230,255,.1)}
@@ -461,6 +508,59 @@
   .profile-actions .btn{justify-content:center}
   .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:linear-gradient(165deg,#132446,#0b152c);border:1px solid rgba(53,230,255,.42);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 26px rgba(53,230,255,.12);text-align:center;max-width:90vw}
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- SKELETON SCREENS (catálogo, loja e ranking enquanto carregam) ---------- */
+  .sk{position:relative;display:block;overflow:hidden;border-radius:8px;background:rgba(120,155,225,.13);min-height:10px}
+  .sk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 12%,rgba(125,225,255,.20) 48%,transparent 84%);transform:translateX(-110%);animation:sk-shimmer 1.15s ease-in-out infinite}
+  @keyframes sk-shimmer{0%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+  .sk-card{pointer-events:none}
+  .sk-card:hover{transform:none;border-color:var(--line);box-shadow:0 10px 26px rgba(2,5,14,.28)}
+  .sk-card .sk-thumb{height:152px;border-radius:0;background:linear-gradient(120deg,rgba(19,35,68,.95),rgba(10,19,40,.95))}
+  .sk-card .sk-thumb::after{display:none}
+  .sk-card .card-body{display:flex;flex-direction:column;gap:8px}
+  .sk-card .card-body .sk{height:11px}
+  .sk-card .card-body .sk:first-child{height:15px;width:64%;background:rgba(150,180,240,.18)}
+  .sk-card .card-body .meta{margin-top:4px}
+  .sk-card .card-body .meta .sk{height:9px;border-radius:99px;margin:0;background:rgba(150,180,240,.16)}
+  .sk-skin .skin-art{background:linear-gradient(160deg,#16284e,#0a1328)}
+  .sk-skin .skin-art::after{display:none}
+  .sk-skin .skin-info{display:flex;flex-direction:column;gap:8px;min-height:82px}
+  .sk-skin .skin-info .sk{height:11px}
+  .sk-skin .skin-foot{justify-content:space-between}
+  .sk-skin .skin-foot .sk:first-child{width:58px;height:11px}
+  .sk-skin .skin-foot .sk:last-child{width:86px;height:32px;border-radius:10px}
+  .sk-row td{border-top:1px solid rgba(120,165,255,.09)}
+  .sk-user{display:flex;align-items:center;gap:10px}
+  .sk-user-txt{flex:1;display:flex;flex-direction:column;gap:6px}
+  .sk-avatar{width:32px;height:32px;border-radius:50%;flex:none}
+  .sk-line{height:11px;width:100%}
+  .sk-sm{height:8px}
+  .sk-pos{width:34px;height:12px}
+  .sk-score{width:62px;height:13px;margin-left:auto}
+  @media(max-width:520px){
+    .sk-card .sk-thumb{height:112px}
+  }
+
+  /* ---------- INLINE VALIDATION (mensagens junto ao campo, em tempo real) ---------- */
+  .field-msg{display:block;min-height:16px;margin-top:5px;font-size:11.5px;font-weight:700;line-height:1.35;color:#ff9db0}
+  .field-msg.ok{color:var(--cyan2)}
+  .field-msg.hint{color:var(--amber2)}
+  .field input.invalid{border-color:#ff6b7a;box-shadow:0 0 0 3px rgba(255,107,122,.13)}
+  .field input.valid{border-color:rgba(53,230,255,.55)}
+  .field input.invalid:focus{border-color:#ff6b7a;box-shadow:0 0 0 3px rgba(255,107,122,.16)}
+  .field input.valid:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(53,230,255,.14)}
+
+  /* ---------- REGRA DOS 0,1 S: feedback imediato (<100 ms) ao toque/clique ---------- */
+  .btn,.btn-sub,.chip,.mini,.card,.skin-btn,.shop-tab,.auth-tab,.modal-x,.coin-chip,.account,.back,.stage-fs,button.key,.suggest-item{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .btn:active{transform:translateY(1px) scale(.97);transition-duration:.05s}
+  .btn-sub:active{transform:translateY(1px) scale(.97);transition-duration:.05s}
+  .chip:active,.shop-tab:active,.auth-tab:active,.coin-chip:active,.account:active,.modal-x:active{transform:scale(.96);transition-duration:.05s}
+  .card:active{transform:translateY(-1px) scale(.985);transition-duration:.06s}
+  .mini:active{transform:translateY(-1px) scale(.985);transition-duration:.06s}
+  .skin-btn:active,.back:active,.stage-fs:active{transform:scale(.96);transition-duration:.05s}
+  .ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:6;background:radial-gradient(circle,rgba(255,255,255,.36),rgba(125,225,255,.16) 58%,transparent 72%);transform:translate(-50%,-50%) scale(0);animation:ripple .42s ease-out forwards}
+  @keyframes ripple{to{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+  .btn.is-busy{opacity:.82;cursor:progress}
 
 
   /* ---------- CONTROLES MOBILE (joystick fixo estilo Roblox + botões discretos) ---------- */
@@ -665,7 +765,8 @@
   </nav>
   <div class="search">
     <svg class="ico" aria-hidden="true"><use href="#i-search"></use></svg>
-    <input id="search" type="search" placeholder="Buscar jogos..." aria-label="Buscar jogos">
+    <input id="search" type="search" placeholder="Buscar jogos..." aria-label="Buscar jogos" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="searchSuggest" aria-expanded="false">
+    <div class="search-suggest" id="searchSuggest" role="listbox" aria-label="Sugestões de jogos" hidden></div>
   </div>
   <button class="coin-chip" onclick="scrollToShop()" title="Abrir loja de skins"><svg class="ico" aria-hidden="true"><use href="#i-coin"></use></svg><b data-coins>0</b></button>
   <button class="account" id="accountBtn">
@@ -732,7 +833,14 @@
     <span class="count" id="count"></span>
     <div class="chips" id="chips"></div>
   </div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid" aria-busy="true">
+    <article class="card sk-card" aria-hidden="true"><div class="sk sk-thumb"></div><div class="card-body"><span class="sk"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:70%"></span><div class="meta"><span class="sk" style="width:52px"></span><span class="sk" style="width:46px"></span></div></div></article>
+    <article class="card sk-card" aria-hidden="true"><div class="sk sk-thumb"></div><div class="card-body"><span class="sk"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:70%"></span><div class="meta"><span class="sk" style="width:52px"></span><span class="sk" style="width:46px"></span></div></div></article>
+    <article class="card sk-card" aria-hidden="true"><div class="sk sk-thumb"></div><div class="card-body"><span class="sk"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:70%"></span><div class="meta"><span class="sk" style="width:52px"></span><span class="sk" style="width:46px"></span></div></div></article>
+    <article class="card sk-card" aria-hidden="true"><div class="sk sk-thumb"></div><div class="card-body"><span class="sk"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:70%"></span><div class="meta"><span class="sk" style="width:52px"></span><span class="sk" style="width:46px"></span></div></div></article>
+    <article class="card sk-card" aria-hidden="true"><div class="sk sk-thumb"></div><div class="card-body"><span class="sk"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:70%"></span><div class="meta"><span class="sk" style="width:52px"></span><span class="sk" style="width:46px"></span></div></div></article>
+    <article class="card sk-card" aria-hidden="true"><div class="sk sk-thumb"></div><div class="card-body"><span class="sk"></span><span class="sk" style="width:92%"></span><span class="sk" style="width:70%"></span><div class="meta"><span class="sk" style="width:52px"></span><span class="sk" style="width:46px"></span></div></div></article>
+  </div>
 </section>
 
 <section class="play-wrap" id="play" data-view="jogos">
@@ -793,7 +901,12 @@
     <button class="shop-tab" data-shop-tab="gym"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"></use></svg>Academia</button>
     <button class="shop-tab" data-shop-tab="car"><svg class="ico" aria-hidden="true"><use href="#i-car"></use></svg>Carros</button>
   </div>
-  <div class="shop-grid" id="shopGrid"></div>
+  <div class="shop-grid" id="shopGrid" aria-busy="true">
+    <article class="skin-card sk-card sk-skin" aria-hidden="true"><div class="skin-art"></div><div class="skin-info"><span class="sk" style="width:62%"></span><span class="sk" style="width:94%"></span><span class="sk" style="width:76%"></span></div><div class="skin-foot"><span class="sk"></span><span class="sk"></span></div></article>
+    <article class="skin-card sk-card sk-skin" aria-hidden="true"><div class="skin-art"></div><div class="skin-info"><span class="sk" style="width:62%"></span><span class="sk" style="width:94%"></span><span class="sk" style="width:76%"></span></div><div class="skin-foot"><span class="sk"></span><span class="sk"></span></div></article>
+    <article class="skin-card sk-card sk-skin" aria-hidden="true"><div class="skin-art"></div><div class="skin-info"><span class="sk" style="width:62%"></span><span class="sk" style="width:94%"></span><span class="sk" style="width:76%"></span></div><div class="skin-foot"><span class="sk"></span><span class="sk"></span></div></article>
+    <article class="skin-card sk-card sk-skin" aria-hidden="true"><div class="skin-art"></div><div class="skin-info"><span class="sk" style="width:62%"></span><span class="sk" style="width:94%"></span><span class="sk" style="width:76%"></span></div><div class="skin-foot"><span class="sk"></span><span class="sk"></span></div></article>
+  </div>
   <p class="shop-note">Ganhe moedas jogando qualquer um dos 29 jogos. Personagens valem em todos os jogos; naves brilham em Alunissagem Neon; outfits de academia aparecem na Academia do Hulk; carros valem na Corrida Neon. Quanto maior a pontuação, mais moedas.</p>
 </section>
 
@@ -815,7 +928,12 @@
       <thead>
         <tr><th>#</th><th>Jogador</th><th style="text-align:right">Pontos</th></tr>
       </thead>
-      <tbody id="rankBody"></tbody>
+      <tbody id="rankBody" aria-busy="true">
+        <tr class="sk-row" aria-hidden="true"><td><span class="sk sk-pos"></span></td><td><div class="sk-user"><span class="sk sk-avatar"></span><div class="sk-user-txt"><span class="sk sk-line" style="width:44%"></span><span class="sk sk-line sk-sm" style="width:30%"></span></div></div></td><td><span class="sk sk-score"></span></td></tr>
+        <tr class="sk-row" aria-hidden="true"><td><span class="sk sk-pos"></span></td><td><div class="sk-user"><span class="sk sk-avatar"></span><div class="sk-user-txt"><span class="sk sk-line" style="width:44%"></span><span class="sk sk-line sk-sm" style="width:30%"></span></div></div></td><td><span class="sk sk-score"></span></td></tr>
+        <tr class="sk-row" aria-hidden="true"><td><span class="sk sk-pos"></span></td><td><div class="sk-user"><span class="sk sk-avatar"></span><div class="sk-user-txt"><span class="sk sk-line" style="width:44%"></span><span class="sk sk-line sk-sm" style="width:30%"></span></div></div></td><td><span class="sk sk-score"></span></td></tr>
+        <tr class="sk-row" aria-hidden="true"><td><span class="sk sk-pos"></span></td><td><div class="sk-user"><span class="sk sk-avatar"></span><div class="sk-user-txt"><span class="sk sk-line" style="width:44%"></span><span class="sk sk-line sk-sm" style="width:30%"></span></div></div></td><td><span class="sk sk-score"></span></td></tr>
+      </tbody>
     </table>
     <p class="rank-note" id="rankNote">Ranking local: os recordes ficam salvos neste navegador.</p>
   </div>
@@ -844,12 +962,14 @@
         <button class="auth-tab active" data-mode="login">Entrar</button>
         <button class="auth-tab" data-mode="register">Criar conta</button>
       </div>
-      <form id="authForm">
+      <form id="authForm" novalidate>
         <label class="field">Nome de jogador
-          <input id="authName" autocomplete="username" maxlength="14" placeholder="Ex.: Tião" required>
+          <input id="authName" autocomplete="username" maxlength="14" placeholder="Ex.: Tião" required aria-describedby="authNameMsg">
+          <small class="field-msg" id="authNameMsg" aria-live="polite"></small>
         </label>
         <label class="field">Senha
-          <input id="authPass" type="password" autocomplete="current-password" minlength="3" placeholder="Mínimo 3 caracteres" required>
+          <input id="authPass" type="password" autocomplete="current-password" minlength="3" placeholder="Mínimo 3 caracteres" required aria-describedby="authPassMsg">
+          <small class="field-msg" id="authPassMsg" aria-live="polite"></small>
         </label>
         <p class="auth-msg" id="authMsg"></p>
         <button class="btn btn-primary auth-submit" id="authSubmit" type="submit">Entrar</button>
@@ -878,32 +998,32 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="art.js?v=58"></script>
-<script src="game.js?v=58"></script>
-<script src="db-config.js?v=58"></script>
-<script src="filtro-nomes.js?v=58"></script>
-<script src="cloud.js?v=58"></script>
-<script src="account.js?v=58"></script>
-<script src="shop.js?v=58"></script>
-<script src="skin-art.js?v=58"></script>
-<script src="engines-a.js?v=58"></script>
-<script src="engines-b.js?v=58"></script>
-<script src="engines-c.js?v=58"></script>
-<script src="engines-d.js?v=58"></script>
-<script src="engines-e.js?v=58"></script>
-<script src="engines-f.js?v=58"></script>
-<script src="engines-g.js?v=58"></script>
-<script src="engines-h.js?v=58"></script>
-<script src="engines-i.js?v=58"></script>
-<script src="engines-j.js?v=58"></script>
-<script src="engines-k.js?v=58"></script>
-<script src="engines-m.js?v=58"></script>
-<script src="engines-n.js?v=58"></script>
-<script src="engines-o.js?v=58"></script>
-<script src="engines-p.js?v=58"></script>
-<script src="engines-q.js?v=58"></script>
-<script src="engines-r.js?v=58"></script>
-<script src="mobile.js?v=58"></script>
+<script src="art.js?v=59"></script>
+<script src="game.js?v=59"></script>
+<script src="db-config.js?v=59"></script>
+<script src="filtro-nomes.js?v=59"></script>
+<script src="cloud.js?v=59"></script>
+<script src="account.js?v=59"></script>
+<script src="shop.js?v=59"></script>
+<script src="skin-art.js?v=59"></script>
+<script src="engines-a.js?v=59"></script>
+<script src="engines-b.js?v=59"></script>
+<script src="engines-c.js?v=59"></script>
+<script src="engines-d.js?v=59"></script>
+<script src="engines-e.js?v=59"></script>
+<script src="engines-f.js?v=59"></script>
+<script src="engines-g.js?v=59"></script>
+<script src="engines-h.js?v=59"></script>
+<script src="engines-i.js?v=59"></script>
+<script src="engines-j.js?v=59"></script>
+<script src="engines-k.js?v=59"></script>
+<script src="engines-m.js?v=59"></script>
+<script src="engines-n.js?v=59"></script>
+<script src="engines-o.js?v=59"></script>
+<script src="engines-p.js?v=59"></script>
+<script src="engines-q.js?v=59"></script>
+<script src="engines-r.js?v=59"></script>
+<script src="mobile.js?v=59"></script>
 <script>
 /* ---------- LUGARES: início, jogos, loja e ranking (rotas #inicio #jogos #loja #ranking) ---------- */
 (function(){
@@ -1133,6 +1253,27 @@
       });
     });
   }
+
+  /* ---------- REGRA DOS 0,1 S: ripple no pointerdown (resposta visual no mesmo quadro) ---------- */
+  const RIPPLE_TARGETS = '.btn, .btn-sub, .chip, .mini, .card, .skin-btn, .shop-tab, .auth-tab, .modal-x, .coin-chip, .account, .back, .stage-fs, button.key, .suggest-item';
+  const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.addEventListener('pointerdown', function(e){
+    if(reduceMotion) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = e.target && e.target.closest ? e.target.closest(RIPPLE_TARGETS) : null;
+    if(!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    const r = el.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 1.15;
+    const dot = document.createElement('span');
+    dot.className = 'ripple';
+    dot.style.width = size + 'px';
+    dot.style.height = size + 'px';
+    dot.style.left = (e.clientX - r.left) + 'px';
+    dot.style.top = (e.clientY - r.top) + 'px';
+    el.appendChild(dot);
+    dot.addEventListener('animationend', function(){ dot.remove(); });
+    setTimeout(function(){ if(dot.parentNode) dot.remove(); }, 600);
+  }, { passive: true });
 })();
 </script>
 </body>

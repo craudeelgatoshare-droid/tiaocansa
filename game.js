@@ -179,14 +179,32 @@ let activeCat = 'Todos';
 
 function stars(n){ return '★'.repeat(n) + '☆'.repeat(5-n); }
 
+function escHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function clearGameFilters(){
+  searchEl.value = '';
+  activeCat = 'Todos';
+  chipsEl.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === 'Todos'));
+  if(typeof closeSuggest === 'function') closeSuggest();
+  render();
+  try{ searchEl.focus(); }catch(e){}
+}
+window.clearGameFilters = clearGameFilters;
+
 function render(){
-  const q = (searchEl.value || '').trim().toLowerCase();
+  const term = (searchEl.value || '').trim();
+  const q = term.toLowerCase();
   const list = GAMES.filter(g =>
     (activeCat === 'Todos' || g.cat === activeCat) &&
     g.title.toLowerCase().includes(q)
   );
-  countEl.textContent = list.length + (list.length === 1 ? ' jogo' : ' jogos');
-  grid.innerHTML = list.map(g => `
+  const ctx = (activeCat !== 'Todos' ? ' · ' + activeCat : '') + (term ? ' · busca "' + term + '"' : '');
+  countEl.textContent = list.length + (list.length === 1 ? ' jogo' : ' jogos') + ctx;
+  if(grid){
+    grid.setAttribute('aria-busy', 'false');
+    grid.innerHTML = list.map(g => `
     <article class="card" onclick="openGame(${g.id})">
       <div class="thumb" style="background:${g.g}">
         ${(window.GAME_ART && GAME_ART[g.id]) || ''}
@@ -202,15 +220,19 @@ function render(){
         </div>
       </div>
     </article>
-  `).join('') || `<div class="empty">Nenhum jogo encontrado 😕</div>`;
+  `).join('') || `<div class="empty"><b>Nenhum jogo encontrado 😕</b><small>Tente outro nome ou limpe os filtros para ver os ${GAMES.length} jogos.</small><button type="button" class="btn btn-ghost" onclick="clearGameFilters()"><svg class="ico" aria-hidden="true"><use href="#i-replay"></use></svg>Limpar filtros</button></div>`;
+  }
 }
 
-/* chips de categoria gerados a partir do catálogo */
+/* chips de categoria com contagem: o jogador reconhece o que existe sem precisar lembrar */
 const chipsEl = document.getElementById('chips');
 const cats = ['Todos', ...Array.from(new Set(GAMES.map(g => g.cat)))];
-chipsEl.innerHTML = cats.map(c =>
-  `<button class="chip${c === 'Todos' ? ' active' : ''}" data-cat="${c}">${c}</button>`
-).join('');
+const catCount = {};
+GAMES.forEach(g => { catCount[g.cat] = (catCount[g.cat] || 0) + 1; });
+chipsEl.innerHTML = cats.map(c => {
+  const n = c === 'Todos' ? GAMES.length : (catCount[c] || 0);
+  return `<button class="chip${c === 'Todos' ? ' active' : ''}" data-cat="${c}">${c}<span class="chip-n">${n}</span></button>`;
+}).join('');
 chipsEl.querySelectorAll('.chip').forEach(ch => {
   ch.addEventListener('click', () => {
     chipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
@@ -219,7 +241,137 @@ chipsEl.querySelectorAll('.chip').forEach(ch => {
     render();
   });
 });
+
+/* ---------------- RECOGNITION OVER RECALL: sugestões, recentes e atalhos visíveis ---------------- */
+const RECENT_KEY = 'tiao_recent_v1';
+const suggestEl = document.getElementById('searchSuggest');
+let suggestItems = [], suggestIndex = -1;
+
+function recentIds(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    if(!Array.isArray(arr)) return [];
+    const out = [];
+    arr.forEach(n => {
+      const id = Number(n);
+      if(GAMES.some(g => g.id === id) && out.indexOf(id) < 0) out.push(id);
+    });
+    return out.slice(0, 5);
+  }catch(e){ return []; }
+}
+function rememberRecent(id){
+  try{
+    const list = [Number(id)].concat(recentIds().filter(n => n !== Number(id))).slice(0, 5);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  }catch(e){}
+}
+function suggestRow(g, label){
+  const desc = (g.opts && g.opts.desc) || '';
+  const sub = label || (g.cat + ' · ' + desc.slice(0, 46) + (desc.length > 46 ? '…' : ''));
+  return `<button type="button" class="suggest-item" role="option" id="suggestGame${g.id}" data-suggest-id="${g.id}" aria-selected="false">
+    <span class="suggest-ico" style="background:${g.g}">${g.emoji || '🎮'}</span>
+    <span class="suggest-txt"><b>${escHtml(g.title)}</b><small>${escHtml(sub)}</small></span>
+    <span class="suggest-go">Jogar ▸</span>
+  </button>`;
+}
+function suggestMatches(q){
+  const query = q.toLowerCase();
+  if(!query) return [];
+  return GAMES.filter(g =>
+    g.title.toLowerCase().includes(query) ||
+    g.cat.toLowerCase().includes(query) ||
+    ((g.opts && g.opts.desc) || '').toLowerCase().includes(query)
+  ).slice(0, 6);
+}
+function renderSuggest(){
+  if(!suggestEl) return;
+  const raw = (searchEl.value || '').trim();
+  const q = raw.toLowerCase();
+  let html = '';
+  suggestItems = [];
+  suggestIndex = -1;
+  if(!q){
+    const rec = recentIds().map(id => GAMES.find(g => g.id === id)).filter(Boolean);
+    if(rec.length){
+      html += '<div class="suggest-label">Jogados recentemente</div>' +
+        rec.map(g => suggestRow(g, 'Continuar jogando · ' + g.cat)).join('');
+    }
+    const picks = GAMES.filter(g => !rec.some(r => r.id === g.id)).slice(0, 5);
+    html += '<div class="suggest-label">' + (rec.length ? 'Outros jogos para começar' : 'Sugestões para começar') + '</div>' +
+      picks.map(g => suggestRow(g)).join('');
+  } else {
+    const found = suggestMatches(q);
+    if(found.length){
+      html += '<div class="suggest-label">Jogos encontrados (' + found.length + ')</div>' +
+        found.map(g => suggestRow(g, g.cat + ' · ' + (g.tag || 'Jogo'))).join('');
+    } else {
+      html = '<div class="suggest-empty">Nenhum jogo combina com “' + escHtml(raw) + '”. Tente “puzzle”, “corrida” ou limpe a busca para ver todos os jogos.</div>';
+    }
+  }
+  suggestEl.innerHTML = html;
+  suggestEl.hidden = false;
+  searchEl.setAttribute('aria-expanded', 'true');
+  suggestItems = Array.prototype.slice.call(suggestEl.querySelectorAll('.suggest-item'));
+}
+function closeSuggest(){
+  if(!suggestEl) return;
+  suggestEl.hidden = true;
+  searchEl.setAttribute('aria-expanded', 'false');
+  searchEl.removeAttribute('aria-activedescendant');
+  suggestIndex = -1;
+  suggestItems = [];
+}
+function highlightSuggest(next){
+  if(!suggestItems.length) return;
+  suggestIndex = (next + suggestItems.length) % suggestItems.length;
+  suggestItems.forEach((el, i) => {
+    const on = i === suggestIndex;
+    el.classList.toggle('active', on);
+    el.setAttribute('aria-selected', on ? 'true' : 'false');
+    if(on){
+      searchEl.setAttribute('aria-activedescendant', el.id);
+      try{ el.scrollIntoView({ block:'nearest' }); }catch(e){}
+    }
+  });
+}
+function pickSuggest(id){
+  const g = GAMES.find(x => x.id === Number(id));
+  if(!g) return;
+  // o jogo escolhido abre na hora; limpa a busca para o catálogo não ficar filtrado ao voltar
+  searchEl.value = '';
+  render();
+  closeSuggest();
+  launchGame(g.id);
+}
 searchEl.addEventListener('input', render);
+if(suggestEl){
+  searchEl.addEventListener('focus', renderSuggest);
+  searchEl.addEventListener('click', renderSuggest);
+  searchEl.addEventListener('input', function(){ if(document.activeElement === searchEl) renderSuggest(); });
+  searchEl.addEventListener('keydown', function(e){
+    if(suggestEl.hidden) return;
+    if(e.key === 'ArrowDown'){ e.preventDefault(); highlightSuggest(suggestIndex + 1); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); highlightSuggest(suggestIndex - 1); }
+    else if(e.key === 'Enter'){
+      if(suggestIndex >= 0 && suggestItems[suggestIndex]){
+        e.preventDefault();
+        pickSuggest(suggestItems[suggestIndex].dataset.suggestId);
+      } else closeSuggest();
+    } else if(e.key === 'Escape'){ closeSuggest(); }
+  });
+  suggestEl.addEventListener('click', function(e){
+    const item = e.target && e.target.closest ? e.target.closest('.suggest-item') : null;
+    if(!item) return;
+    pickSuggest(item.dataset.suggestId);
+  });
+  document.addEventListener('pointerdown', function(e){
+    if(!e.target || !e.target.closest) return;
+    if(!e.target.closest('.search')) closeSuggest();
+  }, { passive: true });
+  searchEl.addEventListener('blur', function(){
+    setTimeout(function(){ if(document.activeElement !== searchEl) closeSuggest(); }, 120);
+  });
+}
 
 /* ---------------- CANVAS / HUD ---------------- */
 const cv = document.getElementById('game');
@@ -296,6 +448,7 @@ function launchGame(id){
       return;
     }
   }catch(e){}
+  rememberRecent(meta.id);
   const game = ENGINES[meta.engine](meta);
   game.engine = meta.engine;
   game.gameId = meta.id;

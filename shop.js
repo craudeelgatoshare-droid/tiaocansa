@@ -643,6 +643,7 @@ let shopTab = 'char';
 function renderShop(){
   const grid = document.getElementById('shopGrid');
   if(!grid) return;
+  grid.setAttribute('aria-busy', 'false');
   const data = SKIN_KINDS[shopTab] || SKIN_KINDS.char;
   const kind = SKIN_KINDS[shopTab] ? shopTab : 'char';
   const list = data.list;
@@ -744,8 +745,19 @@ function subscribeChannel(){
 }
 window.subscribeChannel = subscribeChannel;
 
+function labelShopTabs(){
+  document.querySelectorAll('[data-shop-tab]').forEach(function(tab){
+    const data = SKIN_KINDS[tab.dataset.shopTab];
+    if(!data || tab.querySelector('.tab-n')) return;
+    const n = document.createElement('span');
+    n.className = 'tab-n';
+    n.textContent = data.list.length;
+    tab.appendChild(n);
+  });
+}
 function initShop(){
   bindShop();
+  labelShopTabs();
   renderShop();
   refreshWalletUI();
 }

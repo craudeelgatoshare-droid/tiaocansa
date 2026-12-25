@@ -183,6 +183,8 @@ const authForm = document.getElementById('authForm');
 const authName = document.getElementById('authName');
 const authPass = document.getElementById('authPass');
 const authMsg = document.getElementById('authMsg');
+const authNameMsg = document.getElementById('authNameMsg');
+const authPassMsg = document.getElementById('authPassMsg');
 const authSubmit = document.getElementById('authSubmit');
 const authTabs = document.querySelectorAll('.auth-tab');
 const modalX = authModal.querySelector('[data-close].modal-x');
@@ -205,6 +207,111 @@ function updateAccountUI(){
   }
 }
 
+/* ---------------- INLINE VALIDATION: mensagem junto ao campo, em tempo real ---------------- */
+function fieldMsg(input, msgEl, state, text){
+  if(input){
+    input.classList.toggle('invalid', state === 'error');
+    input.classList.toggle('valid', state === 'ok');
+    if(state === 'error') input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+  if(msgEl){
+    msgEl.textContent = text || '';
+    msgEl.className = 'field-msg' + (state === 'ok' ? ' ok' : state === 'hint' ? ' hint' : '');
+  }
+}
+function nameRuleError(name){
+  if(!name) return 'Informe seu nome de jogador.';
+  if(name.length < 3) return 'Use pelo menos 3 caracteres no nome.';
+  if(name.length > 14) return 'O nome pode ter no máximo 14 caracteres.';
+  if(!/^[\wÀ-ÿ .-]+$/i.test(name)) return 'Use apenas letras, números, espaço, ponto ou hífen.';
+  const nc = validarNomeJogador(name);
+  if(!nc.ok) return nc.msg || 'Esse nome não está disponível.';
+  return '';
+}
+function validateNameField(opts){
+  opts = opts || {};
+  if(!authName) return true;
+  const raw = authName.value;
+  const name = raw.trim();
+  const mode = authMode;
+  if(!name){
+    if(raw.length){
+      fieldMsg(authName, authNameMsg, 'error', 'O nome não pode ficar só com espaços.');
+      return false;
+    }
+    if(opts.strict){
+      fieldMsg(authName, authNameMsg, 'error', mode === 'register' ? 'Escolha um nome de jogador para criar a conta.' : 'Digite seu nome de jogador.');
+      return false;
+    }
+    fieldMsg(authName, authNameMsg, 'idle', '');
+    return true;
+  }
+  const err = nameRuleError(name);
+  if(err){ fieldMsg(authName, authNameMsg, 'error', err); return false; }
+  const acc = Auth.accounts()[name.toLowerCase()];
+  if(mode === 'register'){
+    if(acc){ fieldMsg(authName, authNameMsg, 'error', 'Esse nome já está cadastrado. Tente entrar.'); return false; }
+    fieldMsg(authName, authNameMsg, 'ok', 'Nome disponível para criar a conta.');
+    return true;
+  }
+  if(acc) fieldMsg(authName, authNameMsg, 'ok', 'Conta encontrada neste navegador.');
+  else fieldMsg(authName, authNameMsg, 'hint', 'Ainda sem conta aqui — tentaremos entrar pelo banco global.');
+  return true;
+}
+function validatePassField(opts){
+  opts = opts || {};
+  if(!authPass) return true;
+  const pass = authPass.value || '';
+  const name = authName ? authName.value.trim() : '';
+  const mode = authMode;
+  if(!pass){
+    if(opts.strict){
+      fieldMsg(authPass, authPassMsg, 'error', mode === 'register' ? 'Crie uma senha com pelo menos 3 caracteres.' : 'Digite sua senha.');
+      return false;
+    }
+    fieldMsg(authPass, authPassMsg, 'idle', '');
+    return true;
+  }
+  if(mode === 'register'){
+    if(pass.length < 3){ fieldMsg(authPass, authPassMsg, 'error', 'A senha precisa ter pelo menos 3 caracteres.'); return false; }
+    fieldMsg(authPass, authPassMsg, 'ok', 'Senha válida.');
+    return true;
+  }
+  const acc = name ? Auth.accounts()[name.toLowerCase()] : null;
+  if(acc){
+    if(acc.pass === hashPass(pass)){ fieldMsg(authPass, authPassMsg, 'ok', 'Senha confere.'); return true; }
+    if(opts.strict){ fieldMsg(authPass, authPassMsg, 'error', 'Senha incorreta. Confira e tente de novo.'); return false; }
+    fieldMsg(authPass, authPassMsg, 'idle', '');
+    return true;
+  }
+  fieldMsg(authPass, authPassMsg, 'idle', '');
+  return true;
+}
+function clearAuthFieldMsgs(){
+  fieldMsg(authName, authNameMsg, 'idle', '');
+  fieldMsg(authPass, authPassMsg, 'idle', '');
+}
+function refreshAuthInline(){
+  if(authName && authName.value) validateNameField({ strict:false });
+  else fieldMsg(authName, authNameMsg, 'idle', '');
+  if(authPass && authPass.value) validatePassField({ strict:false });
+  else fieldMsg(authPass, authPassMsg, 'idle', '');
+}
+function markAuthError(msg){
+  msg = String(msg || 'Não foi possível concluir a operação.');
+  // cada tipo de erro vai para o campo correspondente; mensagens gerais ficam no aviso do formulário
+  const nameBad = /nome|conta|jogador/i.test(msg);
+  const passBad = /senha|password/i.test(msg);
+  if(nameBad) fieldMsg(authName, authNameMsg, 'error', msg);
+  if(passBad) fieldMsg(authPass, authPassMsg, 'error', msg);
+  authMsg.textContent = (nameBad || passBad) ? '' : msg;
+  if(!authModal.hidden){
+    if(nameBad && authName) authName.focus();
+    else if(passBad && authPass) authPass.focus();
+  }
+}
+
 function setAuthMode(mode){
   authMode = mode;
   authTabs.forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
@@ -212,6 +319,7 @@ function setAuthMode(mode){
   authSubmit.textContent = mode === 'login' ? 'Entrar' : 'Criar conta';
   authPass.setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
   authMsg.textContent = '';
+  refreshAuthInline();
 }
 
 function openAuth(mode){
@@ -256,6 +364,7 @@ function openProfile(){
 function closeModal(){
   authModal.hidden = true;
   authMsg.textContent = '';
+  clearAuthFieldMsgs();
 }
 window.closeModal = closeModal;
 
@@ -277,17 +386,32 @@ authTabs.forEach(t => t.addEventListener('click', () => setAuthMode(t.dataset.mo
 if(authForm){
   authForm.addEventListener('submit', async function(e){
     e.preventDefault();
+    const mode = authMode;
     const name = authName.value.trim();
     const pass = authPass.value;
+    const nameOk = validateNameField({ strict:true });
+    let passOk = true;
+    if(mode === 'register'){
+      passOk = validatePassField({ strict:true });
+    } else if(!pass){
+      fieldMsg(authPass, authPassMsg, 'error', 'Digite sua senha.');
+      passOk = false;
+    } else {
+      validatePassField({ strict:false });
+    }
+    if(!nameOk || !passOk){
+      authMsg.textContent = 'Corrija os campos destacados para continuar.';
+      (nameOk ? authPass : authName).focus();
+      return;
+    }
+    authMsg.textContent = '';
     authSubmit.disabled = true;
+    authSubmit.classList.add('is-busy');
+    authSubmit.textContent = mode === 'login' ? 'Entrando…' : 'Criando conta…';
     try{
-      if(authMode !== 'login'){
-        const nomeCheck = validarNomeJogador(name);
-        if(!nomeCheck.ok){ authMsg.textContent = nomeCheck.msg; return; }
-      }
       let remote = { ok:true, skipped:true };
       if(window.Cloud && Cloud.enabled()){
-        remote = authMode === 'login' ? await Cloud.login(name, pass) : await Cloud.register(name, pass);
+        remote = mode === 'login' ? await Cloud.login(name, pass) : await Cloud.register(name, pass);
         if(remote && remote.ok && !remote.skipped){
           Auth.forceAccount(name, pass);
           closeModal();
@@ -298,19 +422,40 @@ if(authForm){
           return;
         }
         if(remote && !remote.ok && !remote.offline){
-          authMsg.textContent = remote.msg || 'Não foi possível entrar.';
+          markAuthError(remote.msg || 'Não foi possível entrar.');
           return;
         }
       }
-      const res = authMode === 'login' ? Auth.login(name, pass) : Auth.register(name, pass);
-      if(!res.ok){ authMsg.textContent = res.msg; return; }
+      const res = mode === 'login' ? Auth.login(name, pass) : Auth.register(name, pass);
+      if(!res.ok){ markAuthError(res.msg); return; }
       closeModal();
       authForm.reset();
       showToast('Bem-vindo, ' + res.name + '!');
       resumePendingLaunch();
     } finally {
       authSubmit.disabled = false;
+      authSubmit.classList.remove('is-busy');
+      authSubmit.textContent = authMode === 'register' ? 'Criar conta' : 'Entrar';
     }
+  });
+}
+if(authName){
+  authName.addEventListener('input', function(){
+    authMsg.textContent = '';
+    validateNameField({ strict:false });
+    if(authPass && authPass.value) validatePassField({ strict:false });
+  });
+  authName.addEventListener('blur', function(){
+    if(authName.value.trim()) validateNameField({ strict:true });
+  });
+}
+if(authPass){
+  authPass.addEventListener('input', function(){
+    authMsg.textContent = '';
+    validatePassField({ strict:false });
+  });
+  authPass.addEventListener('blur', function(){
+    if(authPass.value) validatePassField({ strict:true });
   });
 }
 
@@ -408,8 +553,29 @@ function aggregateAll(since){
   return Object.values(players).sort((a,b) => b.total - a.total);
 }
 
+const RANK_PAGE_START = Date.now();
+function rankCloudLoading(){
+  try{
+    if(!(window.Cloud && Cloud.enabled && Cloud.enabled())) return false;
+    if(Cloud.refreshing) return true;
+    return !Cloud.loaded && (Date.now() - RANK_PAGE_START) < 6000;
+  }catch(e){ return false; }
+}
+function rankSkeletonRows(){
+  let html = '';
+  for(let i = 0; i < 4; i++){
+    html += '<tr class="sk-row" aria-hidden="true"><td><span class="sk sk-pos"></span></td>' +
+      '<td><div class="sk-user"><span class="sk sk-avatar"></span><div class="sk-user-txt">' +
+      '<span class="sk sk-line" style="width:' + (38 + i * 7) + '%"></span>' +
+      '<span class="sk sk-line sk-sm" style="width:' + (24 + i * 4) + '%"></span>' +
+      '</div></div></td><td><span class="sk sk-score"></span></td></tr>';
+  }
+  return html;
+}
+
 function renderRanking(gameId){
   if(!rankBody) return;
+  const loading = rankCloudLoading();
   const selected = gameId != null ? String(gameId) : (rankGame ? rankGame.value : 'all');
   const period = rankPeriod ? rankPeriod.value : 'daily';
   const since = periodStart(period);
@@ -441,7 +607,10 @@ function renderRanking(gameId){
     if(rankCount) rankCount.textContent = rows.length + ' jogador(es)' + (game ? ' · ' + game.title : '');
   }
 
-  if(!rows.length){
+  if(!rows.length && loading){
+    if(rankCount) rankCount.textContent = 'Sincronizando ranking…';
+    rankBody.innerHTML = rankSkeletonRows();
+  } else if(!rows.length){
     const guest = Auth.isGuest();
     rankBody.innerHTML = '<tr><td colspan="3" class="empty-rank">' +
       (guest ? 'Convidado não entra no ranking. Crie uma conta e jogue para aparecer aqui!' : 'Nenhuma pontuação ainda. Jogue para entrar no ranking!') +
@@ -473,8 +642,9 @@ function renderRanking(gameId){
     const who = me ? 'Jogando como ' + nomeSeguro(me.name) + '.'
       : (Auth.isGuest() ? 'Convidado não entra no ranking — crie uma conta para aparecer.'
       : 'Entre na sua conta para aparecer no ranking.');
-    rankNote.textContent = (global ? 'Ranking global (todos os jogadores). ' : 'Ranking local deste navegador. ') + periodLabel(period) + ' ' + who;
+    rankNote.textContent = (loading ? 'Atualizando ranking global… ' : '') + (global ? 'Ranking global (todos os jogadores). ' : 'Ranking local deste navegador. ') + periodLabel(period) + ' ' + who;
   }
+  rankBody.setAttribute('aria-busy', loading ? 'true' : 'false');
 }
 window.renderRanking = renderRanking;
 

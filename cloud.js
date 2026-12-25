@@ -10,6 +10,8 @@
   const Cloud = {
     cfg: window.TIAO_DB || {},
     online: false,
+    refreshing: false,
+    loaded: false,
     enabled(){
       return !!(this.cfg && this.cfg.url && this.cfg.key);
     },
@@ -173,6 +175,8 @@
     },
     async refresh(){
       if(!this.enabled()) return null;
+      this.refreshing = true;
+      if(window.renderRanking) renderRanking();
       try{
         const rows = await this.request(
           '/rest/v1/tiao_scores_public?select=name,game_id,score,title,created_at&order=created_at.desc&limit=3000',
@@ -187,12 +191,14 @@
         })) : [];
         localStorage.setItem(KEY_CLOUD_SCORES, JSON.stringify(list));
         this.online = true;
-        if(window.renderRanking) renderRanking();
         return list;
       }catch(e){
         this.online = false;
-        if(window.renderRanking) renderRanking();
         return null;
+      }finally{
+        this.refreshing = false;
+        this.loaded = true;
+        if(window.renderRanking) renderRanking();
       }
     },
     mergedScores(){
