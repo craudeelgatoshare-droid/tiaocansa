@@ -61,6 +61,7 @@
     pixeltd:  { show:false },
     bubble:   { show:false },
     golf:     { show:false },
+    hoops:    { show:false },
     crypt:    { pad:'xy', analog:true, secondary:{key:'ShiftLeft', label:'DASH', hold:true} },
     frogger:  { pad:'xy', padRepeat:150, padDiag:false },
     fishing:  { pad:'x', analog:true, primary:{key:'Space', label:'PUXAR'} },

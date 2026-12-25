@@ -1029,4 +1029,55 @@ GAME_ART[32] = artSVG(32, '#0b3b5a', '#123f26', '#8affd0', `
   <text x="24" y="26" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#d8fff2">TRAVESSIA DO TIÃO</text>
 `);
 
+/* 35 — Basquete do Tião */
+GAME_ART[35] = artSVG(35, '#241050', '#c8432e', '#ffb347', `
+  <circle cx="232" cy="84" r="64" fill="url(#gl35)" opacity=".8"/>
+  <circle cx="232" cy="84" r="27" fill="#ffd27a"/>
+  <circle cx="232" cy="84" r="27" fill="none" stroke="#ff9a4a" stroke-width="2" opacity=".6"/>
+  <g fill="#3a2166" opacity=".9">
+    <rect x="0" y="92" width="34" height="34"/><rect x="38" y="80" width="26" height="46"/>
+    <rect x="68" y="98" width="30" height="28"/><rect x="102" y="86" width="24" height="40"/>
+    <rect x="130" y="100" width="30" height="26"/><rect x="164" y="90" width="24" height="36"/>
+    <rect x="270" y="82" width="26" height="44"/><rect x="300" y="96" width="22" height="30"/>
+  </g>
+  <g fill="#ffd166" opacity=".9">
+    <rect x="43" y="86" width="3.5" height="4.5"/><rect x="52" y="96" width="3.5" height="4.5"/>
+    <rect x="107" y="92" width="3.5" height="4.5"/><rect x="114" y="104" width="3.5" height="4.5"/>
+    <rect x="276" y="90" width="3.5" height="4.5"/><rect x="282" y="102" width="3.5" height="4.5"/>
+    <rect x="8" y="98" width="3.5" height="4.5"/><rect x="74" y="104" width="3.5" height="4.5"/>
+  </g>
+  <g stroke="#c9d2ff" stroke-width=".8" opacity=".28">
+    <path d="M0 126 L320 126"/><path d="M0 110 H210"/><path d="M0 110 L210 126"/>
+  </g>
+  <rect x="0" y="124" width="320" height="26" fill="#2b2f78"/>
+  <rect x="0" y="124" width="320" height="2" fill="#ffb066" opacity=".5"/>
+  <path d="M112 124 Q152 136 138 150" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+  <path d="M236 124 L292 124 L306 150 L250 150Z" fill="#ff9640" opacity=".2" stroke="#fff" stroke-opacity=".4" stroke-width="1.6"/>
+  <rect x="286" y="50" width="5" height="84" fill="#111433"/>
+  <rect x="287" y="50" width="2" height="84" fill="#8f9bd0"/>
+  <rect x="256" y="26" width="9" height="52" rx="2.5" fill="#fbfbff" stroke="#ff6a3d" stroke-width="2.5"/>
+  <rect x="259" y="52" width="3.5" height="16" fill="#ff6a3d" opacity=".85"/>
+  <g stroke="#fff" stroke-opacity=".85" stroke-width="1.3" fill="none">
+    <path d="M226 66 L233 96 M233 66 L238 96 M241 66 L243 96 M248 66 L248 96 M254 66 L253 96"/>
+    <path d="M231 78 H251 M235 88 H247 M234 96 H248"/>
+  </g>
+  <path d="M217 66 L258 66" stroke="#ff5a2a" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M222 64 L254 64" stroke="#ffd3a0" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+  <path d="M170 92 Q202 14 232 62" fill="none" stroke="#ffe066" stroke-width="2.6" stroke-dasharray="1 8" stroke-linecap="round"/>
+  <circle cx="232" cy="62" r="4" fill="#ffe066"/>
+  ${artMascot(26, 82, 1.15, {})}
+  <circle cx="146" cy="100" r="24" fill="url(#ball35)" stroke="#5e2406" stroke-width="2"/>
+  <g fill="none" stroke="#5e2406" stroke-width="2" clip-path="url(#clip35)">
+    <path d="M122 100 H170 M146 76 V124 M124 86 Q146 96 168 86 M124 114 Q146 104 168 114 M134 78 Q128 100 134 122 M158 78 Q164 100 158 122"/>
+  </g>
+  <ellipse cx="139" cy="91" rx="5.5" ry="3.2" fill="#fff" opacity=".45" transform="rotate(-35 139 91)"/>
+  <text x="22" y="44" font-family="Segoe UI, Arial" font-size="11" font-weight="700" fill="#ffe9a8" stroke="#2a1020" stroke-width="2.2" paint-order="stroke">BASQUETE DO TIÃO</text>
+  <defs>
+    <radialGradient id="ball35" cx=".35" cy=".3" r=".85">
+      <stop offset="0" stop-color="#ffc46b"/><stop offset=".45" stop-color="#ff8a2e"/><stop offset="1" stop-color="#c0430c"/>
+    </radialGradient>
+    <clipPath id="clip35"><circle cx="146" cy="100" r="24"/></clipPath>
+  </defs>
+`);
+
 window.GAME_ART = GAME_ART;

@@ -89,6 +89,9 @@ const GAMES = [
 
   {id:32, title:"Travessia do Tião", cat:"Arcade", emoji:"🐸", g:"linear-gradient(135deg,#0e6f8f,#1d6b3a)", players:"—", rating:5, tag:"NOVO", engine:"frogger",
    opts:{hudUnit:"pts", desc:"Ajude o Tião-sapo a atravessar 3 faixas de carros, caminhões e ônibus e depois o rio em cima de troncos e tartarugas. Chegue às 5 casas antes do tempo acabar: cada casa dá pontos e o tempo restante vira bônus. São 3 vidas, e a cada nível o trânsito e a correnteza ficam mais rápidos. Use as setas/WASD, o joystick ou toque no canvas para pular de casa em casa; segure a direção para pular várias.", over:"🐸 O Tião ficou sem vidas!"}},
+
+  {id:35, title:"Basquete do Tião", cat:"Esporte", emoji:"🏀", g:"linear-gradient(135deg,#ff8a2b,#6a2ff7)", players:"—", rating:5, tag:"NOVO", engine:"hoops",
+   opts:{hudUnit:"pts", desc:"Arraste mirando a cesta e solte para arremessar. São 60 segundos: cestas valem 2 ou 3 pontos, o swish sem tocar no aro dá bônus e cada cesta seguida aumenta a sequência. O último arremesso antes do buzzer vale +5. Use o mouse ou o dedo no canvas; no teclado, as setas miram e ajustam a força e Espaço arremessa.", over:"🏀 Acabou o tempo!"}},
 ];
 
 /* ---------------- CONQUISTAS / DESBLOQUEIOS ---------------- */
@@ -158,7 +161,7 @@ const COIN_MUL = {
   9:2.00, 10:2.20, 11:1.45, 12:2.40, 13:2.40, 14:2.20, 15:1.60,
   16:1.35, 17:1.80, 18:2.40, 19:1.40, 20:1.40,
   21:1.55, 22:1.65, 23:1.50, 24:2.10, 25:0.42,
-  28:1.45, 29:1.35, 30:1.30, 31:1.30, 32:1.30
+  28:1.45, 29:1.35, 30:1.30, 31:1.30, 32:1.30, 35:1.30
 };
 
 function calculateCoins(game){
