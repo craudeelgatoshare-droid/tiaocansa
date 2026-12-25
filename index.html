@@ -27,9 +27,6 @@
     --amber-dim:rgba(255,159,28,.14);
     --txt:#eef4ff;
     --muted:#8fa3c9;
-    /* halftone: trama de pontos (ciano + âmbar) usada no fundo e nas superfícies */
-    --halftone:radial-gradient(circle at 50% 50%,rgba(125,241,255,.17) 0 1.25px,transparent 1.75px);
-    --halftone-amber:radial-gradient(circle at 50% 50%,rgba(255,200,87,.16) 0 1.5px,transparent 2px);
     --radius:20px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -42,16 +39,13 @@
   body{
     font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
     background:
-      var(--halftone),
-      var(--halftone-amber),
       radial-gradient(900px 520px at 88% -10%, rgba(53,230,255,.17) 0%, transparent 62%),
       radial-gradient(780px 480px at -6% 6%, rgba(56,110,255,.22) 0%, transparent 62%),
       radial-gradient(760px 540px at 55% 108%, rgba(255,159,28,.10) 0%, transparent 64%),
       linear-gradient(rgba(130,180,255,.038) 1px, transparent 1px),
       linear-gradient(90deg, rgba(130,180,255,.038) 1px, transparent 1px),
       linear-gradient(180deg,#070c1c 0%,#060a17 55%,#050813 100%);
-    background-size:13px 13px,27px 27px,auto,auto,auto,48px 48px,48px 48px,auto;
-    background-position:0 0,9px 11px,0 0,0 0,0 0,0 0,0 0,0 0;
+    background-size:auto,auto,auto,48px 48px,48px 48px,auto;
     color:var(--txt); min-height:100vh; overflow-x:hidden;
   }
   a{color:inherit;text-decoration:none}
@@ -185,10 +179,8 @@
     display:flex;align-items:center;gap:14px;flex-wrap:wrap;
     border-radius:18px;border:1px solid rgba(53,230,255,.2);
     background:
-      var(--halftone),
       linear-gradient(100deg,rgba(53,230,255,.10),rgba(52,105,230,.14) 48%,rgba(255,159,28,.09)),
       rgba(10,18,38,.84);
-    background-size:11px 11px,auto,auto;
     box-shadow:0 14px 36px rgba(2,5,14,.38), inset 0 1px 0 rgba(255,255,255,.05);
     position:relative;overflow:hidden;
   }
@@ -226,13 +218,9 @@
   .hero-main{
     position:relative;border-radius:26px;overflow:hidden;min-height:340px;
     background:
-      var(--halftone),
-      var(--halftone-amber),
       radial-gradient(560px 300px at 84% 10%, rgba(53,230,255,.26), transparent 64%),
       radial-gradient(420px 280px at 6% 98%, rgba(255,159,28,.22), transparent 66%),
       linear-gradient(125deg,#0d1b3d 0%,#122a55 48%,#0a1430 100%);
-    background-size:10px 10px,17px 17px,auto,auto,auto;
-    background-position:0 0,4px 6px,0 0,0 0,0 0;
     border:1px solid rgba(53,230,255,.22);
     padding:40px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;
     box-shadow:0 26px 60px rgba(2,5,14,.5), inset 0 1px 0 rgba(255,255,255,.07);
@@ -279,8 +267,7 @@
   .hero-side{display:flex;flex-direction:column;gap:20px}
   .mini{
     flex:1;border-radius:20px;padding:22px;border:1px solid var(--line);
-    background:var(--halftone),linear-gradient(150deg,rgba(18,32,63,.92),rgba(10,19,40,.92));
-    background-size:12px 12px,auto;
+    background:linear-gradient(150deg,rgba(18,32,63,.92),rgba(10,19,40,.92));
     display:flex;flex-direction:column;justify-content:space-between;min-height:152px;cursor:pointer;
     transition:transform .2s,border-color .2s,box-shadow .2s;position:relative;overflow:hidden;
     box-shadow:0 14px 36px rgba(2,5,14,.28), inset 0 1px 0 rgba(255,255,255,.04);
@@ -317,7 +304,7 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:4px}
   .card{
     position:relative;border-radius:var(--radius);overflow:hidden;cursor:pointer;
-    background:var(--halftone),linear-gradient(180deg,#101c38,#0a1328);background-size:12px 12px,auto;border:1px solid var(--line);
+    background:linear-gradient(180deg,#101c38,#0a1328);border:1px solid var(--line);
     transition:transform .22s,box-shadow .25s,border-color .22s;box-shadow:0 10px 26px rgba(2,5,14,.28);
   }
   .card:hover{transform:translateY(-7px);border-color:rgba(53,230,255,.55);box-shadow:0 24px 52px rgba(2,5,14,.6),0 0 0 1px rgba(53,230,255,.18),0 0 34px rgba(53,230,255,.10)}
@@ -361,7 +348,7 @@
   .overlay h3{font-size:28px;margin-bottom:6px;letter-spacing:-.4px}
   .overlay p{color:#b9c9e8;font-size:14px;margin-bottom:18px}
   .overlay .hero-actions{justify-content:center;margin-top:0}
-  .side{padding:22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:16px;background:var(--halftone),linear-gradient(180deg,rgba(18,32,63,.55),rgba(10,18,38,.35));background-size:12px 12px,auto}
+  .side{padding:22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:16px;background:linear-gradient(180deg,rgba(18,32,63,.55),rgba(10,18,38,.35))}
   .side h3{display:flex;align-items:center;gap:8px;font-size:19px;letter-spacing:-.2px}
   .side h3 .ico{width:20px;height:20px;color:var(--amber2);flex-shrink:0;filter:drop-shadow(0 0 8px rgba(255,159,28,.3))}
   .side h3 span{min-width:0}
@@ -396,7 +383,7 @@
   .tab-n{font-size:10.5px;font-weight:900;line-height:1;min-width:19px;padding:3px 6px;border-radius:999px;background:rgba(120,165,255,.14);color:#a9c1ee;text-align:center}
   .shop-tab.active .tab-n{background:rgba(29,16,0,.16);color:var(--amber-ink)}
   .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
-  .skin-card{position:relative;border-radius:18px;overflow:hidden;background:var(--halftone),linear-gradient(170deg,#111d3a,#0a1328);background-size:12px 12px,auto;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s}
+  .skin-card{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(170deg,#111d3a,#0a1328);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s}
   .skin-card:hover{transform:translateY(-4px);border-color:rgba(53,230,255,.45);box-shadow:0 18px 40px rgba(2,5,14,.5)}
   .skin-card.equipped{border-color:rgba(53,230,255,.6);box-shadow:0 0 0 1px rgba(53,230,255,.22) inset,0 0 26px rgba(53,230,255,.10)}
   .skin-card.owned .skin-price{color:var(--cyan2)}
@@ -409,7 +396,7 @@
   .car-preview svg{width:100%;height:100%;display:block}
   .car-preview{width:150px;height:112px;display:grid;place-items:center}
   .skin-art{height:150px;display:grid;place-items:center;background:radial-gradient(220px 130px at 50% 35%,rgba(53,230,255,.16),transparent 70%),linear-gradient(160deg,#16284e,#0a1328);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
-  .skin-art::after{content:"";position:absolute;inset:0;background-image:var(--halftone),linear-gradient(rgba(140,190,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(140,190,255,.045) 1px,transparent 1px);background-size:9px 9px,26px 26px,26px 26px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%);pointer-events:none}
+  .skin-art::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(140,190,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(140,190,255,.045) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%);mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%);pointer-events:none}
   .skin-info{padding:14px 15px 8px;flex:1}
   .skin-info h4{font-size:15px;margin-bottom:5px}
   .skin-info p{color:var(--muted);font-size:12px;line-height:1.45;font-weight:600}
@@ -453,7 +440,7 @@
   .rank-controls{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .rank-select{background:rgba(14,25,51,.85);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;color:#eaf3ff;font-weight:700;font-size:13px;outline:none;max-width:260px;transition:border-color .18s,box-shadow .18s}
   .rank-select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(53,230,255,.12)}
-  .rank-card{position:relative;background:var(--halftone),linear-gradient(170deg,rgba(17,29,58,.92),rgba(9,17,36,.95));background-size:12px 12px,auto;border:1px solid var(--line);border-radius:18px;padding:6px;overflow:hidden;box-shadow:0 20px 52px rgba(2,5,14,.4), inset 0 1px 0 rgba(255,255,255,.04)}
+  .rank-card{position:relative;background:linear-gradient(170deg,rgba(17,29,58,.92),rgba(9,17,36,.95));border:1px solid var(--line);border-radius:18px;padding:6px;overflow:hidden;box-shadow:0 20px 52px rgba(2,5,14,.4), inset 0 1px 0 rgba(255,255,255,.04)}
   .rank-card::before{content:"";position:absolute;inset:0;background:radial-gradient(460px 170px at 88% -20%,rgba(53,230,255,.12),transparent 70%);pointer-events:none}
   .rank-table{width:100%;border-collapse:collapse;font-size:14px;position:relative}
   .rank-table th{text-align:left;color:#7e94bd;font-size:11px;text-transform:uppercase;letter-spacing:.8px;padding:12px 16px}
@@ -483,7 +470,7 @@
   .modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px}
   .modal[hidden]{display:none}
   .modal-backdrop{position:absolute;inset:0;background:rgba(3,6,14,.82);backdrop-filter:blur(7px)}
-  .modal-card{position:relative;width:min(430px,100%);background:var(--halftone),linear-gradient(165deg,#12203f,#0a1328);background-size:11px 11px,auto;border:1px solid rgba(53,230,255,.22);border-radius:22px;padding:26px;box-shadow:0 30px 90px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);max-height:90vh;overflow:auto}
+  .modal-card{position:relative;width:min(430px,100%);background:linear-gradient(165deg,#12203f,#0a1328);border:1px solid rgba(53,230,255,.22);border-radius:22px;padding:26px;box-shadow:0 30px 90px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);max-height:90vh;overflow:auto}
   .modal-x{position:absolute;top:13px;right:13px;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:#8fa3c9;line-height:1;transition:.18s}
   .modal-x .ico{width:18px;height:18px}
   .modal-x:hover{color:#fff;background:rgba(53,230,255,.1)}
@@ -998,32 +985,32 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="art.js?v=59"></script>
-<script src="game.js?v=59"></script>
-<script src="db-config.js?v=59"></script>
-<script src="filtro-nomes.js?v=59"></script>
-<script src="cloud.js?v=59"></script>
-<script src="account.js?v=59"></script>
-<script src="shop.js?v=59"></script>
-<script src="skin-art.js?v=59"></script>
-<script src="engines-a.js?v=59"></script>
-<script src="engines-b.js?v=59"></script>
-<script src="engines-c.js?v=59"></script>
-<script src="engines-d.js?v=59"></script>
-<script src="engines-e.js?v=59"></script>
-<script src="engines-f.js?v=59"></script>
-<script src="engines-g.js?v=59"></script>
-<script src="engines-h.js?v=59"></script>
-<script src="engines-i.js?v=59"></script>
-<script src="engines-j.js?v=59"></script>
-<script src="engines-k.js?v=59"></script>
-<script src="engines-m.js?v=59"></script>
-<script src="engines-n.js?v=59"></script>
-<script src="engines-o.js?v=59"></script>
-<script src="engines-p.js?v=59"></script>
-<script src="engines-q.js?v=59"></script>
-<script src="engines-r.js?v=59"></script>
-<script src="mobile.js?v=59"></script>
+<script src="art.js?v=60"></script>
+<script src="game.js?v=60"></script>
+<script src="db-config.js?v=60"></script>
+<script src="filtro-nomes.js?v=60"></script>
+<script src="cloud.js?v=60"></script>
+<script src="account.js?v=60"></script>
+<script src="shop.js?v=60"></script>
+<script src="skin-art.js?v=60"></script>
+<script src="engines-a.js?v=60"></script>
+<script src="engines-b.js?v=60"></script>
+<script src="engines-c.js?v=60"></script>
+<script src="engines-d.js?v=60"></script>
+<script src="engines-e.js?v=60"></script>
+<script src="engines-f.js?v=60"></script>
+<script src="engines-g.js?v=60"></script>
+<script src="engines-h.js?v=60"></script>
+<script src="engines-i.js?v=60"></script>
+<script src="engines-j.js?v=60"></script>
+<script src="engines-k.js?v=60"></script>
+<script src="engines-m.js?v=60"></script>
+<script src="engines-n.js?v=60"></script>
+<script src="engines-o.js?v=60"></script>
+<script src="engines-p.js?v=60"></script>
+<script src="engines-q.js?v=60"></script>
+<script src="engines-r.js?v=60"></script>
+<script src="mobile.js?v=60"></script>
 <script>
 /* ---------- LUGARES: início, jogos, loja e ranking (rotas #inicio #jogos #loja #ranking) ---------- */
 (function(){

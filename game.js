@@ -176,6 +176,7 @@ const grid = document.getElementById('grid');
 const countEl = document.getElementById('count');
 const searchEl = document.getElementById('search');
 let activeCat = 'Todos';
+var searchRenderTimer = null;
 
 function stars(n){ return '★'.repeat(n) + '☆'.repeat(5-n); }
 
@@ -194,6 +195,7 @@ function clearGameFilters(){
 window.clearGameFilters = clearGameFilters;
 
 function render(){
+  if(searchRenderTimer){ clearTimeout(searchRenderTimer); searchRenderTimer = null; }
   const term = (searchEl.value || '').trim();
   const q = term.toLowerCase();
   const list = GAMES.filter(g =>
@@ -343,7 +345,12 @@ function pickSuggest(id){
   closeSuggest();
   launchGame(g.id);
 }
-searchEl.addEventListener('input', render);
+/* busca responsiva: sugestoes atualizam na hora; o grid repinta em no maximo 60 ms (menos jank ao digitar) */
+function scheduleSearchRender(){
+  clearTimeout(searchRenderTimer);
+  searchRenderTimer = setTimeout(function(){ searchRenderTimer = null; render(); }, 60);
+}
+searchEl.addEventListener('input', scheduleSearchRender);
 if(suggestEl){
   searchEl.addEventListener('focus', renderSuggest);
   searchEl.addEventListener('click', renderSuggest);
